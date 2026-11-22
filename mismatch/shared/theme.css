@@ -1,0 +1,47 @@
+/* Mismatch shared theme: fonts, colour tokens, bow cursor. Used by website + order system. */
+@font-face{font-family:"Fredoka";font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fredoka";font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:700;font-display:swap;src:url(fonts/playfair-display-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:800;font-display:swap;src:url(fonts/playfair-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:700;font-style:italic;font-display:swap;src:url(fonts/playfair-display-latin-700-italic.woff2) format("woff2")}
+@font-face{font-family:"Dancing Script";font-weight:600;font-display:swap;src:url(fonts/dancing-script-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Dancing Script";font-weight:700;font-display:swap;src:url(fonts/dancing-script-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Quicksand";font-weight:400;font-display:swap;src:url(fonts/quicksand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Quicksand";font-weight:500;font-display:swap;src:url(fonts/quicksand-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Quicksand";font-weight:600;font-display:swap;src:url(fonts/quicksand-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Quicksand";font-weight:700;font-display:swap;src:url(fonts/quicksand-latin-700-normal.woff2) format("woff2")}
+
+:root{
+  /* brand pinks (from stall banner + logo ring) */
+  --mm-berry:#C2185B;      /* MISMATCH wordmark */
+  --mm-hot:#E0407E;        /* buttons, accents */
+  --mm-rose:#F06A9B;
+  --mm-bubblegum:#F7A8C4;  /* bows, balloons */
+  --mm-blush:#FBD3E1;      /* banner stripes */
+  --mm-petal:#FDE7EF;      /* logo ring */
+  --mm-cream:#FFF6F9;      /* page */
+  --mm-white:#FFFFFF;
+  /* logo character accents */
+  --mm-ink:#2B1A22;        /* logo outline text */
+  --mm-cocoa:#5A3A2E;      /* hair */
+  --mm-matcha:#B9CC8C;     /* drink */
+  --mm-gold:#E8B54A;       /* earring / charm hardware */
+  --mm-amber:#D9A066;      /* bamboo lids, amber glass */
+  /* semantic */
+  --mm-bg:var(--mm-cream);
+  --mm-surface:var(--mm-white);
+  --mm-text:var(--mm-ink);
+  --mm-muted:#8A6473;
+  --mm-line:#F3C6D6;
+  --mm-good:#3F9D6B;
+  --mm-bad:#D64545;
+  --mm-radius:22px;
+  --mm-shadow:0 10px 30px -12px rgba(194,24,91,.35);
+  --mm-font-display:"Playfair Display",Georgia,serif;
+  --mm-font-round:"Fredoka","Quicksand",system-ui,sans-serif;
+  --mm-font-body:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mm-font-script:"Dancing Script","Brush Script MT",cursive;
+  --mm-cursor:url(cursor-bow.svg) 20 18, url(cursor-bow.png) 20 18, auto;
+  --mm-cursor-hover:url(cursor-bow-hover.svg) 20 18, url(cursor-bow-hover.png) 20 18, pointer;
+}

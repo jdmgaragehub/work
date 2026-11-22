@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mismatch Launcher</title>
+<link rel="stylesheet" href="shared/theme.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;
+    background:repeating-linear-gradient(90deg,var(--mm-petal) 0 28px,var(--mm-blush) 28px 56px);
+    font-family:var(--mm-font-body);color:var(--mm-text);cursor:var(--mm-cursor)}
+  main{background:var(--mm-white);border-radius:32px;box-shadow:var(--mm-shadow);padding:36px 28px;max-width:640px;width:100%;text-align:center;border:3px solid var(--mm-bubblegum)}
+  img{width:140px;height:140px;border-radius:50%;box-shadow:0 0 0 6px var(--mm-petal)}
+  h1{font-family:var(--mm-font-display);font-weight:800;color:var(--mm-berry);font-size:clamp(2.2rem,7vw,3.4rem);margin:16px 0 0;letter-spacing:.04em}
+  p.s{font-family:var(--mm-font-script);font-size:1.6rem;color:var(--mm-hot);margin:4px 0 28px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  a{display:block;text-decoration:none;color:inherit;background:var(--mm-cream);border:2px solid var(--mm-line);border-radius:var(--mm-radius);padding:22px 18px;cursor:var(--mm-cursor-hover);transition:transform .2s,box-shadow .2s,border-color .2s}
+  a:hover,a:focus-visible{transform:translateY(-4px);box-shadow:var(--mm-shadow);border-color:var(--mm-hot);outline:none}
+  a b{display:block;font-family:var(--mm-font-round);font-size:1.3rem;color:var(--mm-berry);margin-bottom:6px}
+  a span{font-size:.95rem;color:var(--mm-muted)}
+</style>
+</head>
+<body>
+<main>
+  <img src="assets/img/logo.jpg" alt="Mismatch logo">
+  <h1>MISMATCH</h1>
+  <p class="s">Little Things. Lovely Gifts.</p>
+  <div class="grid">
+    <a href="website/index.html"><b>🎀 Showcase Website</b><span>Products, reels &amp; wishlist for customers</span></a>
+    <a href="website/index.html?tour=1"><b>▶ Auto Tour Screen</b><span>Hands-free loop for the background screen</span></a>
+    <a href="oms/index.html"><b>💗 Order System</b><span>Sales, stock, profit &amp; exports (staff only)</span></a>
+  </div>
+</main>
+</body>
+</html>
