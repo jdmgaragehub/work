@@ -71,7 +71,7 @@ class Engine {
     this._offs = [];
     if (sim.bus) {
       this._offs.push(sim.bus.on('input:action', (a) => {
-        if (a.action === 'daynight') this.setTimeOfDay(MOOD_CYCLE[(MOOD_CYCLE.indexOf(this.sky.mood) + 1) % 3]);
+        if (a.action === 'daynight' && !sim.services.weather) this.setTimeOfDay(MOOD_CYCLE[(MOOD_CYCLE.indexOf(this.sky.mood) + 1) % 3]);
       }));
     }
     this.quality.onChange(() => this._applyQuality());

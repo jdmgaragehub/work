@@ -13,7 +13,7 @@ const { h, btn, toast, modal, anyModalOpen } = require('./dom.js');
 const KEYMAP = [
   ['1–7', 'Modes: Walk · Director · Participant · Clinic · Social · Neuro · Tour'], ['W A S D / arrows', 'Move (Shift run, C crouch)'],
   ['Mouse', 'Look (click the 3D view; Esc frees the cursor)'], ['E', 'Use / interact'], ['Tab', 'All panels (search)'], ['T', 'RAAHI AI tutor'],
-  ['O', 'Options'], ['M', 'Minimap'], ['N', 'Day / dusk / night'], ['P', 'Photo mode'], ['F', 'Drone'], ['H', 'Hide HUD'], ['J', "Participant's Journey"], ['F1', 'Help'],
+  ['O', 'Options'], ['M', 'Minimap'], ['N', 'Day / dusk / night (Clear Noon · Evening · Night)'], ['G', 'Weather wheel (1–9, 0 pick a preset while open)'], ['[ ]', 'Previous / next weather preset'], ['P', 'Photo mode'], ['F', 'Drone (in flight: X flight mode · R record · K or P photo · L return home · Y autopilot · I waypoint · B letterbox · wheel gimbal · + − zoom · ; \' exposure · V chase view)'], ['V', 'Camera view: POV + body · POV hands · third person · over shoulder'], ['H', 'Hide HUD'], ['U', 'Music on / off (ZEHN Calm)'], ['J', "Participant's Journey"], ['F1', 'Help'],
 ];
 
 class Options {

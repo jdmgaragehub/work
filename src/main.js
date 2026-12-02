@@ -81,6 +81,13 @@ async function boot() {
     if (world && sim.services.controls) sim.services.controls.setWorld(world);
     // Drive camera controls every frame (movement, mouse look, collisions), then drop unread key edges.
     if (sim.services.controls) engine.addUpdate((dt) => { sim.services.controls.update(dt); if (sim.services.input) sim.services.input.endFrame(); });
+    // V2 (B9): player avatar + walk camera views (after controls so it can place third-person cameras), then the drone
+    if (world && sim.services.controls) {
+      tryService(sim, 'player', () => require('./player/index.js').createPlayer(sim, engine, sim.services.controls, world));
+      tryService(sim, 'drone', () => require('./player/drone.js').createDroneService(sim, engine, sim.services.controls, world));
+    }
+    // V2 (B2): weather, wind, atmosphere + the HUD weather wheel (G, [ ])
+    if (world) { tryService(sim, 'weather', () => require('./engine/weather.js').createWeather(sim, engine, world)); if (sim.services.weather) tryService(sim, 'weatherWheel', () => require('./ui/weatherwheel.js').installWeatherWheel(sim)); }
     await frame();
     progress(0.66, 'Dressing the Mohalla crowd…');
   }
@@ -97,6 +104,8 @@ async function boot() {
   tryService(sim, 'tour', () => new (require('./game/tour.js').Tour)(sim));
   tryService(sim, 'journey', () => new (require('./game/journey.js').Journey)(sim));
   if (sim.services.world && sim.services.world.crowd) tryService(sim, 'social', () => require('./people/social.js').createSocialSim(sim, sim.services.world.crowd));
+  // V2 audio (B8): world sounds, birds, ZEHN Calm music service, Options → Audio tab
+  tryService(sim, 'music', () => require('./audio/v2.js').installAudioV2(sim, engine));
   await frame();
 
   progress(0.92, 'Preparing a fresh lab notebook…');

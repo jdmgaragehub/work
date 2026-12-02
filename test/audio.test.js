@@ -168,3 +168,176 @@ test('bus wiring: captions, ducking, zone ambience, settings', () => {
   assert.ok(a.voiceCount <= 40);
   a.dispose();
 });
+
+// ------------------------------------------------------------ V2 (B8)
+function mockAudioV2() {
+  const m = mockAudio();
+  const { log } = m;
+  const param = (v) => ({ value: v, events: [], setValueAtTime(x, t) { this.events.push(['set', x, t]); }, linearRampToValueAtTime(x, t) { this.events.push(['lin', x, t]); }, exponentialRampToValueAtTime(x, t) { this.events.push(['exp', x, t]); }, setTargetAtTime(x, t, c) { this.value = x; this.events.push(['target', x, t, c]); }, cancelScheduledValues() {} });
+  const node = (kind, extra = {}) => { const n = Object.assign({ kind, conns: [], connect(d) { this.conns.push(d); return d; }, disconnect() { this.conns = []; } }, extra); log.nodes.push(n); return n; };
+  class Ctx2 extends m.Ctx {
+    constructor() { super(); this.listener = { positionX: param(0), positionY: param(0), positionZ: param(0), forwardX: param(0), forwardY: param(0), forwardZ: param(-1), upX: param(0), upY: param(1), upZ: param(0) }; }
+    createPanner() { return node('panner3d', { positionX: param(0), positionY: param(0), positionZ: param(0) }); }
+    createConvolver() { return node('convolver', { buffer: null }); }
+    createAnalyser() { return node('analyser', { fftSize: 2048, frequencyBinCount: 1024, getByteFrequencyData() {} }); }
+    createPeriodicWave() { return {}; }
+    createOscillator() { const o = super.createOscillator(); o.detune = param(0); o.setPeriodicWave = () => {}; return o; }
+    createBuffer(ch, n, sr) { const d = []; for (let i = 0; i < ch; i++) d.push(new Float32Array(n)); return { duration: n / (sr || 48000), getChannelData: (i) => d[i] }; }
+  }
+  return { Ctx: Ctx2, log };
+}
+
+test('V2 mixer maths: bus gains, mutes, Reduce loud sounds, limiter ceiling', () => {
+  assert.deepEqual(D.BUSES, ['music', 'ambience', 'nature', 'animals', 'player', 'city', 'ui', 'voice']);
+  close(D.busGain('nature', { nature: 0.5 }), 0.25, 1e-12, 'perceptual square law');
+  close(D.busGain('ui', {}), D.BUS_DEFAULTS.ui ** 2, 1e-12);
+  assert.equal(D.busGain('music', { music: 1 }, { music: true }), 0, 'muted');
+  close(D.busGain('city', { city: 1 }, null, true), D.LOUD_BUSES.city, 1e-12, 'reduce loud');
+  close(D.busGain('voice', { voice: 1 }, null, true), 1, 1e-12, 'voice untouched');
+  assert.equal(D.busGain('ambience', { ambience: 7 }), 1, 'clamped');
+  assert.ok(D.limiterParams(true).ceilingDb < D.limiterParams(false).ceilingDb);
+  assert.ok(D.limiterParams(false).ceilingDb <= -1);
+});
+
+test('V2 spatial maths: distance models, Doppler, thunder delay/filter, Dolbear, wind and rain layers, occlusion', () => {
+  close(D.distanceGain(2, { ref: 2 }), 1); close(D.distanceGain(20, { ref: 2 }), 0.1, 1e-12, 'inverse');
+  close(D.distanceGain(0.5, { ref: 2 }), 1, 1e-12, 'inside ref');
+  close(D.distanceGain(51, { model: 'linear', ref: 1, max: 101 }), 0.5, 1e-12);
+  close(D.distanceGain(8, { model: 'exponential', ref: 2, roll: 2 }), 1 / 16, 1e-12);
+  const lis = { x: 0, y: 0, z: 0 }, still = { x: 0, y: 0, z: 0 };
+  close(D.dopplerRatio({ x: -100, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }, lis, still), 343 / 323, 1e-12, 'approaching source');
+  close(D.dopplerRatio({ x: 100, y: 0, z: 0 }, { x: 20, y: 0, z: 0 }, lis, still), 343 / 363, 1e-12, 'receding source');
+  close(D.dopplerRatio({ x: 0, y: 0, z: 50 }, { x: 20, y: 0, z: 0 }, lis, still), 1, 1e-12, 'transverse: no shift');
+  close(D.thunderDelay(3430), 10); assert.ok(D.thunderCutoff(8000) < D.thunderCutoff(500));
+  close(D.speedOfSound(20), 343.2, 0.2);
+  close(D.dolbearRate(25), 148, 1e-9); close(D.dolbearTemp(D.dolbearRate(18)), 18, 1e-9);
+  const calm = D.windLayers(1, 0), gale = D.windLayers(15, 1);
+  assert.ok(gale.low.gain > calm.low.gain && gale.mid.gain > calm.mid.gain && gale.high.gain > 0 && calm.high.gain === 0);
+  assert.ok(D.windLayers(8, 1).eff > D.windLayers(8, 0).eff, 'gusts swell');
+  const out = D.rainLayers(1, 0), inn = D.rainLayers(1, 1);
+  assert.ok(out.leaves > 0 && inn.leaves === 0 && inn.roof > 0 && D.rainLayers(0).drops === 0);
+  close(D.occlusionCutoff(0), 18000, 1e-6); close(D.occlusionCutoff(1), 700, 1e-6);
+  for (const p of Object.keys(D.REVERBS)) {
+    const ir = D.makeIR(p, 8000, mulberryT(1));
+    const st = D.signalStats(ir.L);
+    assert.equal(st.nan, 0, p); assert.ok(st.peak > 0, p);
+    const n = ir.L.length; const e1 = D.signalStats(ir.L.subarray(0, n >> 2)).rms, e4 = D.signalStats(ir.L.subarray(n - (n >> 2))).rms;
+    assert.ok(e4 < e1 * 0.2, p + ' decays');
+  }
+  assert.equal(D.reverbZone('library', true), 'hall'); assert.equal(D.reverbZone('library', false), 'courtyard'); assert.equal(D.reverbZone('explab', true), 'small');
+});
+function mulberryT(s) { return require('../src/audio/birds.js').mulberry(s); }
+
+test('V2 engine: buses routed, spatial panner on synthetic geometry, listener, occlusion, Doppler binding', () => {
+  const { Ctx, log } = mockAudioV2();
+  const sim = makeSim(); sim.settings.audioMix = { nature: 0.5 };
+  const a = new AudioEngine(sim, { AudioContext: Ctx });
+  assert.ok(a.unlock());
+  for (const b of D.BUSES) assert.ok(a.buses[b], b);
+  close(a.buses.nature.gain.value, 0.25, 1e-12);
+  assert.ok(a.analyser && a.limiter && a.rev, 'analyser, limiter, reverb');
+  assert.ok(a.limiter.conns.includes(a.master), 'limiter feeds master');
+  assert.ok(a.stimBus.conns.includes(a.master), 'stimuli bypass the limiter');
+  // a source 10 m to the east, listener at origin looking north (−Z)
+  const s = a.spatial({ bus: 'nature', pos: [10, 0, 0], ref: 2 });
+  assert.ok(s.ok);
+  assert.equal(s.panner.panningModel, 'HRTF'); assert.equal(s.panner.distanceModel, 'inverse');
+  assert.equal(s.panner.positionX.value, 10);
+  assert.ok(s.panner.conns.includes(a.occl.nature), 'outdoor sources go through occlusion');
+  a.updateListener({ x: 1, y: 1.6, z: 2 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, 0.016);
+  assert.equal(a.ctx.listener.positionX.value, 1); assert.equal(a.ctx.listener.forwardZ.value, -1);
+  a.setEnvironment({ indoor: 1, zone: 'library' });
+  close(a.occl.city.frequency.events.pop()[1], 700, 1e-6, 'indoors: outdoor sounds muffled');
+  assert.equal(a.rev.preset, 'hall');
+  a.setEnvironment({ indoor: 0, zone: 'courtyard' });
+  assert.equal(a.rev.preset, 'courtyard');
+  const p = { value: 100, setTargetAtTime(v) { this.value = v; } };
+  s.setPosition(-50, 0, 0); s.setVelocity(30, 0, 0); s.bindDoppler(p, 100);
+  a.updateListener({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, 0.016);
+  assert.ok(p.value > 100, 'approaching car pitches up');
+  s.dispose();
+  // mixer follows settings
+  sim.settings.audioMute = { nature: true }; a.applyMix();
+  assert.equal(a.buses.nature.gain.events.pop()[1], 0);
+  sim.settings.reduceLoud = true; a.applyMix();
+  assert.equal(a.limiter.threshold.value, D.limiterParams(true).threshold);
+  a.dispose();
+  void log;
+});
+
+test('V2 hidden tab: suspends only when nothing plays and music is off', () => {
+  const { Ctx } = mockAudioV2();
+  const a = new AudioEngine(makeSim(), { AudioContext: Ctx });
+  a.unlock();
+  a._setHidden(true); assert.equal(a.ctx.state, 'suspended', 'idle: suspended');
+  a._setHidden(false); assert.equal(a.ctx.state, 'running');
+  a.music = { playing: true };
+  a._setHidden(true); assert.equal(a.ctx.state, 'running', 'music keeps the context alive');
+  assert.deepEqual(a.ambBus.gain.events.pop().slice(0, 2), ['target', 0], 'world beds fade while hidden');
+  a.music.playing = false; a.refreshHidden(); assert.equal(a.ctx.state, 'suspended');
+  a.dispose();
+});
+
+test('V2 music service: off by default, U toggles, auto-mutes for experiments and clinic, sleep timer, moods', () => {
+  const { Ctx } = mockAudioV2();
+  const sim = makeSim(); sim.seed = 1; sim.services = {}; sim.saveSettings = () => {};
+  const a = new AudioEngine(sim, { AudioContext: Ctx }); sim.services.audio = a;
+  const { installAudioV2 } = require('../src/audio/v2.js');
+  const music = installAudioV2(sim, null);
+  const states = []; sim.bus.on('music:state', (s) => states.push(s));
+  assert.equal(music.playing, false, 'off by default');
+  sim.bus.emit('input:action', { action: 'music' });
+  assert.equal(music.playing, true, 'U toggles on');
+  music._tick(); a.ctx.currentTime += 3; music._tick();
+  assert.ok(music.session.planner.t > 0, 'scheduler advances');
+  sim.bus.emit('exp:start', { paradigm: 'stroop' });
+  assert.equal(music.state().muted, true); assert.deepEqual(music.state().reasons, ['experiment']);
+  const t0 = music.session.planner.t; a.ctx.currentTime += 5; music._tick();
+  assert.equal(music.session.planner.t, t0, 'nothing scheduled while muted');
+  sim.bus.emit('exp:complete', {});
+  assert.equal(music.state().muted, false, 'resumes');
+  sim.services.clinic = { active: 'c1' }; music._tick(); assert.deepEqual(music.state().reasons, ['clinic']);
+  sim.services.clinic.active = null; music._tick(); assert.equal(music.state().muted, false);
+  const s1 = music.session; music.setMood('sleep'); assert.notEqual(music.session, s1, 'crossfade to a new session'); assert.equal(music.state().mood, 'sleep');
+  music.setVolume(0.8); close(a.buses.music.gain.events.pop()[1], 0.64, 1e-9);
+  music.setSleepTimer(1); a.ctx.currentTime += 61; music._tick();
+  assert.equal(music.playing, false, 'sleep timer stops the music');
+  assert.ok(states.length > 4);
+  for (const i of ['pad', 'piano', 'flute', 'drone', 'bells']) assert.ok(music.preview(i), i);
+  // world audio + birds API
+  assert.ok(a.birds && a.birds.species().length >= 14);
+  const calls = []; sim.bus.on('bird:call', (p) => calls.push(p));
+  const r = a.birds.sing('asian_koel', [5, 8, -10]);
+  assert.ok(r && r.dur > 5 && calls[0].species === 'asian_koel' && calls[0].dur === r.dur);
+  for (const id of a.sfx.list()) assert.ok(a.sfx.play(id), id);
+  music.dispose(); a.world.dispose(); a.dispose();
+});
+
+test('V2 world audio: per-frame update with weather, footsteps, thunder delay, chorus', () => {
+  const { Ctx } = mockAudioV2();
+  const sim = makeSim(); sim.seed = 2; sim.saveSettings = () => {};
+  const updates = [];
+  const engine = { addUpdate(fn) { updates.push(fn); return () => {}; }, camera: { position: { x: 0, y: 1.65, z: 20 }, matrixWorld: { elements: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] } }, globals: { uWindSpeed: { value: 12 }, uGust: { value: 0.8 } }, _interior: 0 };
+  const controls = { mode: 'walk', grounded: true, vel: { x: 1.4, y: 0, z: 0 } };
+  let wx = { id: 'night', hour: 23, condition: 'clear', rain: 0.3, wind: { speed: 12, dirDeg: 90, gustiness: 0.6 }, wetness: 0.5, lightning: false, cloudCover: 0.3 };
+  sim.services = { controls, weather: { get: () => wx }, world: { zoneAt: () => 'courtyard', onPath: () => true } };
+  const a = new AudioEngine(sim, { AudioContext: Ctx }); sim.services.audio = a;
+  require('../src/audio/v2.js').installAudioV2(sim, engine);
+  assert.ok(a.unlock());
+  assert.equal(updates.length, 1);
+  for (let i = 0; i < 120; i++) { a.ctx.currentTime += 1 / 30; updates[0](1 / 30); }
+  const w = a.world;
+  assert.ok(w.beds, 'beds built');
+  assert.ok(w.wind.speed === 12 && w.wind.gust === 0.8, 'wind follows engine.globals');
+  assert.equal(w.lastSurface, 'paving');
+  const last = (pr) => (pr.events.length ? pr.events[pr.events.length - 1][1] : pr.value);
+  assert.ok(last(w.beds.windHigh.g.gain) > 0, 'whistle in a strong gusty wind');
+  assert.ok(last(w.beds.rainLeaves.g.gain) > 0);
+  const th = w.thunder({ distance: 1715, x: 100, z: 0 });
+  close(th.delay, 5, 1e-9);
+  wx = Object.assign({}, wx, { rain: 0, hour: 6.2, id: 'dawn' });
+  let sung = 0; sim.bus.on('bird:call', () => sung++);
+  for (let i = 0; i < 2400; i++) { a.ctx.currentTime += 0.25; updates[0](0.25); }
+  assert.ok(sung > 5, 'dawn chorus sings: ' + sung);
+  a.world.dispose(); a.dispose();
+});

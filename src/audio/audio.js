@@ -7,10 +7,17 @@
  * browsers require. When WebAudio is unavailable (node, old browsers, blocked
  * contexts) every method is a silent no-op that never throws.
  *
- * Graph:
- *   stimBus (experiment tones/noise; uncompressed so dB steps stay exact) ─┐
- *   uiBus  ─┐                                                             ├─ master (sim.settings.volume / .audio) ─ destination
- *   ambBus (zone beds; ducked to 0 during experiments) ─ comp ─────────────┘
+ * Graph (V2 mixer, B8):
+ *   stimBus (experiment tones/noise; uncompressed, bypasses the limiter so dB steps stay exact) ─────────┐
+ *   buses.music ───────────────────────────────────────────────────────────────── limiter ─┐             ├─ master (settings.volume) ─ destination
+ *   buses.ui, buses.voice ─────────────────────────────────────────── comp ─┘              │             │      └─ analyser (Sound Test)
+ *   buses.ambience|nature|animals|player|city ─ [occlusion low-pass] ─ ambBus (world duck) ─ comp
+ *   spatial sources: input ─ PannerNode (HRTF, inverse distance) ─ bus  (+ send ─ reverb zone convolver ─ comp)
+ * Per-bus level/mute: sim.settings.audioMix / .audioMute; "Reduce loud sounds" (settings.reduceLoud) lowers
+ * the limiter ceiling to −6 dBFS and attenuates the loud buses. The context suspends while the tab is hidden
+ * ONLY when nothing needs it (music off and no experiment stimulus playing); otherwise world beds fade out.
+ * V2 API: spatial(opts), playAt(pos, bus, build, dur), updateListener(pos, fwd, up, dt), setEnvironment({indoor, zone}),
+ *         doppler(pos, vel), busNode(name, outdoor), analyser, keepAlive().
  *
  * Experiment hook (docs/EXPERIMENT_API.md):
  *   audio.tone({freq, dur, pan, gain, type, when})   dur/when in seconds; `when` = offset from now
@@ -383,9 +390,10 @@ class AudioEngine {
         this.ctx = new this._Ctor({ latencyHint: 'interactive' });
         this._build();
         this._tickId = setInterval(() => { try { this._tick(); } catch (e) { /* never break the game loop */ } }, TICK_MS);
+        if (this._tickId && this._tickId.unref) this._tickId.unref();
         if (this.wantZone) this.ambience(this.wantZone);
       }
-      if (this.ctx.state === 'suspended' && !this._hidden) {
+      if (this.ctx.state === 'suspended' && (!this._hidden || this.keepAlive())) {
         const p = this.ctx.resume();
         if (p && p.catch) p.catch(() => {});
       }
@@ -430,14 +438,26 @@ class AudioEngine {
     this._gesture = null;
   }
 
+  /** True while something must keep sounding with the tab hidden (music, or a live experiment stimulus). */
+  keepAlive() { return !!(this.music && this.music.playing) || this._live.size > 0; }
+
   _setHidden(hidden) {
     this._hidden = hidden;
     if (!this.ctx) return;
     try {
-      const p = hidden ? this.ctx.suspend() : this.ctx.resume();
+      const keep = this.keepAlive();
+      if (this.ambBus) { // world beds go quiet while hidden (the frame loop that drives them stops anyway)
+        const g = this.ambBus.gain, t = this.ctx.currentTime;
+        g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+        g.setTargetAtTime(hidden || this.ducked ? 0 : 1, t, 0.3);
+      }
+      const p = hidden && !keep ? this.ctx.suspend() : this.ctx.state === 'suspended' ? this.ctx.resume() : null;
       if (p && p.catch) p.catch(() => {});
     } catch (e) { /* ignore */ }
   }
+
+  /** Re-evaluate the hidden-tab rule (music calls this when it starts or stops). */
+  refreshHidden() { if (this._hidden) this._setHidden(true); }
 
   dispose() {
     this._disposed = true;
@@ -468,12 +488,193 @@ class AudioEngine {
     this.master.gain.setValueAtTime(0, c.currentTime);
     this.master.gain.linearRampToValueAtTime(this._master, c.currentTime + 0.4);
     this.stimBus = this._G(reg, 1, this.master);
+    if (c.createAnalyser) { try { this.analyser = c.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.6; this.master.connect(this.analyser); } catch (e) { this.analyser = null; } }
+    // master limiter (soft cap on loud peaks; hearing safety)
+    const lim = c.createDynamicsCompressor();
+    lim.connect(this.master);
+    this.limiter = lim;
     const comp = c.createDynamicsCompressor();
     comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.3;
-    comp.connect(this.master);
-    this.uiBus = this._G(reg, 0.9, comp);
-    this.ambBus = this._G(reg, this.ducked ? 0 : 1, comp);
+    comp.connect(lim);
+    this.comp = comp;
+    this.ambBus = this._G(reg, this.ducked || this._hidden ? 0 : 1, comp); // world duck (experiments, hidden tab)
+    this.buses = {}; this.occl = {};
+    const s = this.sim.settings || {};
+    for (const name of D.BUSES) {
+      const dest = name === 'music' ? lim : name === 'ui' || name === 'voice' ? comp : this.ambBus;
+      this.buses[name] = this._G(reg, D.busGain(name, s.audioMix, s.audioMute, s.reduceLoud), dest);
+      if (name === 'ambience' || name === 'nature' || name === 'animals' || name === 'city') this.occl[name] = this._F(reg, 'lowpass', 18000, 0.5, this.buses[name]);
+    }
+    this.uiBus = this.buses.ui;
+    this._applyLimiter(!!s.reduceLoud);
     this.buffers = { white: makeNoise(c, 'white', 2), pink: makeNoise(c, 'pink', 3), brown: makeNoise(c, 'brown', 4) };
+    // reverb zones: two convolvers crossfaded when the preset changes
+    this.rev = null;
+    if (c.createConvolver) {
+      try {
+        const inp = this._G(reg, 1);
+        const mk = () => { const cv = c.createConvolver(); cv.normalize = false; const g = this._G(reg, 0, this.ambBus); inp.connect(cv); cv.connect(g); return { cv, g }; };
+        this.rev = { in: inp, a: mk(), b: mk(), cur: 'a', preset: null, cache: {} };
+        this._setReverb('courtyard');
+      } catch (e) { this.rev = null; }
+    }
+    this._spatials = new Set();
+    this._lis = { x: 0, y: 1.65, z: 0, vx: 0, vy: 0, vz: 0, init: false };
+    this._env = { indoor: 0, zone: 'courtyard' };
+  }
+
+  _applyLimiter(reduce) {
+    const L = D.limiterParams(reduce), lim = this.limiter;
+    if (!lim) return;
+    for (const k of ['threshold', 'knee', 'ratio', 'attack', 'release']) { try { lim[k].value = L[k]; } catch (e) { /* ignore */ } }
+    this._reduce = reduce;
+  }
+
+  /* ------------------------------ V2 mixer ------------------------------- */
+
+  /** Input node of a bus; outdoor=true routes through that bus's occlusion low-pass (when it has one). */
+  busNode(name, outdoor) {
+    if (!this.ctx || !this.buses) return null;
+    const b = D.BUSES.includes(name) ? name : 'ambience';
+    return (outdoor && this.occl[b]) || this.buses[b];
+  }
+
+  /** Re-read per-bus levels/mutes and "Reduce loud sounds". */
+  applyMix() {
+    if (!this.ctx || !this.buses) return;
+    const s = this.sim.settings || {}; const t = this.ctx.currentTime;
+    const key = JSON.stringify([s.audioMix || null, s.audioMute || null, !!s.reduceLoud]);
+    if (key === this._mixKey) return;
+    this._mixKey = key;
+    for (const name of D.BUSES) { try { this.buses[name].gain.setTargetAtTime(D.busGain(name, s.audioMix, s.audioMute, s.reduceLoud), t, 0.05); } catch (e) { /* ignore */ } }
+    if (!!s.reduceLoud !== this._reduce) this._applyLimiter(!!s.reduceLoud);
+  }
+
+  _irBuffer(preset) {
+    const c = this.ctx; const cache = this.rev.cache;
+    if (cache[preset]) return cache[preset];
+    const ir = D.makeIR(preset, c.sampleRate);
+    const buf = c.createBuffer(2, ir.L.length, c.sampleRate);
+    if (buf.copyToChannel) { buf.copyToChannel(ir.L, 0); buf.copyToChannel(ir.R, 1); } else { buf.getChannelData(0).set(ir.L); buf.getChannelData(1).set(ir.R); }
+    cache[preset] = { buf, wet: ir.wet };
+    return cache[preset];
+  }
+
+  _setReverb(preset) {
+    const r = this.rev; if (!r || r.preset === preset) return;
+    const c = this.ctx; const t = c.currentTime;
+    const ir = this._irBuffer(preset);
+    const nextK = r.cur === 'a' ? 'b' : 'a';
+    const nx = r[nextK], cur = r[r.cur];
+    try { nx.cv.buffer = ir.buf; } catch (e) { return; }
+    nx.g.gain.cancelScheduledValues(t); nx.g.gain.setValueAtTime(nx.g.gain.value, t); nx.g.gain.linearRampToValueAtTime(ir.wet, t + 1.2);
+    if (r.preset) { cur.g.gain.cancelScheduledValues(t); cur.g.gain.setValueAtTime(cur.g.gain.value, t); cur.g.gain.linearRampToValueAtTime(0, t + 1.2); }
+    r.cur = nextK; r.preset = preset;
+  }
+
+  /**
+   * Listener environment: indoor factor 0..1 (occlusion low-pass on outdoor sounds) and the reverb zone.
+   */
+  setEnvironment(env = {}) {
+    if (!this.ctx || !this.buses) return;
+    const indoor = D.clamp(num(env.indoor, 0), 0, 1); const zone = env.zone || 'courtyard';
+    const t = this.ctx.currentTime;
+    if (Math.abs(indoor - this._env.indoor) > 0.02) {
+      const f = D.occlusionCutoff(indoor);
+      for (const k of Object.keys(this.occl)) { try { this.occl[k].frequency.setTargetAtTime(f, t, 0.15); } catch (e) { /* ignore */ } }
+    }
+    this._env = { indoor, zone };
+    this._setReverb(D.reverbZone(zone, indoor > 0.5));
+  }
+
+  /** Move the WebAudio listener (camera). pos {x,y,z}; fwd/up unit vectors; dt for velocity (Doppler). */
+  updateListener(pos, fwd, up, dt) {
+    if (!this.ctx || !this._lis) return;
+    const L = this.ctx.listener; const l = this._lis; const t = this.ctx.currentTime;
+    if (l.init && dt > 0) { const k = Math.min(1, dt * 6); l.vx += ((pos.x - l.x) / dt - l.vx) * k; l.vy += ((pos.y - l.y) / dt - l.vy) * k; l.vz += ((pos.z - l.z) / dt - l.vz) * k; }
+    l.x = pos.x; l.y = pos.y; l.z = pos.z; l.init = true;
+    if (!L) return;
+    try {
+      if (L.positionX) {
+        const set = (p, v) => p.setTargetAtTime(v, t, 0.02);
+        set(L.positionX, pos.x); set(L.positionY, pos.y); set(L.positionZ, pos.z);
+        set(L.forwardX, fwd.x); set(L.forwardY, fwd.y); set(L.forwardZ, fwd.z);
+        set(L.upX, up.x); set(L.upY, up.y); set(L.upZ, up.z);
+      } else if (L.setPosition) { L.setPosition(pos.x, pos.y, pos.z); L.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z); }
+    } catch (e) { /* ignore */ }
+    for (const s of this._spatials) if (s._dop && s._dop.length) s._updateDoppler(t);
+  }
+
+  /** Doppler ratio for a source at pos with velocity vel, heard by the current listener. */
+  doppler(pos, vel) {
+    const l = this._lis || { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+    return D.dopplerRatio(pos, vel || { x: 0, y: 0, z: 0 }, l, { x: l.vx, y: l.vy, z: l.vz });
+  }
+
+  /** Listener position {x,y,z} (last updateListener). */
+  listener() { return this._lis ? { x: this._lis.x, y: this._lis.y, z: this._lis.z } : { x: 0, y: 1.65, z: 0 }; }
+
+  /**
+   * Spatial source. opts {bus='nature', pos:[x,y,z]|{x,y,z}, ref=2, max=500, roll=1, model='inverse',
+   * outdoor=true (occlusion), reverb=0.6 (send level, 0 = dry), gain=1, hrtf=true}.
+   * Returns {ok, input, setPosition(x,y,z), setVelocity(x,y,z), bindDoppler(param, base), setGain(g), stop(fade), dispose()}.
+   */
+  spatial(o = {}) {
+    const NULL = { ok: false, input: null, setPosition() {}, setVelocity() {}, bindDoppler() {}, setGain() {}, stop() {}, dispose() {} };
+    if (!this.ctx || !this.buses) return NULL;
+    try {
+      const c = this.ctx; const nodes = [];
+      const reg = (n) => { nodes.push(n); return n; };
+      const input = this._G(reg, num(o.gain, 1));
+      const dest = this.busNode(o.bus || 'nature', o.outdoor !== false);
+      const p0 = Array.isArray(o.pos) ? { x: o.pos[0], y: o.pos[1], z: o.pos[2] } : Object.assign({ x: 0, y: 0, z: 0 }, o.pos || {});
+      let pan = null;
+      if (c.createPanner) {
+        pan = reg(c.createPanner());
+        const hrtfCount = [...this._spatials].filter((s) => s._hrtf).length;
+        const hrtf = o.hrtf !== false && hrtfCount < 14 && !(this.sim.settings || {}).calmMode;
+        pan.panningModel = hrtf ? 'HRTF' : 'equalpower';
+        pan.distanceModel = o.model || 'inverse';
+        pan.refDistance = num(o.ref, 2); pan.maxDistance = num(o.max, 500); pan.rolloffFactor = num(o.roll, 1);
+        input.connect(pan); pan.connect(dest);
+        pan._hrtf = hrtf;
+      } else { input.connect(this._P(reg, 0, dest)); }
+      const wet = num(o.reverb, 0.6);
+      if (wet > 0 && this.rev) { const send = this._G(reg, wet, this.rev.in); (pan || input).connect(send); }
+      const self = this; let disposed = false;
+      const src = {
+        ok: true, input, panner: pan, _hrtf: !!(pan && pan._hrtf), _dop: [], pos: p0, vel: { x: 0, y: 0, z: 0 },
+        setPosition(x, y, z) {
+          src.pos = { x, y, z };
+          if (!pan) return;
+          try { if (pan.positionX) { const t = c.currentTime; pan.positionX.setTargetAtTime(x, t, 0.03); pan.positionY.setTargetAtTime(y, t, 0.03); pan.positionZ.setTargetAtTime(z, t, 0.03); } else pan.setPosition(x, y, z); } catch (e) { /* ignore */ }
+        },
+        setVelocity(x, y, z) { src.vel = { x, y, z }; },
+        bindDoppler(param, base) { if (param) src._dop.push({ param, base }); },
+        _updateDoppler(t) { const r = self.doppler(src.pos, src.vel); for (const d of src._dop) { try { d.param.setTargetAtTime(d.base * r, t, 0.05); } catch (e) { /* ignore */ } } },
+        setGain(g) { try { input.gain.setTargetAtTime(g, c.currentTime, 0.05); } catch (e) { /* ignore */ } },
+        stop(fade = 0.05) { try { const t = c.currentTime; input.gain.cancelScheduledValues(t); input.gain.setValueAtTime(input.gain.value, t); input.gain.linearRampToValueAtTime(0, t + fade); } catch (e) { /* ignore */ } self._later((fade + 0.1) * 1000, () => src.dispose()); },
+        dispose() { if (disposed) return; disposed = true; self._spatials.delete(src); for (const n of nodes) { try { n.disconnect(); } catch (e) { /* ignore */ } } },
+      };
+      if (pan) { try { if (pan.positionX) { pan.positionX.value = p0.x; pan.positionY.value = p0.y; pan.positionZ.value = p0.z; } else pan.setPosition(p0.x, p0.y, p0.z); } catch (e) { /* ignore */ } }
+      this._spatials.add(src);
+      return src;
+    } catch (e) { return NULL; }
+  }
+
+  /**
+   * One-shot spatial sound: build(dest, t0) schedules sources into dest starting at audio time t0;
+   * the panner is disposed after dur seconds. Returns {t0, end, src} or null.
+   */
+  playAt(pos, bus, build, dur, opts = {}) {
+    if (!this.ctx) return null;
+    if (this._spatials && this._spatials.size > 48) return null; // hard cap on live spatial sources
+    const src = this.spatial(Object.assign({ bus, pos }, opts));
+    if (!src.ok) return null;
+    const t0 = this._at(num(opts.when, 0));
+    try { build(src.input, t0); } catch (e) { src.dispose(); return null; }
+    this._later((Math.max(0.05, num(dur, 1)) + num(opts.when, 0) + 0.6) * 1000, () => src.dispose());
+    return { t0, end: t0 + num(dur, 1), src };
   }
 
   _G(reg, v, dest) { const g = reg(this.ctx.createGain()); g.gain.value = v; if (dest) g.connect(dest); return g; }
@@ -823,7 +1024,7 @@ class AudioEngine {
   _newBed(zone) {
     const bed = { zone, nodes: [], srcs: [], next: [], state: {}, out: null };
     bed.add = (n) => { bed.nodes.push(n); return n; };
-    bed.out = this._G(bed.add, 0, this.ambBus);
+    bed.out = this._G(bed.add, 0, (this.buses && this.buses.ambience) || this.ambBus);
     return bed;
   }
 
@@ -871,13 +1072,14 @@ class AudioEngine {
       const g = this.ambBus.gain; const t = this.ctx.currentTime;
       g.cancelScheduledValues(t);
       g.setValueAtTime(g.value, t);
-      g.setTargetAtTime(on ? 0 : 1, t, on ? 0.08 : 0.8);
+      g.setTargetAtTime(on || this._hidden ? 0 : 1, t, on ? 0.08 : 0.8);
     } catch (e) { /* ignore */ }
   }
 
   /** Re-read sim.settings.volume / .audio and ramp the master gain. */
   applySettings() {
     if (!this.ctx) return;
+    this.applyMix();
     const target = D.masterGain(this.sim.settings);
     if (target === this._master) return;
     this._master = target;

@@ -732,7 +732,7 @@ class PostFX {
     const grain = this.isActive('grain') ? look.grain : 0;
     const needFinal = fxaa || grain > 0 || dofOn;
     cu.tColor.value = color; cu.tInfo.value = info; cu.uTime.value = ctx.time;
-    cu.uExposure.value = look.exposure; cu.uKey.value = look.key; cu.uAuto.value = this.isActive('autoExposure') ? 1 : 0;
+    cu.uExposure.value = look.exposure * (this.exposureBias > 0 ? this.exposureBias : 1); /* V2 (B9): drone EV / ND */ cu.uKey.value = look.key; cu.uAuto.value = this.isActive('autoExposure') ? 1 : 0;
     cu.uVignette.value = this.isActive('vignette') ? look.vignette : 0;
     cu.uChroma.value = this.isActive('chroma') ? look.chroma : 0;
     cu.uSat.value = look.sat; cu.uContrast.value = look.contrast;

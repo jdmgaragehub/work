@@ -5,10 +5,10 @@
  *
  * Keymap → `sim.bus.emit('input:action', { action, ... })`:
  *   1–7 mode (walk, director, participant, clinic, social, neuro, tour) · E use · Tab panels · T talk (RAAHI)
- *   M map · F1 help · P photo · N day/night cycle · Esc escape · F drone · H HUD · F12/PrintScreen screenshot
+ *   M map · F1 help · P photo · N day/night cycle · Esc escape · F drone · H HUD · O options · V camera view · U music · F12/PrintScreen screenshot
  */
 const MODE_KEYS = { Digit1: 'walk', Digit2: 'director', Digit3: 'participant', Digit4: 'clinic', Digit5: 'social', Digit6: 'neuro', Digit7: 'tour' };
-const ACTION_KEYS = { KeyE: 'use', Tab: 'panels', KeyT: 'talk', KeyM: 'map', F1: 'help', KeyP: 'photo', KeyN: 'daynight', Escape: 'escape', KeyF: 'drone', KeyH: 'hud', KeyO: 'options' };
+const ACTION_KEYS = { KeyE: 'use', Tab: 'panels', KeyT: 'talk', KeyM: 'map', F1: 'help', KeyP: 'photo', KeyN: 'daynight', Escape: 'escape', KeyF: 'drone', KeyH: 'hud', KeyO: 'options', KeyV: 'camera', KeyU: 'music', KeyG: 'weather', BracketLeft: 'weatherPrev', BracketRight: 'weatherNext' };
 const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'Space', 'KeyQ', 'KeyZ'];
 
 function isTextTarget(t) {

@@ -10,6 +10,8 @@
  * Touch: virtual joystick (left 40 % of the screen) + drag-to-look (right), pinch = zoom in director.
  * API: setMode, teleport({pos, yaw, pitch}), flyTo(pos, target, sec) → Promise, lookTarget(), update(dt).
  * Emits 'mode:change' {mode, sub}, 'zone:enter' {zone} (when walking across a boundary), 'interact' {id}.
+ * V2 hooks (B9): `controls.droneSys = { control(dt, yawDelta, pitchDelta) → true if it placed the camera, wheel(d), photo() }`
+ * (src/player/drone.js); `sim.settings.headBob` scales head-bob; walking reach (lookTarget) is measured from the eyes.
  */
 const THREE = require('three');
 const { Input } = require('./input.js');
@@ -77,6 +79,7 @@ class Controls {
       const d = Math.sign(e.deltaY);
       if (this.mode === 'director') this.orbit.dist = THREE.MathUtils.clamp(this.orbit.dist * (1 + d * 0.1), 4, 260);
       else if (this.mode === 'photo') { this.photo.focus = THREE.MathUtils.clamp(this.photo.focus * (1 - d * 0.08), 0.5, 200); this._syncDOF(); }
+      else if (this.mode === 'drone' && this.droneSys && this.droneSys.wheel) this.droneSys.wheel(d, e); // V2 (B9): gimbal / zoom
       else if (FLY_MODES[this.mode]) this.camera.fov = THREE.MathUtils.clamp(this.camera.fov + d * 2, 25, 90), this.camera.updateProjectionMatrix();
       e.preventDefault();
     }, { passive: false });
@@ -130,6 +133,7 @@ class Controls {
   _onAction(a) {
     if (!this.enabled) return;
     if (a.action === 'mode') this.setMode(a.mode);
+    else if (a.action === 'photo' && this.mode === 'drone' && this.droneSys && this.droneSys.photo) this.droneSys.photo(); // V2 (B9): drone camera still
     else if (a.action === 'photo') this.setMode(this.mode === 'photo' ? 'tour' : 'photo');
     else if (a.action === 'drone') this.setMode(this.mode === 'drone' ? 'walk' : 'drone');
     else if (a.action === 'use') { const it = this.lookTarget(); if (it) { this.sim.bus.emit('interact', { id: it.id, zone: it.zone }); if (typeof it.onUse === 'function') it.onUse(); } }
@@ -148,7 +152,8 @@ class Controls {
       this.orbit.target.copy(t); this.orbit.dist = Math.max(40, this.camera.position.distanceTo(t)); this.orbit.yaw = this.yaw; this.orbit.pitch = 0.65;
       if (this.locked && document.exitPointerLock) document.exitPointerLock();
     }
-    if (mode === 'drone') { this.pos.y = Math.max(this.pos.y, 30); this.pitch = -0.35; }
+    // V2 (B9): with the drone service the pilot stays on the ground (controls.pos) and the drone owns the camera.
+    if (mode === 'drone' && !this.droneSys) { this.pos.y = Math.max(this.pos.y, 30); this.pitch = -0.35; }
     if (WALK_MODES[mode] && FLY_MODES[prev]) { this.pos.y = this._groundAt(this.pos.x, this.pos.z, 200) + this.eye; this.grounded = true; }
     if (WALK_MODES[mode] && prev === 'director') { this.pos.copy(this.camera.position); this.pos.y = this._groundAt(this.pos.x, this.pos.z, 200) + this.eye; }
     this._syncDOF();
@@ -193,7 +198,8 @@ class Controls {
   /** Nearest interactable in the view cone (cos > 0.8) within its own radius. Raycast-free. */
   lookTarget() {
     const w = this.world; if (!w || !w.interactables) return null;
-    const cam = this.camera.position, fwd = this.camera.getWorldDirection(_v2);
+    // V2 (B9): walking reach is measured from the player's eyes, not a third-person camera behind them
+    const cam = WALK_MODES[this.mode] ? this.pos : this.camera.position, fwd = this.camera.getWorldDirection(_v2);
     let best = null, bd = Infinity;
     for (const it of w.interactables) {
       if (!it || !it.pos) continue;
@@ -255,12 +261,22 @@ class Controls {
     if (m === 'director') this._updateOrbit(dt, lx, ly, sens);
     else {
       const dragOK = this.locked || this._drag || this.touch.look;
+      // V2 (B9): the drone service flies the aircraft and places the camera itself (returns true when it did).
+      if (m === 'drone' && this.droneSys) {
+        let own = false;
+        try { own = this.droneSys.control(dt, dragOK ? lx * sens : 0, dragOK ? ly * sens * inv : 0) === true; } catch (e) { own = false; }
+        if (own) { this.camera.updateMatrixWorld(); this._zoneTick(dt); return; }
+      }
       if (dragOK) { this.yaw -= lx * sens; this.pitch = THREE.MathUtils.clamp(this.pitch - ly * sens * inv, -1.45, 1.45); }
       if (m === 'tour') { /* scripted: look-around only */ }
       else if (FLY_MODES[m]) this._updateFly(dt);
       else this._updateWalk(dt);
     }
     this._apply();
+    this._zoneTick(dt);
+  }
+
+  _zoneTick(dt) {
     this._zoneTimer -= dt;
     if (this._zoneTimer <= 0 && this.world && typeof this.world.zoneAt === 'function') {
       this._zoneTimer = 0.3;
@@ -359,7 +375,8 @@ class Controls {
     } else {
       c.position.copy(this.pos);
       let bobY = 0, bobR = 0;
-      if (this.bobAmt > 0.001) { bobY = Math.abs(Math.sin(this.bob * Math.PI)) * 0.045 * this.bobAmt; bobR = Math.sin(this.bob * Math.PI) * 0.004 * this.bobAmt; }
+      const hb = this.sim.settings && this.sim.settings.headBob != null ? +this.sim.settings.headBob : 1; // V2 (B9): head-bob slider
+      if (this.bobAmt * hb > 0.001) { bobY = Math.abs(Math.sin(this.bob * Math.PI)) * 0.045 * this.bobAmt * hb; bobR = Math.sin(this.bob * Math.PI) * 0.004 * this.bobAmt * hb; }
       c.position.y += bobY;
       c.rotation.set(this.pitch, this.yaw, this.roll + bobR, 'YXZ');
     }
