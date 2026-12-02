@@ -47,6 +47,7 @@ async function boot() {
   };
   applySettings(sim);
   sim.bus.on('settings:changed', () => applySettings(sim));
+  sim.services.options = new (require('./ui/options.js').Options)(sim);
   await frame();
 
   progress(0.18, 'Seeding participants…');

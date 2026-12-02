@@ -543,6 +543,7 @@ function buildWorld(sim, engine) {
       const r = Math.hypot(x, z); return Math.abs(r - RR) < margin + 1.6;
     };
     const inZone = (x, z, m) => layout.ORDER.some((id) => { const c = layout.ZONES[id].center; return Math.max(Math.abs(x - c[0]), Math.abs(z - c[2])) < 21 + m && Math.hypot(x - c[0], z - c[2]) < 29 + m; });
+    world.onPath = onPath; world.inZone = inZone; world.pathEnds = pathEnds; world.ringRadius = RR; // V2: shared with flora / fauna placement
 
     // --- seat walls around the plaza edge with gaps at paths
     const gaps = { N: [], S: [], E: [], W: [] };

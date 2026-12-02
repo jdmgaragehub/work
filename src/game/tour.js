@@ -26,7 +26,7 @@ const CSS = `
 .zg-tour .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);display:block}
 .zg-tour .dots i.on{background:#F59E0B}.zg-tour .dots i.seen{background:rgba(245,158,11,.45)}
 .zg-photo-hud{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:61;background:rgba(0,0,0,.55);border-radius:10px;padding:6px 12px;font-size:.8em;display:flex;gap:8px;align-items:center}
-body.zg-photo .hud-top,body.zg-photo .hud-bottom,body.zg-photo .rail,body.zg-photo .minimap,body.zg-photo .crosshair,body.zg-photo .zone-banner,body.zg-photo .footnote,body.zg-photo .chat,body.zg-photo .drawer,body.zg-photo .zg-tour,body.zg-photo .zg-jhud{display:none!important}
+body.zg-photo .hud-top,body.zg-photo .hud-bottom,body.zg-photo .dock,body.zg-photo .flyout,body.zg-photo .minimap,body.zg-photo .crosshair,body.zg-photo .zone-banner,body.zg-photo .footnote,body.zg-photo .chat,body.zg-photo .drawer,body.zg-photo .zg-tour,body.zg-photo .zg-jhud{display:none!important}
 `;
 const DEFAULT_DIST = { aerial: [0, 55, 70], front: [0, 6, 34], inside: [0, 2.2, 8], exhibit: [0, 1.8, 4] };
 

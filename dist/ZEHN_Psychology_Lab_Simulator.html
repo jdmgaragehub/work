@@ -58,8 +58,8 @@ a { color: var(--teal-hi); }
 .light { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; background: var(--warn); box-shadow: 0 0 8px var(--warn); }
 .light.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .light.off { background: var(--warn); }
-.hud-bottom { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 20; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
-.modebtn { background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; cursor: pointer; font-size: .84em; }
+.hud-bottom { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 20; flex-wrap: nowrap; justify-content: center; max-width: calc(100vw - 16px); align-items: stretch; }
+.modebtn { background: var(--glass); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; cursor: pointer; font-size: .84em; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
 .modebtn kbd { color: var(--saffron); margin-right: 4px; font-family: inherit; font-weight: 700; }
 .modebtn[aria-pressed="true"] { background: var(--crimson); border-color: var(--crimson-hi); color: #fff; }
 .crosshair { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; z-index: 5; }
@@ -72,12 +72,31 @@ a { color: var(--teal-hi); }
 .footnote { position: absolute; left: 12px; bottom: 8px; font-size: .72em; color: var(--muted); z-index: 15; background: rgba(19,17,46,.6); padding: 3px 8px; border-radius: 6px; }
 
 /* ---------- rails & panels ---------- */
-.rail { position: absolute; left: 10px; top: 60px; bottom: 60px; width: 62px; display: flex; flex-direction: column; gap: 6px; z-index: 21; overflow-y: auto; scrollbar-width: none; }
-.rail-group { background: var(--glass); border: 1px solid var(--line); border-radius: 12px; padding: 5px; display: flex; flex-direction: column; gap: 3px; }
-.rail-group > span { font-size: .58em; text-align: center; color: var(--saffron); text-transform: uppercase; letter-spacing: .06em; padding: 2px 0; }
-.rail button { width: 50px; min-height: 36px; border-radius: 8px; border: 0; background: transparent; cursor: pointer; font-size: .64em; line-height: 1.05; padding: 3px 2px; color: var(--ink); }
-.rail button:hover, .rail button[aria-current="true"] { background: var(--indigo-3); color: #fff; }
-.rail button .ic { display: block; font-size: 1.5em; line-height: 1.1; }
+/* Compact dock (V2): 6 group buttons + "All" — always fits; flyout grid scrolls with a visible scrollbar */
+.dock { position: absolute; left: 10px; top: 58px; width: 58px; display: flex; flex-direction: column; gap: 4px; z-index: 22;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 5px; }
+.dock-btn { width: 46px; min-height: 46px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); cursor: pointer; font-size: .62em; line-height: 1.1; padding: 3px 1px; }
+.dock-btn .ic { display: block; font-size: 1.85em; line-height: 1.15; }
+.dock-btn:hover, .dock-btn[aria-expanded="true"] { background: var(--indigo-3); color: #fff; }
+.dock-btn[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--saffron); }
+.dock-all { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+.flyout { position: absolute; left: 76px; top: 58px; width: min(440px, calc(100vw - 96px)); max-height: calc(100vh - 140px); overflow-y: auto; z-index: 31;
+  background: #1b1846; border: 1px solid var(--line); border-radius: 14px; padding: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.5); scrollbar-width: thin; scrollbar-color: var(--saffron) transparent; }
+.flyout[hidden] { display: none; }
+.fly-head { padding: 2px 4px 8px; color: #fde68a; }
+.fly-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+.fly-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: var(--glass-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; color: var(--ink); cursor: pointer; font-size: .86em; }
+.fly-item .ic { font-size: 1.4em; } .fly-item small { color: var(--muted); font-size: .78em; }
+.fly-item:hover, .fly-item[aria-current="true"] { background: var(--indigo-3); color: #fff; }
+.launcher-sec { grid-column: 1 / -1; color: var(--saffron); font-size: .78em; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
+.modal.launcher { width: min(860px, 100%); }
+.more-menu { position: absolute; right: 12px; bottom: 58px; z-index: 36; display: flex; flex-direction: column; gap: 3px; background: #1b1846; border: 1px solid var(--line); border-radius: 12px; padding: 6px; min-width: 230px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.more-menu[hidden] { display: none; }
+.more-item { text-align: left; background: transparent; border: 0; color: var(--ink); padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: .9em; }
+.more-item:hover, .more-item:focus-visible { background: var(--indigo-3); }
+.hud-sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 2px; }
+.hud-tools { display: contents; }
+.modebtn .mi { display: none; }
 .drawer { position: absolute; top: 56px; right: 10px; bottom: 56px; width: min(720px, calc(100vw - 96px)); background: var(--glass); border: 1px solid var(--line);
   border-radius: 16px; z-index: 30; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
 .drawer[hidden] { display: none; }
@@ -170,11 +189,21 @@ body.conference .drawer, body.conference .modal { background: #0b0a1f; }
 body.reduced-motion *, body.reduced-motion *::before { animation: none !important; transition: none !important; }
 body.cbsafe .badge-ok { color: #56B4E9; border-color: #56B4E9; } body.cbsafe .badge-bad { color: #D55E00; border-color: #D55E00; }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
-@media (max-width: 720px) {
-  .rail { top: auto; bottom: 54px; left: 6px; right: 6px; width: auto; height: 62px; flex-direction: row; }
-  .rail-group { flex-direction: row; } .rail-group > span { display: none; }
-  .drawer { left: 6px; right: 6px; width: auto; top: 50px; bottom: 122px; }
-  .minimap { display: none; }
+@media (max-width: 1180px) {
+  .modebtn .ml { display: none; } .modebtn .mi { display: inline; } .modebtn { padding: 7px 8px; }
+  .hud-chip.time, .hud-chip.apa { display: none; }
+}
+@media (max-width: 760px) {
+  .hud-top { top: 6px; padding: 4px 8px; gap: 4px; } .hud-chip.week, .hud-chip.mode, .hud-chip.ai { display: none; }
+  .dock { top: auto; bottom: 58px; left: 50%; transform: translateX(-50%); width: auto; flex-direction: row; padding: 4px; }
+  .dock-btn { width: 40px; min-height: 40px; } .dock-btn .lbl { display: none; } .dock-all { border-top: 0; border-left: 1px solid var(--line); border-radius: 0 10px 10px 0; }
+  .flyout { left: 8px; right: 8px; width: auto; top: auto; bottom: 112px; max-height: calc(100vh - 190px); }
+  .drawer { left: 6px; right: 6px; width: auto; top: 46px; bottom: 112px; }
+  .modebtn kbd { display: none; } .modebtn { padding: 6px 6px; } .hud-bottom { gap: 3px; }
+  .minimap, .footnote { display: none; }
+  .more-menu { bottom: 112px; }
+}
+@media (max-height: 640px) { .dock-btn { min-height: 40px; } .dock-btn .lbl { display: none; } .minimap { width: 128px; height: 128px; } }
 }
 .cert { background: #fffdf5; color: #1E1B4B; }
 @media print {
@@ -182,6 +211,17 @@ body.cbsafe .badge-ok { color: #56B4E9; border-color: #56B4E9; } body.cbsafe .ba
   .printable, .printable * { visibility: visible; }
   .printable { position: absolute; left: 0; top: 0; width: 100%; background: #fff; color: #000; }
 }
+
+/* ---------- V2 options menu + perf overlay ---------- */
+.modal.options { width: min(900px, 100%); }
+.opt-wrap { display: grid; grid-template-columns: 170px 1fr; gap: 12px; min-height: 360px; }
+.opt-tabs { display: flex; flex-direction: column; gap: 4px; }
+.opt-tab { text-align: left; background: transparent; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; color: var(--ink); cursor: pointer; }
+.opt-tab[aria-selected="true"] { background: var(--crimson); border-color: var(--crimson-hi); color: #fff; }
+.opt-pane { max-height: calc(100vh - 230px); overflow-y: auto; padding-right: 4px; }
+@media (max-width: 760px) { .opt-wrap { grid-template-columns: 1fr; } .opt-tabs { flex-direction: row; flex-wrap: wrap; } }
+.perf-overlay { position: fixed; right: 10px; top: 56px; z-index: 200; font: 12px ui-monospace, Menlo, monospace; color: #bbf7d0; background: rgba(0,0,0,.6); padding: 3px 8px; border-radius: 6px; pointer-events: none; display: none; }
+body.perf-on .perf-overlay { display: block; }
 
 </style>
 </head>
@@ -85673,7 +85713,7 @@ __def("src/engine/input.js", function (module, exports, require) {
  *   M map · F1 help · P photo · N day/night cycle · Esc escape · F drone · H HUD · F12/PrintScreen screenshot
  */
 const MODE_KEYS = { Digit1: 'walk', Digit2: 'director', Digit3: 'participant', Digit4: 'clinic', Digit5: 'social', Digit6: 'neuro', Digit7: 'tour' };
-const ACTION_KEYS = { KeyE: 'use', Tab: 'panels', KeyT: 'talk', KeyM: 'map', F1: 'help', KeyP: 'photo', KeyN: 'daynight', Escape: 'escape', KeyF: 'drone', KeyH: 'hud' };
+const ACTION_KEYS = { KeyE: 'use', Tab: 'panels', KeyT: 'talk', KeyM: 'map', F1: 'help', KeyP: 'photo', KeyN: 'daynight', Escape: 'escape', KeyF: 'drone', KeyH: 'hud', KeyO: 'options' };
 const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'Space', 'KeyQ', 'KeyZ'];
 
 function isTextTarget(t) {
@@ -86903,6 +86943,11 @@ class Engine {
     this.mats = new MaterialLibrary(this.tex, this.quality);
     this.sky = new Sky(this);
     this.volumetric = [];
+    // V2 shared uniforms (docs/V2_CONTRACTS.md): every wind/weather-aware shader references THESE objects.
+    this.globals = {
+      uTime: { value: 0 }, uWindDir: { value: new THREE.Vector2(1, 0) }, uWindSpeed: { value: 2 }, uGust: { value: 0 },
+      uWet: { value: 0 }, uDaylight: { value: 1 }, uCamPos: { value: new THREE.Vector3() },
+    };
     this._updates = [];
     this.experimentMode = false;
     this.running = false; this.frame = 0; this.time = 0; this.lastDt = 1 / 60;
@@ -87050,6 +87095,7 @@ class Engine {
     this.lastDt = dt || 1 / 60;
     if (this.experimentMode || this.contextLost || (typeof document !== 'undefined' && document.hidden)) return;
     this.time += dt; this.frame++;
+    this.globals.uTime.value = this.time; this.globals.uCamPos.value.copy(this.camera.position);
     this.quality.update(raw || 1 / 60); // unclamped: fps stat must reflect real frame time
     for (let i = 0; i < this._updates.length; i++) {
       try { this._updates[i](dt, this.time); } catch (e) { if (this._errCount++ < 5) console.error('[engine] update failed', e); }
@@ -92998,7 +93044,7 @@ const CSS = `
 .zg-tour .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18);display:block}
 .zg-tour .dots i.on{background:#F59E0B}.zg-tour .dots i.seen{background:rgba(245,158,11,.45)}
 .zg-photo-hud{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:61;background:rgba(0,0,0,.55);border-radius:10px;padding:6px 12px;font-size:.8em;display:flex;gap:8px;align-items:center}
-body.zg-photo .hud-top,body.zg-photo .hud-bottom,body.zg-photo .rail,body.zg-photo .minimap,body.zg-photo .crosshair,body.zg-photo .zone-banner,body.zg-photo .footnote,body.zg-photo .chat,body.zg-photo .drawer,body.zg-photo .zg-tour,body.zg-photo .zg-jhud{display:none!important}
+body.zg-photo .hud-top,body.zg-photo .hud-bottom,body.zg-photo .dock,body.zg-photo .flyout,body.zg-photo .minimap,body.zg-photo .crosshair,body.zg-photo .zone-banner,body.zg-photo .footnote,body.zg-photo .chat,body.zg-photo .drawer,body.zg-photo .zg-tour,body.zg-photo .zg-jhud{display:none!important}
 `;
 const DEFAULT_DIST = { aerial: [0, 55, 70], front: [0, 6, 34], inside: [0, 2.2, 8], exhibit: [0, 1.8, 4] };
 
@@ -93277,6 +93323,7 @@ async function boot() {
   };
   applySettings(sim);
   sim.bus.on('settings:changed', () => applySettings(sim));
+  sim.services.options = new (require('./ui/options.js').Options)(sim);
   await frame();
 
   progress(0.18, 'Seeding participants…');
@@ -96513,20 +96560,36 @@ class HUD {
     this.top = h('div', { class: 'hud-top', role: 'status', 'aria-label': 'Status' }, ...Object.values(this.c),
       h('button', { type: 'button', class: 'hud-chip', style: { cursor: 'pointer', border: '0' }, onclick: () => this.help(), 'aria-label': 'Help and keys' }, '❔ Help'),
       h('button', { type: 'button', class: 'hud-chip', style: { cursor: 'pointer', border: '0' }, onclick: () => sim.services.ui.showCrisis(), 'aria-label': 'Support and crisis resources' }, '🤝 Support'));
-    this.bottom = h('div', { class: 'hud-bottom', role: 'toolbar', 'aria-label': 'Modes' },
-      MODES.map(([id, key, label]) => h('button', { type: 'button', class: 'modebtn', 'data-mode': id, 'aria-pressed': 'false', onclick: () => this.setMode(id) }, h('kbd', null, key), label)),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => sim.services.chat && sim.services.chat.toggle(), 'aria-label': 'Open RAAHI AI tutor' }, h('kbd', null, 'T'), 'RAAHI'),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => sim.services.journey && sim.services.journey.start('participant') }, h('kbd', null, 'J'), "Participant's Journey"),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => this.toggleNight() }, h('kbd', null, 'N'), 'Day/Night'),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => this.save() }, '💾 Save'),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => this.load() }, '📂 Load'));
+    const SHORT = { walk: ['🚶', 'Walk'], director: ['🎬', 'Director'], participant: ['🧪', 'Participant'], clinic: ['🛋️', 'Clinic'], social: ['👥', 'Social'], neuro: ['🧠', 'Neuro'], tour: ['🎥', 'Tour'] };
+    this.moreMenu = h('div', { class: 'more-menu', hidden: true, role: 'menu', 'aria-label': 'More actions' });
+    const moreItem = (label, fn) => h('button', { type: 'button', role: 'menuitem', class: 'more-item', onclick: () => { this.moreMenu.hidden = true; fn(); } }, label);
+    this.moreItems = [
+      moreItem("🧭 Participant's Journey (J)", () => sim.services.journey && sim.services.journey.start('participant')),
+      moreItem('🌗 Day / Dusk / Night (N)', () => this.toggleNight()),
+      moreItem('💾 Save game', () => this.save()),
+      moreItem('📂 Load game', () => this.load()),
+      moreItem('🗺️ Toggle minimap (M)', () => { this.mini.hidden = !this.mini.hidden; }),
+      moreItem('⚙️ Options (O)', () => sim.services.options && sim.services.options.open()),
+      moreItem('❔ Keys & help', () => this.help()),
+    ];
+    this.moreItems.forEach((b) => this.moreMenu.appendChild(b));
+    this.moreBtn = h('button', { type: 'button', class: 'modebtn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'More: journey, day/night, save, load, map, help', onclick: () => { this.moreMenu.hidden = !this.moreMenu.hidden; this.moreBtn.setAttribute('aria-expanded', String(!this.moreMenu.hidden)); } }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '⋯'), h('span', { class: 'ml' }, 'More'));
+    this.tools = h('span', { class: 'hud-tools' }); // later features (weather, camera…) append here
+    this.bottom = h('div', { class: 'hud-bottom', role: 'toolbar', 'aria-label': 'Modes and actions' },
+      MODES.map(([id, key, label]) => h('button', { type: 'button', class: 'modebtn', 'data-mode': id, 'aria-pressed': 'false', title: `${label} (${key})`, 'aria-label': `${label} (key ${key})`, onclick: () => this.setMode(id) }, h('kbd', null, key), h('span', { class: 'mi', 'aria-hidden': 'true' }, SHORT[id][0]), h('span', { class: 'ml' }, SHORT[id][1]))),
+      h('span', { class: 'hud-sep', 'aria-hidden': 'true' }),
+      h('button', { type: 'button', class: 'modebtn', title: 'RAAHI AI tutor (T)', 'aria-label': 'Open RAAHI AI tutor (T)', onclick: () => sim.services.chat && sim.services.chat.toggle() }, h('kbd', null, 'T'), h('span', { class: 'mi', 'aria-hidden': 'true' }, '💬'), h('span', { class: 'ml' }, 'RAAHI')),
+      h('button', { type: 'button', class: 'modebtn', title: 'Save game (manual only)', 'aria-label': 'Save game', onclick: () => this.save() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '💾'), h('span', { class: 'ml' }, 'Save')),
+      h('button', { type: 'button', class: 'modebtn', title: 'Load saved game', 'aria-label': 'Load game', onclick: () => this.load() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '📂'), h('span', { class: 'ml' }, 'Load')),
+      this.tools, this.moreBtn);
+    document.addEventListener('pointerdown', (e) => { if (!this.moreMenu.hidden && !this.moreMenu.contains(e.target) && e.target !== this.moreBtn && !this.moreBtn.contains(e.target)) { this.moreMenu.hidden = true; this.moreBtn.setAttribute('aria-expanded', 'false'); } });
     this.banner = h('div', { class: 'zone-banner', 'aria-live': 'polite', style: { opacity: 0 } });
     this.prompt = h('div', { class: 'prompt3d', hidden: true });
     this.cross = h('div', { class: 'crosshair', 'aria-hidden': 'true' });
     this.mini = h('canvas', { class: 'minimap', width: 336, height: 336, 'aria-label': 'Campus minimap', role: 'img' });
     this.foot = h('div', { class: 'footnote' }, 'Simulated institution • data stays on this device • for learning, not diagnosis');
     this.caption = h('div', { class: 'exp-caption', hidden: true, style: { top: 'auto', bottom: '110px', position: 'absolute', zIndex: 40 }, 'aria-live': 'polite' });
-    root.append(this.top, this.bottom, this.banner, this.prompt, this.cross, this.mini, this.foot, this.caption);
+    root.append(this.top, this.bottom, this.moreMenu, this.banner, this.prompt, this.cross, this.mini, this.foot, this.caption);
     sim.bus.on('zone:enter', ({ zone }) => { sim.state.zone = zone; this.showBanner(zone); this.refresh(); });
     sim.bus.on('mode:change', ({ mode }) => { sim.state.mode = mode; this.refresh(); });
     sim.bus.on('week:set', () => this.refresh());
@@ -96687,6 +96750,130 @@ async function onboarding(sim, { force = false } = {}) {
 module.exports = { onboarding };
 
 });
+/* ===== src/ui/options.js ===== */
+__def("src/ui/options.js", function (module, exports, require) {
+'use strict';
+/**
+ * Options menu (V2, WS9.3). `sim.services.options`:
+ *   addTab(id, title, render(container, sim), order?)  — subsystems plug in their own tab
+ *   open(tabId?) · close()
+ * Opens with the O key (input:action 'options'), the HUD "More" menu, or the Esc-free ⚙ button.
+ * Built-in tabs: Graphics (tier, post-FX toggles, render scale, diagnostics + "Copy diagnostics"),
+ * Accessibility, Controls (key map). Settings persist via sim.saveSettings() — display settings only,
+ * never game progress (manual Save/Load rule).
+ */
+const { h, btn, toast, modal, anyModalOpen } = require('./dom.js');
+
+const KEYMAP = [
+  ['1–7', 'Modes: Walk · Director · Participant · Clinic · Social · Neuro · Tour'], ['W A S D / arrows', 'Move (Shift run, C crouch)'],
+  ['Mouse', 'Look (click the 3D view; Esc frees the cursor)'], ['E', 'Use / interact'], ['Tab', 'All panels (search)'], ['T', 'RAAHI AI tutor'],
+  ['O', 'Options'], ['M', 'Minimap'], ['N', 'Day / dusk / night'], ['P', 'Photo mode'], ['F', 'Drone'], ['H', 'Hide HUD'], ['J', "Participant's Journey"], ['F1', 'Help'],
+];
+
+class Options {
+  constructor(sim) {
+    this.sim = sim;
+    this.tabs = [];
+    this.addTab('graphics', '🎨 Graphics', (c) => this._graphics(c), 10);
+    this.addTab('access', '♿ Accessibility', (c) => this._access(c), 80);
+    this.addTab('controls', '⌨️ Controls', (c) => this._controls(c), 90);
+    sim.bus.on('input:action', (a) => { if (a.action === 'options' && !anyModalOpen()) this.open(); });
+    this._perfOverlay();
+  }
+
+  addTab(id, title, render, order = 50) {
+    this.tabs = this.tabs.filter((t) => t.id !== id);
+    this.tabs.push({ id, title, render, order });
+    this.tabs.sort((a, b) => a.order - b.order);
+  }
+
+  keymap() { return KEYMAP.slice(); }
+
+  open(tabId) {
+    const nav = h('div', { class: 'opt-tabs', role: 'tablist' });
+    const pane = h('div', { class: 'opt-pane', role: 'tabpanel' });
+    const show = (id) => {
+      const t = this.tabs.find((x) => x.id === id) || this.tabs[0];
+      for (const b of nav.children) b.setAttribute('aria-selected', String(b.dataset.tab === t.id));
+      pane.innerHTML = '';
+      try { t.render(pane, this.sim); } catch (e) { pane.appendChild(h('p', { class: 'note' }, 'This tab hit an error: ' + e.message)); console.error(e); }
+    };
+    for (const t of this.tabs) nav.appendChild(h('button', { type: 'button', role: 'tab', class: 'opt-tab', 'data-tab': t.id, onclick: () => show(t.id) }, t.title));
+    const body = h('div', { class: 'opt-wrap' }, nav, pane);
+    setTimeout(() => show(tabId || this.tabs[0].id), 0);
+    this.sim.bus.emit('options:open', { tab: tabId || this.tabs[0].id });
+    return modal({ title: 'Options', body, cls: 'options', actions: [{ label: 'Done', value: null }] }).then(() => this.sim.saveSettings());
+  }
+
+  _graphics(c) {
+    const sim = this.sim, eng = sim.services.engine, s = sim.settings;
+    c.appendChild(h('h3', null, 'Quality'));
+    const sel = h('select', { 'aria-label': 'Quality tier', onchange: () => { s.quality = sel.value; if (eng) eng.setQuality(sel.value); sim.saveSettings(); } },
+      ['auto', 'low', 'medium', 'high', 'ultra'].map((t) => h('option', { value: t, selected: (s.quality || 'auto') === t }, t[0].toUpperCase() + t.slice(1))));
+    c.appendChild(h('label', { class: 'f' }, 'Quality tier (Auto never promotes itself to Ultra)', sel));
+    c.appendChild(h('h3', null, 'Effects'));
+    const grid = h('div', { class: 'grid2' });
+    for (const k of Object.keys(s.toggles || {})) {
+      const cb = h('input', { type: 'checkbox', checked: !!s.toggles[k], onchange: () => { s.toggles[k] = cb.checked; if (eng && eng.setToggle) eng.setToggle(k, cb.checked); sim.saveSettings(); } });
+      grid.appendChild(h('label', { class: 'f', style: { flexDirection: 'row', gap: '6px', alignItems: 'center' } }, cb, k));
+    }
+    c.appendChild(grid);
+    c.appendChild(h('h3', null, 'Diagnostics'));
+    const pre = h('pre', { class: 'stat-out' }, this.diagnostics());
+    c.appendChild(pre);
+    c.appendChild(h('div', { class: 'row' },
+      btn('Refresh', () => { pre.textContent = this.diagnostics(); }),
+      btn('Copy diagnostics', async () => {
+        const txt = this.diagnostics();
+        try { await navigator.clipboard.writeText(txt); toast('Diagnostics copied — paste them to report real-GPU performance.'); } catch (e) { pre.textContent = txt; toast('Clipboard blocked — select the text above and copy it.'); }
+        sim.bus.emit('diagnostics:copy', {});
+      }, 'teal'),
+      btn(document.body.classList.contains('perf-on') ? 'Hide FPS overlay' : 'Show FPS overlay', (e) => { document.body.classList.toggle('perf-on'); e.target.textContent = document.body.classList.contains('perf-on') ? 'Hide FPS overlay' : 'Show FPS overlay'; })));
+  }
+
+  diagnostics() {
+    const sim = this.sim, eng = sim.services.engine, st = (eng && eng.stats) || {};
+    const lines = {
+      build: window.__ZEHN_BUILD__ && window.__ZEHN_BUILD__.built, ua: navigator.userAgent, gpu: st.gpu, tier: st.tier, auto: st.auto,
+      fps: st.fps != null ? +st.fps.toFixed(1) : null, frameMs: st.frameMs != null ? +st.frameMs.toFixed(2) : null, drawCalls: st.drawCalls, triangles: st.triangles,
+      geometries: st.geometries, textures: st.textures, programs: st.programs, size: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, passes: st.passes,
+      heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
+      services: Object.entries(sim.services).filter(([, v]) => !v).map(([k]) => k), weather: sim.state.weather && sim.state.weather.id,
+    };
+    return JSON.stringify(lines, null, 1);
+  }
+
+  _access(c) {
+    const sim = this.sim, s = sim.settings;
+    const opts = [['reducedMotion', 'Reduced motion'], ['dyslexia', 'Dyslexia-friendly spacing'], ['cbSafe', 'Colour-blind-safe palette'], ['captions', 'Captions'],
+      ['photosafe', 'Photosensitive-safe (no flicker or flashes)'], ['conference', 'Conference / projector mode'], ['calmMode', 'Calm mode (fewer sounds, crowds and motion)'],
+      ['animalFree', 'Animal-free mode (hide animals)'], ['reduceLoud', 'Reduce loud sounds']];
+    for (const [k, label] of opts) {
+      const cb = h('input', { type: 'checkbox', checked: !!s[k], onchange: () => { s[k] = cb.checked; sim.saveSettings(); sim.bus.emit('settings:changed', { key: k }); } });
+      c.appendChild(h('label', { class: 'f', style: { flexDirection: 'row', gap: '8px', alignItems: 'center', margin: '4px 0' } }, cb, label));
+    }
+  }
+
+  _controls(c) {
+    c.appendChild(h('table', { class: 't' }, h('thead', null, h('tr', null, h('th', null, 'Key'), h('th', null, 'Action'))),
+      h('tbody', null, this.keymap().map(([k, a]) => h('tr', null, h('td', null, h('kbd', null, k)), h('td', null, a))))));
+  }
+
+  _perfOverlay() {
+    const el = h('div', { class: 'perf-overlay', 'aria-hidden': 'true' });
+    document.body.appendChild(el);
+    try { if (new URLSearchParams(location.search).get('perf')) document.body.classList.add('perf-on'); } catch (e) { /* no URL */ }
+    setInterval(() => {
+      if (!document.body.classList.contains('perf-on')) return;
+      const st = (this.sim.services.engine && this.sim.services.engine.stats) || {};
+      el.textContent = `${st.fps != null ? st.fps.toFixed(0) : '–'} fps · ${st.frameMs != null ? st.frameMs.toFixed(1) : '–'} ms · ${st.drawCalls ?? '–'} calls · ${st.triangles != null ? Math.round(st.triangles / 1000) + 'k' : '–'} tris · ${st.tier || ''}`;
+    }, 500);
+  }
+}
+
+module.exports = { Options, KEYMAP };
+
+});
 /* ===== src/ui/panelhost.js ===== */
 __def("src/ui/panelhost.js", function (module, exports, require) {
 'use strict';
@@ -96736,14 +96923,25 @@ class PanelHost {
     for (const group of require('./panels/index.js')) for (const p of group) this.modules.set(p.id, p);
     this.api = buildApi(sim, this);
     this.drawer = h('aside', { class: 'drawer', hidden: true, 'aria-label': 'Dashboard panel', role: 'region' });
-    this.rail = h('nav', { class: 'rail', 'aria-label': 'Dashboard panels' });
+    // Compact dock (V2 fix for the overflowing 39-button rail): six group buttons + "All panels".
+    // A group opens a flyout grid (scrollable, visible scrollbar); "All panels" opens a searchable launcher.
+    this.rail = h('nav', { class: 'dock', 'aria-label': 'Dashboard panel groups' });
+    this.fly = h('div', { class: 'flyout', hidden: true, role: 'menu', 'aria-label': 'Panels in group' });
+    const GROUP_ICON = { foundations: '🧭', brain: '🧠', thinking: '💡', lifespan: '🌱', practice: '🤝', system: '⚙️' };
+    const GROUP_SHORT = { foundations: 'Basics', brain: 'Brain', thinking: 'Think', lifespan: 'Self', practice: 'People', system: 'System' };
+    this.groupBtns = {};
     for (const r of RAILS) {
-      const g = h('div', { class: 'rail-group', role: 'group', 'aria-label': r.title }, h('span', null, { foundations: 'Basics', brain: 'Brain', thinking: 'Think', lifespan: 'Self', practice: 'People', system: 'System' }[r.id]));
-      for (const p of PANELS.filter((x) => x.rail === r.id)) {
-        g.appendChild(h('button', { type: 'button', 'data-panel': p.id, title: `${p.title} (week ${p.week})`, 'aria-label': p.title, onclick: () => this.toggle(p.id) }, h('span', { class: 'ic', 'aria-hidden': 'true' }, p.icon), p.title.split(/[ &(]/)[0]));
-      }
-      this.rail.appendChild(g);
+      const b = h('button', { type: 'button', class: 'dock-btn', 'data-group': r.id, 'aria-expanded': 'false', 'aria-haspopup': 'menu', title: `${r.title}${r.weeks ? ' (weeks ' + r.weeks + ')' : ''}`, onclick: () => this.toggleGroup(r.id) },
+        h('span', { class: 'ic', 'aria-hidden': 'true' }, GROUP_ICON[r.id]), h('span', { class: 'lbl' }, GROUP_SHORT[r.id]));
+      this.groupBtns[r.id] = b;
+      this.rail.appendChild(b);
     }
+    this.rail.appendChild(h('button', { type: 'button', class: 'dock-btn dock-all', title: 'All panels — search (Tab)', 'aria-label': 'All panels (search)', onclick: () => this.launcher() },
+      h('span', { class: 'ic', 'aria-hidden': 'true' }, '🔎'), h('span', { class: 'lbl' }, 'All')));
+    root.appendChild(this.fly);
+    document.addEventListener('pointerdown', (e) => { if (!this.fly.hidden && !this.fly.contains(e.target) && !this.rail.contains(e.target)) this.closeGroup(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !this.fly.hidden) { this.closeGroup(); e.stopPropagation(); } }, true);
+    sim.bus.on('input:action', (a) => { if (a.action === 'panels' && !dom.anyModalOpen()) this.launcher(); });
     root.appendChild(this.rail);
     root.appendChild(this.drawer);
     sim.registry.panels = this.modules;
@@ -96767,7 +96965,8 @@ class PanelHost {
     this.drawer.appendChild(body);
     this.drawer.setAttribute('aria-labelledby', 'panel-title');
     this.drawer.hidden = false;
-    for (const b of this.rail.querySelectorAll('button')) b.setAttribute('aria-current', String(b.dataset.panel === id));
+    this.closeGroup();
+    for (const [gid, b] of Object.entries(this.groupBtns)) b.setAttribute('aria-current', String(meta.rail === gid));
     try { mod.render(body, this.api); } catch (err) { body.appendChild(h('p', { class: 'note' }, 'This panel hit an error: ' + err.message)); console.error(err); }
     this.sim.state.panelsOpened[id] = (this.sim.state.panelsOpened[id] || 0) + 1;
     this.sim.bus.emit('panel:open', { id });
@@ -96777,7 +96976,55 @@ class PanelHost {
   close() {
     if (this.current && this.modules.get(this.current) && this.modules.get(this.current).onClose) try { this.modules.get(this.current).onClose(); } catch (e) { /* ignore */ }
     this.current = null; this.drawer.hidden = true; this.drawer.innerHTML = '';
-    for (const b of this.rail.querySelectorAll('button')) b.setAttribute('aria-current', 'false');
+    for (const b of Object.values(this.groupBtns)) b.setAttribute('aria-current', 'false');
+  }
+
+  toggleGroup(gid) { if (!this.fly.hidden && this.fly.dataset.group === gid) this.closeGroup(); else this.openGroup(gid); }
+
+  openGroup(gid) {
+    const r = RAILS.find((x) => x.id === gid);
+    this.fly.innerHTML = '';
+    this.fly.dataset.group = gid;
+    this.fly.appendChild(h('div', { class: 'fly-head' }, h('b', null, r.title), r.weeks ? h('span', { class: 'note' }, ' · weeks ' + r.weeks) : null));
+    const grid = h('div', { class: 'fly-grid' });
+    for (const p of PANELS.filter((x) => x.rail === gid)) {
+      grid.appendChild(h('button', { type: 'button', role: 'menuitem', class: 'fly-item', 'data-panel': p.id, 'aria-current': String(this.current === p.id), onclick: () => this.open(p.id) },
+        h('span', { class: 'ic', 'aria-hidden': 'true' }, p.icon), h('span', null, p.title), h('small', null, (p.week === 'all' || p.week === '—') ? 'All weeks' : 'Week ' + p.week)));
+    }
+    this.fly.appendChild(grid);
+    this.fly.hidden = false;
+    for (const [k, b] of Object.entries(this.groupBtns)) b.setAttribute('aria-expanded', String(k === gid));
+    const first = grid.querySelector('button'); if (first) first.focus({ preventScroll: true });
+  }
+
+  closeGroup() {
+    if (!this.fly || this.fly.hidden) return;
+    this.fly.hidden = true; this.fly.innerHTML = '';
+    for (const b of Object.values(this.groupBtns)) b.setAttribute('aria-expanded', 'false');
+  }
+
+  /** Searchable launcher of all 39 panels (Tab or the dock's "All" button). */
+  launcher() {
+    this.closeGroup();
+    const input = h('input', { type: 'search', placeholder: 'Search panels by name, week (e.g. "week 7") or APA (e.g. "2.4")…', 'aria-label': 'Search panels', autofocus: true, style: { width: '100%' } });
+    const grid = h('div', { class: 'fly-grid launcher-grid' });
+    let closeFn = () => {};
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      grid.innerHTML = '';
+      for (const r of RAILS) {
+        const items = PANELS.filter((p) => p.rail === r.id && (!q || `${p.title} week ${p.week} apa ${p.apa} ${p.domain} ${p.hec}`.toLowerCase().includes(q)));
+        if (!items.length) continue;
+        grid.appendChild(h('div', { class: 'launcher-sec' }, r.title));
+        for (const p of items) grid.appendChild(h('button', { type: 'button', class: 'fly-item', 'data-panel': p.id, onclick: () => { closeFn(); this.open(p.id); } },
+          h('span', { class: 'ic', 'aria-hidden': 'true' }, p.icon), h('span', null, p.title), h('small', null, `APA ${p.apa} · ${p.domain}`)));
+      }
+      if (!grid.children.length) grid.appendChild(h('p', { class: 'note' }, 'No panel matches.'));
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { const b = grid.querySelector('button'); if (b) b.click(); } });
+    render();
+    return dom.modal({ title: 'All panels', body: h('div', null, input, grid), cls: 'launcher', actions: [{ label: 'Close', value: null }], onMount: (_, c) => { closeFn = () => c(null); } });
   }
 }
 
@@ -102946,6 +103193,7 @@ function buildWorld(sim, engine) {
       const r = Math.hypot(x, z); return Math.abs(r - RR) < margin + 1.6;
     };
     const inZone = (x, z, m) => layout.ORDER.some((id) => { const c = layout.ZONES[id].center; return Math.max(Math.abs(x - c[0]), Math.abs(z - c[2])) < 21 + m && Math.hypot(x - c[0], z - c[2]) < 29 + m; });
+    world.onPath = onPath; world.inZone = inZone; world.pathEnds = pathEnds; world.ringRadius = RR; // V2: shared with flora / fauna placement
 
     // --- seat walls around the plaza edge with gaps at paths
     const gaps = { N: [], S: [], E: [], W: [] };
@@ -108789,7 +109037,7 @@ module.exports = { id, build };
 
 });
 
-window.__ZEHN_BUILD__ = {"built":"2026-11-15T16:07:06.882Z","modules":95};
+window.__ZEHN_BUILD__ = {"built":"2026-12-02T19:16:08.106Z","modules":96};
 __require('', 'src/main.js');
 })();
 </script>

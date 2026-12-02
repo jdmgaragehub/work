@@ -47,6 +47,11 @@ class Engine {
     this.mats = new MaterialLibrary(this.tex, this.quality);
     this.sky = new Sky(this);
     this.volumetric = [];
+    // V2 shared uniforms (docs/V2_CONTRACTS.md): every wind/weather-aware shader references THESE objects.
+    this.globals = {
+      uTime: { value: 0 }, uWindDir: { value: new THREE.Vector2(1, 0) }, uWindSpeed: { value: 2 }, uGust: { value: 0 },
+      uWet: { value: 0 }, uDaylight: { value: 1 }, uCamPos: { value: new THREE.Vector3() },
+    };
     this._updates = [];
     this.experimentMode = false;
     this.running = false; this.frame = 0; this.time = 0; this.lastDt = 1 / 60;
@@ -194,6 +199,7 @@ class Engine {
     this.lastDt = dt || 1 / 60;
     if (this.experimentMode || this.contextLost || (typeof document !== 'undefined' && document.hidden)) return;
     this.time += dt; this.frame++;
+    this.globals.uTime.value = this.time; this.globals.uCamPos.value.copy(this.camera.position);
     this.quality.update(raw || 1 / 60); // unclamped: fps stat must reflect real frame time
     for (let i = 0; i < this._updates.length; i++) {
       try { this._updates[i](dt, this.time); } catch (e) { if (this._errCount++ < 5) console.error('[engine] update failed', e); }

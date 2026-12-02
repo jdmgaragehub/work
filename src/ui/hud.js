@@ -20,20 +20,36 @@ class HUD {
     this.top = h('div', { class: 'hud-top', role: 'status', 'aria-label': 'Status' }, ...Object.values(this.c),
       h('button', { type: 'button', class: 'hud-chip', style: { cursor: 'pointer', border: '0' }, onclick: () => this.help(), 'aria-label': 'Help and keys' }, '❔ Help'),
       h('button', { type: 'button', class: 'hud-chip', style: { cursor: 'pointer', border: '0' }, onclick: () => sim.services.ui.showCrisis(), 'aria-label': 'Support and crisis resources' }, '🤝 Support'));
-    this.bottom = h('div', { class: 'hud-bottom', role: 'toolbar', 'aria-label': 'Modes' },
-      MODES.map(([id, key, label]) => h('button', { type: 'button', class: 'modebtn', 'data-mode': id, 'aria-pressed': 'false', onclick: () => this.setMode(id) }, h('kbd', null, key), label)),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => sim.services.chat && sim.services.chat.toggle(), 'aria-label': 'Open RAAHI AI tutor' }, h('kbd', null, 'T'), 'RAAHI'),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => sim.services.journey && sim.services.journey.start('participant') }, h('kbd', null, 'J'), "Participant's Journey"),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => this.toggleNight() }, h('kbd', null, 'N'), 'Day/Night'),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => this.save() }, '💾 Save'),
-      h('button', { type: 'button', class: 'modebtn', onclick: () => this.load() }, '📂 Load'));
+    const SHORT = { walk: ['🚶', 'Walk'], director: ['🎬', 'Director'], participant: ['🧪', 'Participant'], clinic: ['🛋️', 'Clinic'], social: ['👥', 'Social'], neuro: ['🧠', 'Neuro'], tour: ['🎥', 'Tour'] };
+    this.moreMenu = h('div', { class: 'more-menu', hidden: true, role: 'menu', 'aria-label': 'More actions' });
+    const moreItem = (label, fn) => h('button', { type: 'button', role: 'menuitem', class: 'more-item', onclick: () => { this.moreMenu.hidden = true; fn(); } }, label);
+    this.moreItems = [
+      moreItem("🧭 Participant's Journey (J)", () => sim.services.journey && sim.services.journey.start('participant')),
+      moreItem('🌗 Day / Dusk / Night (N)', () => this.toggleNight()),
+      moreItem('💾 Save game', () => this.save()),
+      moreItem('📂 Load game', () => this.load()),
+      moreItem('🗺️ Toggle minimap (M)', () => { this.mini.hidden = !this.mini.hidden; }),
+      moreItem('⚙️ Options (O)', () => sim.services.options && sim.services.options.open()),
+      moreItem('❔ Keys & help', () => this.help()),
+    ];
+    this.moreItems.forEach((b) => this.moreMenu.appendChild(b));
+    this.moreBtn = h('button', { type: 'button', class: 'modebtn', 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'More: journey, day/night, save, load, map, help', onclick: () => { this.moreMenu.hidden = !this.moreMenu.hidden; this.moreBtn.setAttribute('aria-expanded', String(!this.moreMenu.hidden)); } }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '⋯'), h('span', { class: 'ml' }, 'More'));
+    this.tools = h('span', { class: 'hud-tools' }); // later features (weather, camera…) append here
+    this.bottom = h('div', { class: 'hud-bottom', role: 'toolbar', 'aria-label': 'Modes and actions' },
+      MODES.map(([id, key, label]) => h('button', { type: 'button', class: 'modebtn', 'data-mode': id, 'aria-pressed': 'false', title: `${label} (${key})`, 'aria-label': `${label} (key ${key})`, onclick: () => this.setMode(id) }, h('kbd', null, key), h('span', { class: 'mi', 'aria-hidden': 'true' }, SHORT[id][0]), h('span', { class: 'ml' }, SHORT[id][1]))),
+      h('span', { class: 'hud-sep', 'aria-hidden': 'true' }),
+      h('button', { type: 'button', class: 'modebtn', title: 'RAAHI AI tutor (T)', 'aria-label': 'Open RAAHI AI tutor (T)', onclick: () => sim.services.chat && sim.services.chat.toggle() }, h('kbd', null, 'T'), h('span', { class: 'mi', 'aria-hidden': 'true' }, '💬'), h('span', { class: 'ml' }, 'RAAHI')),
+      h('button', { type: 'button', class: 'modebtn', title: 'Save game (manual only)', 'aria-label': 'Save game', onclick: () => this.save() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '💾'), h('span', { class: 'ml' }, 'Save')),
+      h('button', { type: 'button', class: 'modebtn', title: 'Load saved game', 'aria-label': 'Load game', onclick: () => this.load() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '📂'), h('span', { class: 'ml' }, 'Load')),
+      this.tools, this.moreBtn);
+    document.addEventListener('pointerdown', (e) => { if (!this.moreMenu.hidden && !this.moreMenu.contains(e.target) && e.target !== this.moreBtn && !this.moreBtn.contains(e.target)) { this.moreMenu.hidden = true; this.moreBtn.setAttribute('aria-expanded', 'false'); } });
     this.banner = h('div', { class: 'zone-banner', 'aria-live': 'polite', style: { opacity: 0 } });
     this.prompt = h('div', { class: 'prompt3d', hidden: true });
     this.cross = h('div', { class: 'crosshair', 'aria-hidden': 'true' });
     this.mini = h('canvas', { class: 'minimap', width: 336, height: 336, 'aria-label': 'Campus minimap', role: 'img' });
     this.foot = h('div', { class: 'footnote' }, 'Simulated institution • data stays on this device • for learning, not diagnosis');
     this.caption = h('div', { class: 'exp-caption', hidden: true, style: { top: 'auto', bottom: '110px', position: 'absolute', zIndex: 40 }, 'aria-live': 'polite' });
-    root.append(this.top, this.bottom, this.banner, this.prompt, this.cross, this.mini, this.foot, this.caption);
+    root.append(this.top, this.bottom, this.moreMenu, this.banner, this.prompt, this.cross, this.mini, this.foot, this.caption);
     sim.bus.on('zone:enter', ({ zone }) => { sim.state.zone = zone; this.showBanner(zone); this.refresh(); });
     sim.bus.on('mode:change', ({ mode }) => { sim.state.mode = mode; this.refresh(); });
     sim.bus.on('week:set', () => this.refresh());

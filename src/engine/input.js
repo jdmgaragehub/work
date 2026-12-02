@@ -8,7 +8,7 @@
  *   M map · F1 help · P photo · N day/night cycle · Esc escape · F drone · H HUD · F12/PrintScreen screenshot
  */
 const MODE_KEYS = { Digit1: 'walk', Digit2: 'director', Digit3: 'participant', Digit4: 'clinic', Digit5: 'social', Digit6: 'neuro', Digit7: 'tour' };
-const ACTION_KEYS = { KeyE: 'use', Tab: 'panels', KeyT: 'talk', KeyM: 'map', F1: 'help', KeyP: 'photo', KeyN: 'daynight', Escape: 'escape', KeyF: 'drone', KeyH: 'hud' };
+const ACTION_KEYS = { KeyE: 'use', Tab: 'panels', KeyT: 'talk', KeyM: 'map', F1: 'help', KeyP: 'photo', KeyN: 'daynight', Escape: 'escape', KeyF: 'drone', KeyH: 'hud', KeyO: 'options' };
 const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'Space', 'KeyQ', 'KeyZ'];
 
 function isTextTarget(t) {

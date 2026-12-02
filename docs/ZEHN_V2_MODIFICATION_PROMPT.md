@@ -371,7 +371,7 @@ Existing keys stay: 1–7 modes, E use, Tab panels, T RAAHI, M map, F1 help, P p
 | **M1** | **UI layout fix** (WS9.1) and diagnostics overlay (so every later milestone is verifiable and the original bug is gone first) | Must |
 | **M2** | Atmosphere and weather system with all 11 presets, the wheel and shortcut, wind field (WS1, WS9.2) | Must |
 | **M3** | Flora: the five tree species, grass, wind animation (WS2) | Must |
-| **M4** | Audio mixer, wind and leaves, birds including cuckoo and koel, music engine, Options → Audio (WS7.1, 8.2, 8.4, WS9.3) | Must |
+| **M4** | Audio mixer, wind and leaves, birds including cuckoo and koel, music engine, Options → Audio (WS7.1, WS7.2, WS7.4, WS9.3) | Must |
 | **M5** | Gatehouse, entry and exit system, area system, the district roads, buildings, traffic and pedestrians (WS3, WS4) | Must |
 | **M6** | Player avatar, camera views, authentic drone (WS8) | Must |
 | **M7** | Sanctuary zone, lake and water, fauna species, feeding, petting, riding, animal sounds (WS5, WS6, WS7.3) | Must |
