@@ -20,6 +20,8 @@ const wm = require('../sim/weathermodel.js');
 const { createWind } = require('../sim/wind.js');
 const { Precip } = require('./precip.js');
 const { SurfacePatch } = require('./surface.js');
+const solar = require('../sim/solar.js');
+const lunar = require('../sim/lunar.js');
 
 function createWeather(sim, engine, world) {
   const sky = engine.sky;
@@ -46,11 +48,13 @@ function createWeather(sim, engine, world) {
     Object.assign(state, {
       id, hour: p.hour, condition: p.condition, cloudCover: p.cloudCover, rain: p.rain, fog: p.fog,
       wind: { speed: wind.state.speed, dirDeg: wind.state.dirDeg, gustiness: wind.state.gustiness },
-      wetness: wet, lightning: p.lightning > 0, sunElevDeg: sky.info.sunElev, moonPhase: sky.info.moonPhase,
+      wetness: wet, lightning: p.lightning > 0, sunElevDeg: sunElevOf(p), moonPhase: lunar.moonPhase({ year: wm.DEFAULT_YEAR, dayOfYear: p.dayOfYear || wm.DEFAULT_DOY, hour: p.hour }).phase,
       mist: p.mist, cloudDark: p.cloudDark, lampsOn: wm.lampsOn(p), transitioning: !!tr,
     });
     return state;
   }
+
+  function sunElevOf(p) { return solar.solarPosition({ year: wm.DEFAULT_YEAR, dayOfYear: p.dayOfYear || wm.DEFAULT_DOY, hour: p.hour }).elevation; }
 
   function moodForHour() {
     const e = sky.info.sunElev;

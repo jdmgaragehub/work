@@ -8,7 +8,7 @@ const { createSkyModel, skyViewUV, skyViewElev, kelvinToRGB } = require('../src/
 const solar = require('../src/sim/solar.js');
 
 const REQUIRED = ['clear_noon', 'morning', 'dawn', 'windy_sunlight', 'golden_hour', 'evening', 'night', 'rainy', 'stormy', 'overcast', 'misty_morning'];
-const elevOf = (id) => solar.solarPosition({ dayOfYear: wm.DEFAULT_DOY, hour: wm.resolve(id).hour }).elevation;
+const elevOf = (id) => solar.solarPosition({ year: wm.DEFAULT_YEAR, dayOfYear: wm.DEFAULT_DOY, hour: wm.resolve(id).hour }).elevation;
 
 test('all 11 presets exist, are ordered, and resolve to finite bounded parameters', () => {
   assert.deepEqual([...wm.PRESET_ORDER].sort(), [...REQUIRED].sort());

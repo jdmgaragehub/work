@@ -316,7 +316,7 @@ function createTreeSystem(THREE, engine, opts) {
     let ni = 0; const drawn = [0, 0, 0, 0];
     const imp = impostors; const impM = imp ? imp.instanceMatrix.array : null; const impC = imp ? imp.userData.cellAttr.array : null; const impCol = imp ? imp.instanceColor.array : null;
     for (let i = 0; i < trees.length; i++) {
-      const t = trees[i]; const d = Math.hypot(t.x - cx, t.z - cz);
+      const t = trees[i]; if (t.height === 0) continue; const d = Math.hypot(t.x - cx, t.z - cz);
       sph.center.set(t.x, t.y + t.height * 0.5, t.z); sph.radius = Math.max(t.radius, t.height * 0.6);
       if (d > 45 && !frustum.intersectsSphere(sph)) continue;
       const lods = SP.lodsFor(tier, d);

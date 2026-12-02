@@ -16,7 +16,8 @@
 const solar = require('./solar.js');
 
 const SPEED_OF_SOUND = 343;
-const DEFAULT_DOY = 105; // mid April — warm, clear season at 25.4° N
+const DEFAULT_DOY = 106; // mid April — warm, clear season at 25.4° N
+const DEFAULT_YEAR = 2024; // a waxing half moon stands in the west-north-west late in the evening
 
 // Numeric parameters. All bounded; NUM_BOUNDS gives [min, max].
 const NUM_BOUNDS = {
@@ -37,7 +38,7 @@ const PRESETS = {
   windy_sunlight: { label: 'Windy Sunlight', icon: '🌬️', key: 'windy', condition: 'fair', sun: { hour: 13.6 }, cloudCover: 0.45, cloudType: 0, cloudDark: 0.05, anvil: 0, cirrus: 0.15, rain: 0, fog: 0.04, mist: 0, turbidity: 1.8, windSpeed: 11, windDir: 250, gustiness: 0.85, lightning: 0, wetness: 0, dew: 0, cloudSpeed: 3.2 },
   golden_hour: { label: 'Golden Hour', icon: '🌇', key: 'golden', condition: 'fair', sun: { elev: 6, half: 'pm' }, cloudCover: 0.3, cloudType: 0.1, cloudDark: 0, anvil: 0, cirrus: 0.5, rain: 0, fog: 0.16, mist: 0, turbidity: 3.6, windSpeed: 2.2, windDir: 235, gustiness: 0.25, lightning: 0, wetness: 0, dew: 0, cloudSpeed: 0.7 },
   evening: { label: 'Evening', icon: '🌆', key: 'evening', condition: 'clear', sun: { elev: -4.5, half: 'pm' }, cloudCover: 0.22, cloudType: 0.2, cloudDark: 0, anvil: 0, cirrus: 0.45, rain: 0, fog: 0.14, mist: 0.1, turbidity: 3.0, windSpeed: 1.4, windDir: 220, gustiness: 0.15, lightning: 0, wetness: 0, dew: 0.2, cloudSpeed: 0.5 },
-  night: { label: 'Night', icon: '🌙', key: 'night', condition: 'clear', sun: { hour: 22.5 }, cloudCover: 0.12, cloudType: 0.1, cloudDark: 0, anvil: 0, cirrus: 0.2, rain: 0, fog: 0.1, mist: 0.15, turbidity: 2.0, windSpeed: 1.0, windDir: 200, gustiness: 0.1, lightning: 0, wetness: 0, dew: 0.4, cloudSpeed: 0.4 },
+  night: { label: 'Night', icon: '🌙', key: 'night', condition: 'clear', sun: { hour: 23.0 }, cloudCover: 0.12, cloudType: 0.1, cloudDark: 0, anvil: 0, cirrus: 0.2, rain: 0, fog: 0.1, mist: 0.15, turbidity: 2.0, windSpeed: 1.0, windDir: 200, gustiness: 0.1, lightning: 0, wetness: 0, dew: 0.4, cloudSpeed: 0.4 },
   rainy: { label: 'Rainy', icon: '🌧️', key: 'rain', condition: 'rain', sun: { hour: 11.2 }, cloudCover: 0.97, cloudType: 0.85, cloudDark: 0.45, anvil: 0, cirrus: 0, rain: 0.65, fog: 0.5, mist: 0.3, turbidity: 6, windSpeed: 4.5, windDir: 210, gustiness: 0.35, lightning: 0, wetness: 0.85, dew: 0, cloudSpeed: 1.2 },
   stormy: { label: 'Stormy', icon: '⛈️', key: 'storm', condition: 'storm', sun: { hour: 16.4 }, cloudCover: 1, cloudType: 0.55, cloudDark: 0.95, anvil: 1, cirrus: 0, rain: 1, fog: 0.55, mist: 0.2, turbidity: 7, windSpeed: 14, windDir: 240, gustiness: 0.9, lightning: 0.75, wetness: 1, dew: 0, cloudSpeed: 2.6 },
   overcast: { label: 'Overcast', icon: '☁️', key: 'overcast', condition: 'overcast', sun: { hour: 12.9 }, cloudCover: 0.92, cloudType: 0.9, cloudDark: 0.25, anvil: 0, cirrus: 0, rain: 0, fog: 0.3, mist: 0.05, turbidity: 4.5, windSpeed: 3.5, windDir: 230, gustiness: 0.3, lightning: 0, wetness: 0.1, dew: 0, cloudSpeed: 0.9 },
@@ -56,7 +57,7 @@ function presetHour(id, dayOfYear) {
   const p = PRESETS[id]; if (!p) return 12;
   if (p.sun.hour != null) return p.sun.hour;
   const doy = dayOfYear || DEFAULT_DOY, k = id + ':' + doy;
-  if (!_hourCache.has(k)) _hourCache.set(k, solar.hourForElevation(p.sun.elev, p.sun.half, { dayOfYear: doy }));
+  if (!_hourCache.has(k)) _hourCache.set(k, solar.hourForElevation(p.sun.elev, p.sun.half, { year: DEFAULT_YEAR, dayOfYear: doy }));
   return _hourCache.get(k);
 }
 
@@ -166,11 +167,11 @@ function moodForPreset(id) {
 /** Lamps/windows on? */
 function lampsOn(params) {
   const h = fin(params.hour, 12);
-  const dark = h < 6.6 || h > 18.0;
+  const dark = h < 6.2 || h > 18.6;
   return dark || fin(params.cloudDark, 0) > 0.7;
 }
 
 module.exports = {
-  PRESETS, PRESET_ORDER, MOOD_TO_PRESET, N_CYCLE, NUM_BOUNDS, ANGLES, DEFAULT_DOY, SPEED_OF_SOUND,
+  PRESETS, PRESET_ORDER, MOOD_TO_PRESET, N_CYCLE, NUM_BOUNDS, ANGLES, DEFAULT_DOY, DEFAULT_YEAR, SPEED_OF_SOUND,
   presetHour, resolve, ease, lerpAngle, lerpParams, stepWetness, thunderDelay, createFlashLimiter, createLightning, moodForPreset, lampsOn,
 };

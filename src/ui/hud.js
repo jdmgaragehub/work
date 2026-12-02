@@ -39,8 +39,8 @@ class HUD {
       MODES.map(([id, key, label]) => h('button', { type: 'button', class: 'modebtn', 'data-mode': id, 'aria-pressed': 'false', title: `${label} (${key})`, 'aria-label': `${label} (key ${key})`, onclick: () => this.setMode(id) }, h('kbd', null, key), h('span', { class: 'mi', 'aria-hidden': 'true' }, SHORT[id][0]), h('span', { class: 'ml' }, SHORT[id][1]))),
       h('span', { class: 'hud-sep', 'aria-hidden': 'true' }),
       h('button', { type: 'button', class: 'modebtn', title: 'RAAHI AI tutor (T)', 'aria-label': 'Open RAAHI AI tutor (T)', onclick: () => sim.services.chat && sim.services.chat.toggle() }, h('kbd', null, 'T'), h('span', { class: 'mi', 'aria-hidden': 'true' }, '💬'), h('span', { class: 'ml' }, 'RAAHI')),
-      h('button', { type: 'button', class: 'modebtn', title: 'Save game (manual only)', 'aria-label': 'Save game', onclick: () => this.save() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '💾'), h('span', { class: 'ml' }, 'Save')),
-      h('button', { type: 'button', class: 'modebtn', title: 'Load saved game', 'aria-label': 'Load game', onclick: () => this.load() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '📂'), h('span', { class: 'ml' }, 'Load')),
+      h('button', { type: 'button', class: 'modebtn bar-secondary', title: 'Save game (manual only)', 'aria-label': 'Save game', onclick: () => this.save() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '💾'), h('span', { class: 'ml' }, 'Save')),
+      h('button', { type: 'button', class: 'modebtn bar-secondary', title: 'Load saved game', 'aria-label': 'Load game', onclick: () => this.load() }, h('span', { class: 'mi', 'aria-hidden': 'true' }, '📂'), h('span', { class: 'ml' }, 'Load')),
       this.tools, this.moreBtn);
     document.addEventListener('pointerdown', (e) => { if (!this.moreMenu.hidden && !this.moreMenu.contains(e.target) && e.target !== this.moreBtn && !this.moreBtn.contains(e.target)) { this.moreMenu.hidden = true; this.moreBtn.setAttribute('aria-expanded', 'false'); } });
     this.banner = h('div', { class: 'zone-banner', 'aria-live': 'polite', style: { opacity: 0 } });

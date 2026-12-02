@@ -171,7 +171,7 @@ body.cbsafe .badge-ok { color: #56B4E9; border-color: #56B4E9; } body.cbsafe .ba
   .dock-btn { width: 40px; min-height: 40px; } .dock-btn .lbl { display: none; } .dock-all { border-top: 0; border-left: 1px solid var(--line); border-radius: 0 10px 10px 0; }
   .flyout { left: 8px; right: 8px; width: auto; top: auto; bottom: 112px; max-height: calc(100vh - 190px); }
   .drawer { left: 6px; right: 6px; width: auto; top: 46px; bottom: 112px; }
-  .modebtn kbd { display: none; } .modebtn { padding: 6px 6px; } .hud-bottom { gap: 3px; }
+  .modebtn kbd { display: none; } .modebtn { padding: 6px 4px; font-size: .8em; } .hud-bottom { gap: 2px; } .bar-secondary, .hud-sep { display: none !important; }
   .minimap, .footnote { display: none; }
   .more-menu { bottom: 112px; }
 }

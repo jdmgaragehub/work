@@ -33,7 +33,7 @@ const { CloudVolume, CLOUD_GLSL } = require('./clouds.js');
 
 /** Compass bearing that the world's −z axis points to. The campus grid is rotated (fictional site plan). */
 const NORTH_OFFSET = 325;
-const YEAR = 2025;
+const YEAR = wm.DEFAULT_YEAR;
 const SKY_SCALE = 13;      // E_sun = 1 radiance → scene units
 const SUN_I = 3.1;         // directional sun intensity at the top of the sky
 const MOON_I = 0.42;
@@ -104,8 +104,8 @@ void main(){
     float lanes = smoothstep(0.35, 0.75, zfbm(vec2(l * 9.0, b * 26.0) + 3.1)) * exp(-b * b / 0.004);
     float clump = 0.55 + 0.45 * zfbm(vec2(l * 14.0, b * 30.0));
     night += vec3(0.82, 0.86, 1.0) * (band * clump + bulge * 0.8) * (1.0 - lanes * 0.75) * 0.05 * uMilky * hf;
-    night += starLayer(e, 70.0, 0.32 * uStarDensity, -1.0, 4.0, hf, y) * 0.9;
-    night += starLayer(e, 190.0, 0.30 * uStarDensity * (1.0 + band * 3.0), 3.0, 6.3, hf, y) * 0.7;
+    night += starLayer(e, 70.0, 0.006 * uStarDensity, -1.0, 4.2, hf, y) * 0.9;
+    night += starLayer(e, 190.0, 0.0075 * uStarDensity * (1.0 + band * 4.0), 3.5, 6.5, hf, y) * 0.8;
     // steady planets near the ecliptic
     vec3 p1 = normalize(vec3(0.47, 0.82, 0.33)), p2 = normalize(vec3(-0.71, 0.62, 0.31));
     float pa = length(e - p1), pb = length(e - p2), ps = uPixAng * 0.9;

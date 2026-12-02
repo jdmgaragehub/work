@@ -600,37 +600,12 @@ function buildWorld(sim, engine) {
     };
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + Math.PI / 6; bench(Math.sin(a) * 8.6, Math.cos(a) * 8.6, a + Math.PI); }
 
-    // --- neem trees (instanced leaf clusters) + planters
-    const trees = [];
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; trees.push({ x: Math.sin(a) * 18.5, z: Math.cos(a) * 18.5, s: 1.05, planter: true }); }
-    for (const [x, z] of [[-14, 25], [14, 25], [-25, 13], [25, 13], [-25, -13], [25, -13], [-14, -25], [14, -25]]) trees.push({ x, z, s: 0.85, planter: true });
-    let tries = 0; const want = Math.round(46 * TIERF);
-    while (trees.length < 16 + want && tries++ < 4000) {
-      const a = rng.uniform(0, Math.PI * 2), r = rng.uniform(34, 111); const x = Math.sin(a) * r, z = Math.cos(a) * r;
-      if (Math.max(Math.abs(x), Math.abs(z)) < 33 || onPath(x, z, 2.5) || inZone(x, z, 3)) continue;
-      if (trees.some((t) => Math.hypot(t.x - x, t.z - z) < 7)) continue;
-      trees.push({ x, z, s: rng.uniform(0.8, 1.25), planter: false });
-    }
-    for (let i = 0; i < Math.round(28 * TIERF); i++) { const a = rng.uniform(0, Math.PI * 2), r = rng.uniform(124, 160); trees.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, s: rng.uniform(1.1, 1.6), planter: false, outer: true }); }
-    const blob = new THREE.IcosahedronGeometry(1, 1); { const p = blob.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.82 + 0.3 * Math.abs(Math.sin(i * 12.9898) * 43758.5453 % 1); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.8, p.getZ(i) * k); } blob.computeVertexNormals(); }
-    const perTree = tier === 'low' ? 14 : 24;
-    const leafMat = stdMat({ color: 0xffffff, roughness: 0.92, metalness: 0, flatShading: true });
-    const leaves = new THREE.InstancedMesh(blob, leafMat, trees.length * perTree); leaves.castShadow = true; leaves.receiveShadow = true;
-    let li = 0; const lc = new THREE.Color();
-    for (const t of trees) {
-      const s = t.s, th = 3.4 * s;
-      bark.cyl(0.18 * s, 0.3 * s, th, t.x, 0, t.z, PAL.bark, 9);
-      const nb = 4; const tops = [];
-      for (let b = 0; b < nb; b++) { const a = (b / nb) * Math.PI * 2 + rng.uniform(-0.4, 0.4); const tx = t.x + Math.sin(a) * 1.6 * s, tz = t.z + Math.cos(a) * 1.6 * s, ty = th + 1.6 * s; bark.rod([t.x, th - 0.4 * s, t.z], [tx, ty, tz], 0.12 * s, PAL.bark, 6); tops.push([tx, ty, tz]); }
-      for (let k = 0; k < perTree; k++) {
-        const a = rng.uniform(0, Math.PI * 2), rr = Math.sqrt(rng.random()) * 3.3 * s, y = th + 1.3 * s + rng.uniform(0, 2.6 * s) * (1 - (rr / (3.6 * s)) * 0.5);
-        const sc = rng.uniform(0.9, 1.5) * s; _m.compose(_p.set(t.x + Math.sin(a) * rr, y, t.z + Math.cos(a) * rr), _q.setFromEuler(_e.set(0, rng.uniform(0, 6.28), 0)), _s.set(sc, sc, sc));
-        leaves.setMatrixAt(li, _m); lc.setHSL(0.24 + rng.uniform(-0.03, 0.03), 0.45 + rng.uniform(-0.08, 0.08), 0.24 + rng.uniform(-0.05, 0.06)); leaves.setColorAt(li, lc); li++;
-      }
-      if (t.planter) { brick.cyl(1.25, 1.35, 0.55, t.x, 0, t.z, 0xffffff, 16); marble.cyl(1.4, 1.4, 0.07, t.x, 0.55, t.z, PAL.marble, 16); kit.addCollider([t.x - 1.3, 0, t.z - 1.3], [t.x + 1.3, 0.62, t.z + 1.3]); }
-      else if (!t.outer) kit.addCollider([t.x - 0.35, 0, t.z - 0.35], [t.x + 0.35, 3, t.z + 0.35]);
-    }
-    leaves.count = li; leaves.instanceMatrix.needsUpdate = true; if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true; leaves.computeBoundingSphere(); G.add(leaves);
+    // --- tree planters (V2: the trees themselves are grown by src/world/flora — world.planters marks the slots)
+    const planters = [];
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; planters.push({ x: Math.sin(a) * 18.5, z: Math.cos(a) * 18.5 }); }
+    for (const [x, z] of [[-14, 25], [14, 25], [-25, 13], [25, 13], [-25, -13], [25, -13], [-14, -25], [14, -25]]) planters.push({ x, z });
+    for (const t of planters) { brick.cyl(1.25, 1.35, 0.55, t.x, 0, t.z, 0xffffff, 16); marble.cyl(1.4, 1.4, 0.07, t.x, 0.55, t.z, PAL.marble, 16); kit.addCollider([t.x - 1.3, 0, t.z - 1.3], [t.x + 1.3, 0.62, t.z + 1.3]); }
+    world.planters = planters;
 
     // --- ajrak banners on poles around the plaza
     const banners = [];

@@ -150,7 +150,7 @@ function createPlayer(sim, engine, controls, world) {
       let ax = st.feet.x, az = st.feet.z;
       if (view === 'pov_body' && !pilotWalking) {
         // offset the torso back so the lens sits in front of the chest; more when looking down
-        const back = 0.03 + 0.05 * Math.max(0, -c.pitch);
+        const back = 0.03 + 0.13 * G.clamp((-c.pitch - 0.35) / 0.9, 0, 1);
         ax += Math.sin(c.yaw) * back; az += Math.cos(c.yaw) * back;
       }
       avatar.update(dt, t, {
