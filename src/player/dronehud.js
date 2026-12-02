@@ -11,12 +11,13 @@
 
 const CSS = `
 .dhud{position:fixed;inset:0;pointer-events:none;z-index:25;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;color:#e6fffb;text-shadow:0 1px 2px rgba(0,0,0,.85)}
-.dhud[hidden]{display:none}
+.dhud[hidden],.dhud [hidden]{display:none!important}
+.dhud.chase canvas.hz{display:none}
 .dhud .lb{position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform .5s ease;pointer-events:none}
 .dhud .lb.t{top:0;transform:translateY(-100%)}.dhud .lb.b{bottom:0;transform:translateY(100%)}
 .dhud.letterbox .lb.t,.dhud.letterbox .lb.b{transform:none}
-.dhud .tl,.dhud .tr{position:absolute;top:58px;display:flex;flex-direction:column;gap:4px}
-.dhud .tl{left:14px}.dhud .tr{right:14px;align-items:flex-end}
+.dhud .tl,.dhud .tr{position:absolute;top:86px;display:flex;flex-direction:column;gap:4px}
+.dhud .tl{left:84px}.dhud .tr{right:14px;align-items:flex-end}
 .dhud .chip{background:rgba(6,30,34,.55);border:1px solid rgba(94,234,212,.45);border-radius:8px;padding:3px 8px;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
 .dhud .chip b{color:#fff;font-weight:700}
 .dhud .mode{color:#0b1b1e;background:#5eead4;border-color:#5eead4}
@@ -34,14 +35,14 @@ body.reduced-motion .dhud .rec .dot{animation:none}
 .dhud .big{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .dhud .lab{font-size:10px;letter-spacing:.12em;color:#99f6e4;text-transform:uppercase}
 .dhud canvas.hz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.dhud canvas.cmp{position:absolute;left:50%;top:56px;transform:translateX(-50%)}
+.dhud canvas.cmp{position:absolute;left:50%;top:82px;transform:translateX(-50%)}
 .dhud .warn{position:absolute;left:50%;top:calc(50% + 120px);transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center}
 .dhud .warn span{background:rgba(120,53,15,.75);border:1px solid #f59e0b;color:#fde68a;border-radius:6px;padding:2px 10px;font-weight:700;letter-spacing:.06em}
 .dhud .warn span.red{background:rgba(127,29,29,.8);border-color:#ef4444;color:#fecaca}
 .dhud .cap{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);max-width:min(720px,86vw);text-align:center;background:rgba(6,30,34,.6);border-radius:10px;padding:6px 14px;font-weight:600}
 .dhud .cap:empty{display:none}
 .dhud .foot{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:8px}
-.dhud .btns{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.dhud .btns{position:absolute;right:12px;top:43%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .dhud .btns button{pointer-events:auto;min-width:88px;display:flex;gap:6px;align-items:center;background:rgba(6,30,34,.72);color:#e6fffb;border:1px solid rgba(94,234,212,.5);border-radius:8px;padding:5px 8px;font:600 12px system-ui,sans-serif;cursor:pointer}
 .dhud .btns button:hover,.dhud .btns button:focus-visible{background:rgba(15,118,110,.9);outline:2px solid #fbbf24}
 .dhud .btns button.on{background:#0f766e;border-color:#5eead4}
@@ -181,7 +182,7 @@ function createDroneHUD(parent, actions) {
     saveV.hidden = !x.videoReady; if (x.videoReady) saveV.textContent = '⬇ Save video (' + x.videoReady + ')';
     B.takeoff.lastChild.previousSibling.textContent = v.phase === 'landed' ? 'Take off' : 'Land';
     B.takeoff.firstChild.textContent = v.phase === 'landed' ? '⏫' : '⏬';
-    B.rth.classList.toggle('on', v.phase === 'rth'); B.auto.classList.toggle('on', !!x.autopilot); B.rec.classList.toggle('on', !!x.recording); B.chase.classList.toggle('on', !!x.chase);
+    B.rth.classList.toggle('on', v.phase === 'rth'); B.auto.classList.toggle('on', !!x.autopilot); B.rec.classList.toggle('on', !!x.recording); B.chase.classList.toggle('on', !!x.chase); root.classList.toggle('chase', !!x.chase);
     const ws = v.warnings.join('|');
     if (ws !== lastWarn) {
       lastWarn = ws; warn.innerHTML = '';

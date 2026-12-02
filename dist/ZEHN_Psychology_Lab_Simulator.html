@@ -89298,7 +89298,7 @@ void main(){
   vOn = step(aSeed.z, uRain);
   vec3 wp;
   if (uKind < 0.5) { // ripple ring on the ground
-    float s = 0.05 + vPh * 0.28;
+    float s = 0.03 + vPh * 0.16;
     wp = c + vec3(aCorner.x * s, 0.0, aCorner.y * s);
   } else { // splash crown: camera-facing small sprite
     vec3 right = normalize(vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]));
@@ -89315,7 +89315,7 @@ void main(){
   if (vOn <= 0.0) discard;
   float r = length(vC);
   float a;
-  if (uKind < 0.5) a = smoothstep(0.08, 0.0, abs(r - 0.82)) * (1.0 - vPh) * 0.55;
+  if (uKind < 0.5) a = smoothstep(0.1, 0.0, abs(r - 0.82)) * (1.0 - vPh) * (1.0 - vPh) * 0.28;
   else { if (vPh > 0.35) discard; a = smoothstep(1.0, 0.3, r) * (1.0 - vPh / 0.35) * 0.6; }
   if (a <= 0.003) discard;
   gl_FragColor = vec4(uCol, a);
@@ -90011,7 +90011,7 @@ uniform float uCloudCover; uniform float uCloudType; uniform float uCloudDark; u
 uniform vec3 uCloudSun; uniform vec3 uCirrusSun; uniform vec3 uCloudAmb; uniform vec3 uHaze;
 uniform float uVol; uniform vec2 uRes;
 uniform float uFlash; uniform vec3 uFlashDir; uniform float uRainbow; uniform float uHalo;
-uniform vec3 uMeteorA; uniform vec3 uMeteorB; uniform float uMeteorT; uniform float uTime; uniform float uIBL;
+uniform vec3 uMeteorA; uniform vec3 uMeteorB; uniform float uMeteorT; uniform float uTime; uniform float uIBL; uniform float uSkyFog;
 ${CLOUD_GLSL}
 const float PI = 3.14159265;
 vec3 lut(sampler2D t, vec3 d, vec3 l){
@@ -90153,6 +90153,8 @@ void main(){
     col += (spec1 + spec2 * 0.35 + inside) * uRainbow * smoothstep(-0.02, 0.08, y);
   }
   col += sun + moon + night;
+  // haze / mist veil toward the horizon (fog, rain): matches the scene fog colour at the horizon
+  if (uSkyFog > 0.0) { float hzf = uSkyFog * pow(1.0 - clamp(abs(y) * 1.4, 0.0, 1.0), 3.0); col = mix(col, uHaze + sun * 0.002, clamp(hzf, 0.0, 1.0)); }
   if (uFlash > 0.0) col += vec3(0.55, 0.6, 0.8) * uFlash * 0.25;
   col *= 1.0 + (hash13(vec3(gl_FragCoord.xy, fract(uTime) * 7.0)) - 0.5) * 0.02; // dither (no banding)
   gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -90183,7 +90185,7 @@ class Sky {
       uCloudSun: { value: new THREE.Color() }, uCirrusSun: { value: new THREE.Color() }, uCloudAmb: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
       uVol: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
       uFlash: { value: 0 }, uFlashDir: { value: this._flashDir }, uRainbow: { value: 0 }, uHalo: { value: 0 },
-      uMeteorA: { value: this._meteor.a }, uMeteorB: { value: this._meteor.b }, uMeteorT: { value: -1 }, uTime: { value: 0 }, uIBL: { value: 0 },
+      uMeteorA: { value: this._meteor.a }, uMeteorB: { value: this._meteor.b }, uMeteorT: { value: -1 }, uTime: { value: 0 }, uIBL: { value: 0 }, uSkyFog: { value: 0 },
     };
     const mat = new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.uniforms, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat);
@@ -90277,6 +90279,13 @@ class Sky {
     info.sunColor.setRGB(T[0] / tmax, T[1] / tmax, T[2] / tmax);
     // sky ambient (sun + moon LUTs)
     const amb = this.atm.sun.ambient([0, 0, 0]);
+    // Perceptual range compression for twilight: the physical sky falls ~100× from noon to the end of
+    // civil twilight, far beyond what auto-exposure can follow. Lift the sky-light (never the direct sun)
+    // with g = sqrt(L_noon / L), clamped — twilight stays readable, the colours stay physical.
+    const Lsky = 0.2126 * amb[0] + 0.7152 * amb[1] + 0.0722 * amb[2];
+    const gRange = THREE.MathUtils.clamp(Math.sqrt(0.018 / Math.max(Lsky, 1e-9)), 1, 12);
+    const skyScale = SKY_SCALE * gRange;
+    info.rangeLift = gRange;
     const night = 1 - THREE.MathUtils.smoothstep(elev, -11, -3);
     const moonUp = THREE.MathUtils.smoothstep(this.moonDir.y, -0.03, 0.12);
     const moonPow = (0.12 + 0.88 * Math.pow(ph.illumination, 1.4)) * moonUp;
@@ -90284,15 +90293,15 @@ class Sky {
     const moonSky = SKY_SCALE * 0.012 * moonPow;
     const airglow = [0.0011, 0.0016, 0.0032];
     // overcast grey: cloud ambient from zenith sky + direct sun on cloud tops (scattered down)
-    const ambS = [amb[0] * SKY_SCALE, amb[1] * SKY_SCALE, amb[2] * SKY_SCALE];
+    const ambS = [amb[0] * skyScale, amb[1] * skyScale, amb[2] * skyScale];
     const lumA = 0.2126 * ambS[0] + 0.7152 * ambS[1] + 0.0722 * ambS[2];
     // cloud lighting colours
     const Tc = this.atm.model.transmittance(1.8, this.sunDir.y, this._t2);
     const sunAtCloud = THREE.MathUtils.smoothstep(this.sunDir.y, -0.06, 0.0);
     u.uCloudSun.value.setRGB(Tc[0], Tc[1], Tc[2]).multiplyScalar(2.4 * sunAtCloud).add(new THREE.Color(0.55, 0.6, 0.75).multiplyScalar(0.12 * moonPow * (1 - sunAtCloud)));
     const Tci = this.atm.model.transmittance(8, this.sunDir.y, [0, 0, 0]);
-    u.uCirrusSun.value.setRGB(Tci[0], Tci[1], Tci[2]).multiplyScalar(2.0 * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, -0.01)).add(new THREE.Color(0.5, 0.55, 0.7).multiplyScalar(0.09 * moonPow));
-    const grey = 0.55 + 0.45 * (1 - dark);
+    u.uCirrusSun.value.setRGB(Tci[0] * 0.8 + Tci[1] * 0.2, Tci[1], Tci[2] * 0.9 + Tci[1] * 0.1).multiplyScalar(1.35 * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, -0.01)).add(new THREE.Color(0.5, 0.55, 0.7).multiplyScalar(0.09 * moonPow));
+    const grey = (0.55 + 0.45 * (1 - dark)) * (1 - dark * 0.55);
     u.uCloudAmb.value.setRGB(
       (ambS[0] * 0.5 + lumA * 0.7) * grey + moonAmb[0] * moonSky * 1.4 + airglow[0] * 2,
       (ambS[1] * 0.5 + lumA * 0.7) * grey + moonAmb[1] * moonSky * 1.4 + airglow[1] * 2,
@@ -90304,7 +90313,7 @@ class Sky {
     const fogCol = [0, 0, 0];
     const overcastMix = Math.min(1, cover * (0.35 + 0.65 * ctype) * 1.05);
     for (let c = 0; c < 3; c++) {
-      const clear = hz[c] * SKY_SCALE + mh[c] * moonSky + airglow[c] * 1.2;
+      const clear = hz[c] * skyScale + mh[c] * moonSky + airglow[c] * 1.2;
       const cl = [u.uCloudAmb.value.r, u.uCloudAmb.value.g, u.uCloudAmb.value.b][c] * 0.85;
       fogCol[c] = clear * (1 - overcastMix) + cl * overcastMix;
     }
@@ -90313,10 +90322,11 @@ class Sky {
     const fog = this.scene.fog;
     fog.color.setRGB(fogCol[0], fogCol[1], fogCol[2]);
     fog.density = 0.0009 + 0.0011 * (turb - 1) / 4 + (p.fog || 0) * 0.0042 + (p.rain || 0) * 0.0035;
-    this.shared.uFogSun.value.setRGB(toward[0], toward[1], toward[2]).multiplyScalar(SKY_SCALE * 0.6 * (1 - overcastMix) * sunVisible);
+    this.shared.uFogSun.value.setRGB(toward[0], toward[1], toward[2]).multiplyScalar(skyScale * 0.6 * (1 - overcastMix) * sunVisible);
     this.shared.uFogSunDir.value.copy(this.sunDir);
     this.shared.uMist.value = (p.mist || 0) * 0.045;
-    this.shared.uMistCol.value.setRGB(fogCol[0] * 1.08 + 0.02 * (1 - night), fogCol[1] * 1.08 + 0.02 * (1 - night), fogCol[2] * 1.06 + 0.02 * (1 - night));
+    const fl = 0.2126 * fogCol[0] + 0.7152 * fogCol[1] + 0.0722 * fogCol[2];
+    this.shared.uMistCol.value.setRGB(fl * 0.96 + fogCol[0] * 0.12, fl * 1.0 + fogCol[1] * 0.12, fl * 1.08 + fogCol[2] * 0.12).multiplyScalar(1.05);
     info.fog.copy(fog.color);
     // ---- lights
     const direct = (1 - cloudOcc);
@@ -90345,7 +90355,7 @@ class Sky {
     // flash boost
     if (this._flash > 0) { this.hemi.intensity += this._flash * 1.2; }
     // ---- sky dome uniforms
-    u.uSunDir.value.copy(this.sunDir); u.uMoonDir.value.copy(this.moonDir); u.uMoonSky.value = moonSky;
+    u.uSunDir.value.copy(this.sunDir); u.uMoonDir.value.copy(this.moonDir); u.uMoonSky.value = moonSky; u.uSkyScale.value = skyScale;
     const discI = 2600 * sunVisible * (1 - Math.min(1, cloudOcc * 1.1));
     u.uSunDisc.value.setRGB(T[0] * discI, T[1] * discI, T[2] * discI);
     const mI = 2.6 * moonUp * Math.max(0.0, 1 - 0.85 * (1 - night)) + 0.6 * moonUp;
@@ -90361,9 +90371,10 @@ class Sky {
     u.uRainbow.value = THREE.MathUtils.smoothstep(rain, 0.05, 0.35) * lowSun * (1 - dark * 0.8) * (1 - Math.min(1, cloudOcc * 1.2)) * 0.35 * SKY_SCALE * tmax * 0.06 + (p.rainbow || 0) * 0.3;
     u.uHalo.value = (p.cirrus || 0) > 0.3 ? (p.cirrus - 0.3) * 1.4 : 0;
     u.uFlash.value = this._flash;
+    u.uSkyFog.value = Math.min(1, (p.fog || 0) * 0.75 + (p.mist || 0) * 0.35 + (p.rain || 0) * 0.4);
     // ---- state used by the engine / postfx
     const golden = THREE.MathUtils.clamp(1 - Math.abs(elev - 4) / 14, 0, 1) * (1 - night) * (1 - overcastMix * 0.7);
-    this.state.night = night; this.state.golden = golden; this.state.dayFactor = 1 - night;
+    this.state.night = Math.max(night, dark * 0.42); this.state.golden = golden; this.state.dayFactor = 1 - night;
     this.state.sunAbove = THREE.MathUtils.clamp(this.sunDir.y * 6 + 0.3, 0, 1) * (1 - cloudOcc);
     // cloud shadows on the ground: strongest for broken cumulus in sun
     this.shared.uCloudShadow.value = 0.78 * THREE.MathUtils.smoothstep(cover, 0.06, 0.3) * (1 - THREE.MathUtils.smoothstep(cover, 0.8, 0.98)) * sunVisible * (useMoon ? 0.6 : 1);
@@ -90417,7 +90428,8 @@ class Sky {
       cu.uCloudOff.value.copy(this._cloudOff);
       cu.uWind3.value.set(-wx * 0.002, 0, -wz * 0.002).multiplyScalar(ws);
       cu.uTime.value = reduced ? 0 : t; cu.uSteps.value = this.quality.tier === 'ultra' ? 40 : 28;
-      cu.uFlash.value = this._flash; cu.uFlashPos.value.copy(this._flashDir).multiplyScalar(6).setY(1.6);
+      cu.uFlash.value = this._flash;
+    u.uSkyFog.value = Math.min(1, (p.fog || 0) * 0.75 + (p.mist || 0) * 0.35 + (p.rain || 0) * 0.4); cu.uFlashPos.value.copy(this._flashDir).multiplyScalar(6).setY(1.6);
       camera.updateMatrixWorld();
       vol = this.clouds.render(camera);
       if (vol) { u.tCloudVol.value = this.clouds.rt.texture; u.uRes.value.set(pf.width || 1280, pf.height || 720); }
@@ -96853,6 +96865,8 @@ async function boot() {
     progress(0.5, 'Sculpting the Neuro Atrium (marching cubes)…');
     const world = tryService(sim, 'world', () => require('./world/campus.js').buildWorld(sim, engine));
     if (world && sim.services.controls) sim.services.controls.setWorld(world);
+    // V2 (B3): trees, grass, shrubs and beds — time-sliced, reports its own boot progress
+    if (world) { const flora = tryService(sim, 'flora', () => require('./world/flora/index.js').buildFlora(sim, engine, world, { progress: (f, t) => progress(0.5 + 0.14 * f, t) })); if (flora && flora.ready) await flora.ready; }
     // Drive camera controls every frame (movement, mouse look, collisions), then drop unread key edges.
     if (sim.services.controls) engine.addUpdate((dt) => { sim.services.controls.update(dt); if (sim.services.input) sim.services.input.endFrame(); });
     // V2 (B9): player avatar + walk camera views (after controls so it can place third-person cameras), then the drone
@@ -99057,16 +99071,16 @@ function createDroneService(sim, engine, controls, world) {
     } else {
       // chase: behind and above, lagged, collision-aware
       const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
-      const want = _v.set(s.x - fx * 3.4, s.y + 1.25, s.z - fz * 3.4);
+      const want = _v.set(s.x - fx * 1.3, s.y + 0.45, s.z - fz * 1.3);
       const pivot = { x: s.x, y: s.y + 0.3, z: s.z };
       const dx = want.x - pivot.x, dy = want.y - pivot.y, dz = want.z - pivot.z, L = Math.hypot(dx, dy, dz);
-      const len = G.springArm({ pivot, dir: { x: dx / L, y: dy / L, z: dz / L }, len: L, boxes: env.boxes, pad: 0.3, groundAt: (x, z) => groundAt(x, z), groundPad: 0.4, minLen: 0.8 });
+      const len = G.springArm({ pivot, dir: { x: dx / L, y: dy / L, z: dz / L }, len: L, boxes: env.boxes, pad: 0.3, groundAt: (x, z) => groundAt(x, z), groundPad: 0.4, minLen: 0.6 });
       want.set(pivot.x + dx / L * len, pivot.y + dy / L * len, pivot.z + dz / L * len);
       if (!st.camInit || st.camPos.distanceTo(want) > 20) { st.camPos.copy(want); st.camInit = true; }
       const k = sim.settings.reducedMotion ? 30 : 6;
       st.camPos.set(G.damp(st.camPos.x, want.x, k, dt), G.damp(st.camPos.y, want.y, k, dt), G.damp(st.camPos.z, want.z, k, dt));
       cam.position.copy(st.camPos);
-      cam.lookAt(s.x, s.y + 0.1, s.z);
+      cam.lookAt(s.x + fx * 1.5, s.y + 0.05, s.z + fz * 1.5); // drone in the lower third, looking past it
       if (Math.abs(cam.fov - 70) > 0.01) { cam.fov = 70; cam.updateProjectionMatrix(); }
       if (model) model.group.visible = true;
     }
@@ -99212,6 +99226,35 @@ function createDroneService(sim, engine, controls, world) {
     setMode(m) { return state ? F.setMode(state, m) : null; },
     letterbox(on) { st.letterbox = !!on; if (hud) hud.letterbox(st.letterbox); },
     hudValues() { return state ? Object.assign(F.hud(state), { extra: extraHUD() }) : null; },
+    /** Fly the whole Tour headlessly (no rendering) with the real colliders and report collisions, bounds and battery. */
+    verifyTour(maxSecs) {
+      if (!state) { ensureModel(); placeHome(); }
+      const saved = state, savedSt = { autopilot: st.autopilot, tourD: st.tourD, tourSeg: st.tourSeg, caption: st.caption, gimbal: st.gimbal };
+      const emit = sim.bus.emit; sim.bus.emit = function (ev) { if (ev === 'caption' || ev === 'drone:tour') return; return emit.apply(this, arguments); };
+      const r = { secs: 0, completed: false, collisions: 0, maxR: 0, maxAGL: 0, minClear: Infinity, battery: 0, landed: false, segs: 0 };
+      try {
+        state = F.createDroneState({ home: saved.home, yaw: saved.yaw, mode: 'normal' });
+        st.autopilot = 'off'; stepWith({ takeoff: true }, 1 / 30); setAutopilot('tour');
+        const dt = 1 / 30, limit = maxSecs || 600;
+        for (; r.secs < limit; r.secs += dt) {
+          env.t = r.secs;
+          const auto = autopilotInput(dt, {});
+          F.stepDrone(state, auto ? { auto } : {}, env, dt);
+          r.maxR = Math.max(r.maxR, Math.hypot(state.x - F.LIMITS.fence.x, state.z - F.LIMITS.fence.z));
+          r.maxAGL = Math.max(r.maxAGL, state.agl);
+          if (state.phase === 'fly' && st.tourD > 20) r.minClear = Math.min(r.minClear, state.y - groundAt(state.x, state.z));
+          r.segs = Math.max(r.segs, st.tourSeg + 1);
+          if (st.autopilot !== 'tour' && !r.completed) r.completed = true;
+          if (r.completed && state.landed) break;
+        }
+        r.collisions = state.collided; r.battery = Math.round(state.battery * 100); r.landed = state.landed;
+        r.fenceHits = state.fenceHits; r.length = st.tourPath ? Math.round(st.tourPath.length) : 0; r.points = st.tourPath ? st.tourPath.points.length : 0;
+      } finally {
+        sim.bus.emit = emit; state = saved; Object.assign(st, savedSt);
+      }
+      r.secs = Math.round(r.secs); r.maxR = Math.round(r.maxR); r.maxAGL = Math.round(r.maxAGL); r.minClear = +r.minClear.toFixed(1);
+      return r;
+    },
     tourInfo() { return st.tourPath ? { length: st.tourPath.length, d: st.tourD, points: st.tourPath.points.length, caption: st.caption } : null; },
     dispose() {
       offUpd(); offMode(); offAct(); clearInterval(windT);
@@ -99562,12 +99605,13 @@ __def("src/player/dronehud.js", function (module, exports, require) {
 
 const CSS = `
 .dhud{position:fixed;inset:0;pointer-events:none;z-index:25;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;color:#e6fffb;text-shadow:0 1px 2px rgba(0,0,0,.85)}
-.dhud[hidden]{display:none}
+.dhud[hidden],.dhud [hidden]{display:none!important}
+.dhud.chase canvas.hz{display:none}
 .dhud .lb{position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform .5s ease;pointer-events:none}
 .dhud .lb.t{top:0;transform:translateY(-100%)}.dhud .lb.b{bottom:0;transform:translateY(100%)}
 .dhud.letterbox .lb.t,.dhud.letterbox .lb.b{transform:none}
-.dhud .tl,.dhud .tr{position:absolute;top:58px;display:flex;flex-direction:column;gap:4px}
-.dhud .tl{left:14px}.dhud .tr{right:14px;align-items:flex-end}
+.dhud .tl,.dhud .tr{position:absolute;top:86px;display:flex;flex-direction:column;gap:4px}
+.dhud .tl{left:84px}.dhud .tr{right:14px;align-items:flex-end}
 .dhud .chip{background:rgba(6,30,34,.55);border:1px solid rgba(94,234,212,.45);border-radius:8px;padding:3px 8px;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
 .dhud .chip b{color:#fff;font-weight:700}
 .dhud .mode{color:#0b1b1e;background:#5eead4;border-color:#5eead4}
@@ -99585,14 +99629,14 @@ body.reduced-motion .dhud .rec .dot{animation:none}
 .dhud .big{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .dhud .lab{font-size:10px;letter-spacing:.12em;color:#99f6e4;text-transform:uppercase}
 .dhud canvas.hz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.dhud canvas.cmp{position:absolute;left:50%;top:56px;transform:translateX(-50%)}
+.dhud canvas.cmp{position:absolute;left:50%;top:82px;transform:translateX(-50%)}
 .dhud .warn{position:absolute;left:50%;top:calc(50% + 120px);transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center}
 .dhud .warn span{background:rgba(120,53,15,.75);border:1px solid #f59e0b;color:#fde68a;border-radius:6px;padding:2px 10px;font-weight:700;letter-spacing:.06em}
 .dhud .warn span.red{background:rgba(127,29,29,.8);border-color:#ef4444;color:#fecaca}
 .dhud .cap{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);max-width:min(720px,86vw);text-align:center;background:rgba(6,30,34,.6);border-radius:10px;padding:6px 14px;font-weight:600}
 .dhud .cap:empty{display:none}
 .dhud .foot{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:8px}
-.dhud .btns{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.dhud .btns{position:absolute;right:12px;top:43%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .dhud .btns button{pointer-events:auto;min-width:88px;display:flex;gap:6px;align-items:center;background:rgba(6,30,34,.72);color:#e6fffb;border:1px solid rgba(94,234,212,.5);border-radius:8px;padding:5px 8px;font:600 12px system-ui,sans-serif;cursor:pointer}
 .dhud .btns button:hover,.dhud .btns button:focus-visible{background:rgba(15,118,110,.9);outline:2px solid #fbbf24}
 .dhud .btns button.on{background:#0f766e;border-color:#5eead4}
@@ -99732,7 +99776,7 @@ function createDroneHUD(parent, actions) {
     saveV.hidden = !x.videoReady; if (x.videoReady) saveV.textContent = '⬇ Save video (' + x.videoReady + ')';
     B.takeoff.lastChild.previousSibling.textContent = v.phase === 'landed' ? 'Take off' : 'Land';
     B.takeoff.firstChild.textContent = v.phase === 'landed' ? '⏫' : '⏬';
-    B.rth.classList.toggle('on', v.phase === 'rth'); B.auto.classList.toggle('on', !!x.autopilot); B.rec.classList.toggle('on', !!x.recording); B.chase.classList.toggle('on', !!x.chase);
+    B.rth.classList.toggle('on', v.phase === 'rth'); B.auto.classList.toggle('on', !!x.autopilot); B.rec.classList.toggle('on', !!x.recording); B.chase.classList.toggle('on', !!x.chase); root.classList.toggle('chase', !!x.chase);
     const ws = v.warnings.join('|');
     if (ws !== lastWarn) {
       lastWarn = ws; warn.innerHTML = '';
@@ -109698,12 +109742,12 @@ function swayPatch(THREE, mat, U, amp, key) {
       .replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec2 uWindDir; uniform float uWindSpeed; uniform float uGust;')
       .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
         #ifdef USE_INSTANCING
-        vec3 ip = vec3(instanceMatrix[3]); mat3 im = mat3(instanceMatrix); float s2 = dot(im[0], im[0]);
+        vec3 ip = vec3(instanceMatrix[3]); mat3 fim = mat3(instanceMatrix); float s2 = dot(fim[0], fim[0]);
         float ph = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.2831;
         float a = ${amp.toFixed(3)} * (0.4 + uWindSpeed * 0.12 + uGust * 0.6);
         vec3 woff = vec3(uWindDir.x, 0.0, uWindDir.y) * a * (0.6 + 0.4 * sin(uTime * 2.1 + ph)) + vec3(sin(uTime * 1.3 + ph), 0.0, cos(uTime * 1.7 + ph)) * a * 0.35;
         woff *= clamp(ip.y * 3.0, 0.0, 1.0);
-        transformed += (transpose(im) * woff) / s2;
+        transformed += (transpose(fim) * woff) / s2;
         #endif`);
   };
   mat.customProgramCacheKey = () => 'zehn-sway-' + key;
@@ -110023,21 +110067,21 @@ function createGrass(THREE, engine, opts) {
     if (isFlower) own.uFlowers = { value: opts.flowerTex };
     m.userData.own = own;
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U, own);
+      Object.assign(sh.uniforms, U, own, { uFloraWet: U.uWet });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + GLSL_BLADE.replace('CHUNKS', String(chunks)) + (isFlower ? '\nvarying vec2 vFUv;' : ''))
         .replace('#include <beginnormal_vertex>', bladeVertex(isFlower) + (isFlower ? '\nvFUv = vec2((floor(r6 * 4.0) + uv.x) * 0.25, uv.y);' : ''))
         .replace('#include <begin_vertex>', 'vec3 transformed = gpos;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uDew; uniform float uWet; uniform float uTime;' + (isFlower ? '\nuniform sampler2D uFlowers; varying vec2 vFUv;' : '') + '\nvarying vec3 vGCol; varying float vGT; varying float vGFar; varying float vGSeed; varying vec3 vGWP;')
+        .replace('#include <common>', '#include <common>\nuniform float uDew; uniform float uFloraWet; uniform float uTime;' + (isFlower ? '\nuniform sampler2D uFlowers; varying vec2 vFUv;' : '') + '\nvarying vec3 vGCol; varying float vGT; varying float vGFar; varying float vGSeed; varying vec3 vGWP;')
         .replace('#include <map_fragment>', isFlower ? 'vec4 ft = texture2D(uFlowers, vFUv); if (ft.a < 0.5) discard; diffuseColor.rgb *= ft.rgb * mix(vec3(1.0), vGCol * 4.0, vGFar);' : 'diffuseColor.rgb *= vGCol;')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.62, 0.45, vGT), 0.2, uWet);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.62, 0.45, vGT), 0.2, uFloraWet);')
         .replace('#include <opaque_fragment>', /* glsl */`
           #if NUM_DIR_LIGHTS > 0
           { vec3 Ld = directionalLights[0].direction; vec3 Vd = normalize(vViewPosition);
             float back = pow(clamp(dot(-Vd, Ld), 0.0, 1.0), 2.5) * vGT * (1.0 - vGFar);
             outgoingLight += diffuseColor.rgb * directionalLights[0].color * back * 1.1;
-            float glint = pow(clamp(dot(normalize(Ld + Vd), normal), 0.0, 1.0), 90.0) * step(0.72, vGSeed) * (uDew + uWet * 0.6) * vGT * (1.0 - vGFar);
+            float glint = pow(clamp(dot(normalize(Ld + Vd), normal), 0.0, 1.0), 90.0) * step(0.72, vGSeed) * (uDew + uFloraWet * 0.6) * vGT * (1.0 - vGFar);
             outgoingLight += directionalLights[0].color * glint * 2.5; }
           #endif
           #include <opaque_fragment>`);
@@ -110129,10 +110173,10 @@ function createGrass(THREE, engine, opts) {
   function groundMaterial(base) {
     const m = base.clone();
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uMask: U.uMask, uMaskOrigin: U.uMaskOrigin, uMaskSize: U.uMaskSize, uWet: U.uWet });
+      Object.assign(sh.uniforms, { uMask: U.uMask, uMaskOrigin: U.uMaskOrigin, uMaskSize: U.uMaskSize, uFloraWet: U.uWet });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGndW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGndW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGndW; uniform sampler2D uMask; uniform vec2 uMaskOrigin; uniform float uMaskSize; uniform float uWet;\n' + GLSL_LAWN)
+        .replace('#include <common>', '#include <common>\nvarying vec3 vGndW; uniform sampler2D uMask; uniform vec2 uMaskOrigin; uniform float uMaskSize; uniform float uFloraWet;\n' + GLSL_LAWN)
         .replace('#include <map_fragment>', /* glsl */`
           #ifdef USE_MAP
           vec4 gtex = texture2D(map, vMapUv);
@@ -110146,8 +110190,8 @@ function createGrass(THREE, engine, opts) {
           vec3 soil = vec3(0.16, 0.115, 0.075) * (0.75 + 0.5 * g_vn(gp * 2.3));
           float bare = clamp(gm.a, 0.0, 1.0);
           diffuseColor.rgb = mix(lawn, soil, bare * 0.85);
-          diffuseColor.rgb *= mix(1.0, 0.7, uWet);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, uWet);');
+          diffuseColor.rgb *= mix(1.0, 0.85, uFloraWet);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, uFloraWet);');
     };
     m.customProgramCacheKey = () => 'zehn-ground-v1';
     owned.push(m);
@@ -110683,7 +110727,7 @@ const SPECIES = {
     name: 'Gulmohar', latin: 'Delonix regia', hero: true, height: [9, 12], crownW: 1.55, trunkFrac: 0.26, trunkR: 0.045,
     shape: 'umbrella', flare: 0.6, buttress: 0.5, lean: 0.05, bark: 'gulmohar',
     levels: [
-      { n: 6, spread: [0.9, 1.25], len: 0.75, start: 0.75, end: 1, up: -0.05, rad: 0.55, curve: 0.35 },
+      { n: 6, spread: [0.72, 1.05], len: 0.78, start: 0.75, end: 1, up: 0.12, rad: 0.55, curve: 0.3 },
       { n: 5, spread: [0.5, 0.9], len: 0.55, start: 0.25, end: 1, up: 0.2, rad: 0.5, curve: 0.25 },
       { n: 4, spread: [0.6, 1.1], len: 0.5, start: 0.3, end: 1, up: 0.35, rad: 0.55, curve: 0.2 },
     ],
@@ -111443,7 +111487,8 @@ function growSkeleton(id, seed) {
       d = norm(add(mul(pd, Math.cos(spread)), mul(d, Math.sin(spread))));
       const envT = par.level === 0 ? (t - L.start) / Math.max(0.01, L.end - L.start) : t;
       const lenK = L.len * envelope(par.level === 0 ? sp.shape : 'flat', envT) * (0.8 + r() * 0.4) * (L.taperLen ? 1 - L.taperLen * envT : 1);
-      const blen = Math.max(0.15, par.len * lenK * (par.level === 0 ? 1 : (1 - t * 0.35)));
+      const parLen = par.level === 0 && !LEADER[sp.shape] ? Math.max(par.len, H * (1 - sp.trunkFrac) * 0.85) : par.len;
+      const blen = Math.max(0.15, parLen * lenK * (par.level === 0 ? 1 : (1 - t * 0.35)));
       const rad0 = Math.min(at.rad * 0.92, at.rad * L.rad * (0.9 + r() * 0.2));
       const segs = par.level === 0 ? 6 : par.level === 1 ? 4 : 3;
       const pts = [at.p], rad = [rad0];
@@ -111815,7 +111860,7 @@ vec3 treeWind(vec3 p, vec3 ip, float iph) {
 `;
 
 const FRAG_COMMON = /* glsl */`
-uniform sampler2D uLeafAtlas; uniform highp sampler2DArray uBark; uniform float uCapture; uniform float uTrans; uniform float uWet;
+uniform sampler2D uLeafAtlas; uniform highp sampler2DArray uBark; uniform float uCapture; uniform float uTrans; uniform float uFloraWet;
 varying vec2 vKind; varying vec2 vFadeIO; varying vec2 vUvT; varying vec3 vWN; varying vec3 vWP;
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -111835,7 +111880,7 @@ function makeTreeMaterial(THREE, U, fade, opts) {
   const uFade = { value: new THREE.Vector4(fade[0], fade[1], fade[2], fade[3]) };
   m.userData.uFade = uFade;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { uFade });
+    Object.assign(sh.uniforms, U, { uFade, uFloraWet: U.uWet });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + GLSL_COMMON)
       .replace('#include <begin_vertex>', /* glsl */`
@@ -111845,10 +111890,10 @@ function makeTreeMaterial(THREE, U, fade, opts) {
         float idist = length(ip.xz - uCamPos.xz);
         vFadeIO = vec2(smoothstep(uFade.x, uFade.y, idist), smoothstep(uFade.z, uFade.w, idist));
         vKind = aKind; vUvT = uv;
-        mat3 im = mat3(instanceMatrix); float s2 = dot(im[0], im[0]);
+        mat3 fim = mat3(instanceMatrix); float s2 = dot(fim[0], fim[0]);
         vec3 woff = treeWind(position, ip, iph);
-        transformed += (transpose(im) * woff) / s2;
-        vWN = normalize(im * normal);
+        transformed += (transpose(fim) * woff) / s2;
+        vWN = normalize(fim * normal);
         vWP = (instanceMatrix * vec4(transformed, 1.0)).xyz;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FRAG_COMMON)
@@ -111865,14 +111910,14 @@ function makeTreeMaterial(THREE, U, fade, opts) {
           texel.rgb = mix(texel.rgb, vec3(0.16, 0.24, 0.07), moss * 0.85);
         }
         diffuseColor *= texel;
-        diffuseColor.rgb *= mix(1.0, 0.62, uWet * (isBark ? 1.0 : 0.45));`)
+        diffuseColor.rgb *= mix(1.0, 0.8, uFloraWet * (isBark ? 1.0 : 0.45));`)
       .replace('#include <alphatest_fragment>', /* glsl */`
         if (!isBark && diffuseColor.a < 0.5) discard;
         float dn = ign(gl_FragCoord.xy);
         if (vFadeIO.x <= dn || vFadeIO.y > dn) discard;`)
       .replace('#include <roughnessmap_fragment>', /* glsl */`
         float roughnessFactor = isBark ? 0.72 + 0.25 * (1.0 - barkH) : (vKind.x > 1.5 ? 0.62 : 0.5);
-        roughnessFactor = mix(roughnessFactor, 0.18, uWet * 0.8);`)
+        roughnessFactor = mix(roughnessFactor, 0.18, uFloraWet * 0.8);`)
       .replace('#include <normal_fragment_maps>', /* glsl */`
         if (isBark) normal = bumpN(-vViewPosition, normal, dH * 2.2, faceDirection);
         else normal = normalize(vNormal);`)
@@ -111906,8 +111951,8 @@ function makeTreeDepthMaterial(THREE, U, fade, uFadeShared) {
         float idist = length(ip.xz - uCamPos.xz);
         vFadeIO = vec2(smoothstep(uFade.x, uFade.y, idist), smoothstep(uFade.z, uFade.w, idist));
         vKind = aKind; vUvT = uv;
-        mat3 im = mat3(instanceMatrix); float s2 = dot(im[0], im[0]);
-        transformed += (transpose(im) * treeWind(position, ip, iph)) / s2;`);
+        mat3 fim = mat3(instanceMatrix); float s2 = dot(fim[0], fim[0]);
+        transformed += (transpose(fim) * treeWind(position, ip, iph)) / s2;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D uLeafAtlas;\nvarying vec2 vKind; varying vec2 vFadeIO; varying vec2 vUvT;\nfloat ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
       .replace('#include <alphatest_fragment>', /* glsl */`
@@ -111927,29 +111972,28 @@ function makeImpostorMaterial(THREE, U, atlasTex, grid, fade) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uCamPos: U.uCamPos, uTime: U.uTime, uWindSpeed: U.uWindSpeed, uWindDir: U.uWindDir, uImp: { value: atlasTex }, uGrid: { value: grid }, uFade });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aCell; uniform vec3 uCamPos; uniform float uTime; uniform float uWindSpeed; uniform vec2 uWindDir; uniform float uGrid; uniform vec4 uFade;\nvarying vec2 vImpUv; varying vec2 vFadeIO;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 aImpP; attribute vec3 aImpS; uniform vec3 uCamPos; uniform float uTime; uniform float uWindSpeed; uniform vec2 uWindDir; uniform float uGrid; uniform vec4 uFade;\nvarying vec2 vImpUv; varying vec2 vFadeIO; varying float vImpTint;')
       .replace('#include <beginnormal_vertex>', /* glsl */`
-        vec3 ip = vec3(instanceMatrix[3]);
-        float bw = length(instanceMatrix[0].xyz), bh = length(instanceMatrix[1].xyz);
+        vec3 ip = aImpP.xyz;
+        float bw = aImpS.x, bh = aImpS.y;
         vec3 toCam = uCamPos - ip; toCam.y = 0.0; toCam = normalize(toCam + vec3(1e-4, 0.0, 0.0));
         vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
         vec3 objectNormal = normalize(rightV * position.x * 1.3 + vec3(0.0, 1.0, 0.0) * (position.y - 0.35) * 0.9 + toCam * 0.75);`)
       .replace('#include <begin_vertex>', /* glsl */`
         float sway = sin(uTime * 0.8 + ip.x * 0.3) * uWindSpeed * 0.006 * position.y * bh;
         vec3 transformed = ip + rightV * position.x * bw + vec3(0.0, 1.0, 0.0) * position.y * bh + vec3(uWindDir.x, 0.0, uWindDir.y) * sway;
-        float cell = aCell; vec2 cxy = vec2(mod(cell, uGrid), floor(cell / uGrid));
+        float cell = aImpP.w; vec2 cxy = vec2(mod(cell, uGrid), floor(cell / uGrid));
         vImpUv = (cxy + vec2(position.x + 0.5, position.y)) / uGrid;
+        vImpTint = aImpS.z;
         float idist = length(ip.xz - uCamPos.xz);
         vFadeIO = vec2(smoothstep(uFade.x, uFade.y, idist), smoothstep(uFade.z, uFade.w, idist));`)
-      .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(objectNormal, 0.0)).xyz);')
-      .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(transformed, 1.0);\ngl_Position = projectionMatrix * mvPosition;')
-      .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);');
+      .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(objectNormal, 0.0)).xyz);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uImp; varying vec2 vImpUv; varying vec2 vFadeIO;\nfloat ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
-      .replace('#include <map_fragment>', 'vec4 it = texture2D(uImp, vImpUv); diffuseColor *= it;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uImp; varying vec2 vImpUv; varying vec2 vFadeIO; varying float vImpTint;\nfloat ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
+      .replace('#include <map_fragment>', 'vec4 it = texture2D(uImp, vImpUv); diffuseColor *= it; diffuseColor.rgb *= vImpTint;')
       .replace('#include <alphatest_fragment>', 'if (diffuseColor.a < 0.4) discard; float dn = ign(gl_FragCoord.xy); if (vFadeIO.x <= dn || vFadeIO.y > dn) discard;');
   };
-  m.customProgramCacheKey = () => 'zehn-tree-impostor-v1';
+  m.customProgramCacheKey = () => 'zehn-tree-impostor-v2';
   return m;
 }
 
@@ -112065,14 +112109,17 @@ function createTreeSystem(THREE, engine, opts) {
       U.uCapture.value = 0; U.uWindScale.value = 1;
       r.setRenderTarget(prevTarget); r.setClearColor(prevColor, prevAlpha); r.autoClear = prevAuto; r.shadowMap.enabled = prevShadow;
     }
-    const quad = new THREE.PlaneGeometry(1, 1); quad.translate(0, 0.5, 0); owned.geos.push(quad);
-    const cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(trees.length), 1); cellAttr.setUsage(THREE.DynamicDrawUsage);
-    quad.setAttribute('aCell', cellAttr);
+    const plane = new THREE.PlaneGeometry(1, 1); plane.translate(0, 0.5, 0);
+    const quad = new THREE.InstancedBufferGeometry(); quad.index = plane.index; quad.setAttribute('position', plane.attributes.position); quad.setAttribute('normal', plane.attributes.normal); quad.setAttribute('uv', plane.attributes.uv);
+    owned.geos.push(quad, plane);
+    const nT = Math.max(1, trees.length);
+    const aP = new THREE.InstancedBufferAttribute(new Float32Array(nT * 4), 4); aP.setUsage(THREE.DynamicDrawUsage);
+    const aS = new THREE.InstancedBufferAttribute(new Float32Array(nT * 3), 3); aS.setUsage(THREE.DynamicDrawUsage);
+    quad.setAttribute('aImpP', aP); quad.setAttribute('aImpS', aS); quad.instanceCount = 0; quad.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
     const impMat = makeImpostorMaterial(THREE, U, rt.texture, impGridN, [L[2] - h, L[2] + h, 1e5, 1e5 + 1]); owned.mats.push(impMat);
-    impostors = new THREE.InstancedMesh(quad, impMat, Math.max(1, trees.length)); impostors.name = 'tree:impostors';
-    impostors.instanceMatrix.setUsage(THREE.DynamicDrawUsage); impostors.frustumCulled = false; impostors.count = 0; impostors.castShadow = false; impostors.receiveShadow = false;
-    impostors.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(trees.length * 3).fill(1), 3);
-    impostors.userData.cellAttr = cellAttr;
+    impostors = new THREE.Mesh(quad, impMat); impostors.name = 'tree:impostors';
+    impostors.frustumCulled = false; impostors.castShadow = false; impostors.receiveShadow = true; impostors.visible = false;
+    impostors.userData.aP = aP; impostors.userData.aS = aS;
     group.add(impostors);
   }
 
@@ -112085,7 +112132,7 @@ function createTreeSystem(THREE, engine, opts) {
     const cx = camera.position.x, cz = camera.position.z;
     for (const p of protos) for (const m of p.meshes) m.count = 0;
     let ni = 0; const drawn = [0, 0, 0, 0];
-    const imp = impostors; const impM = imp ? imp.instanceMatrix.array : null; const impC = imp ? imp.userData.cellAttr.array : null; const impCol = imp ? imp.instanceColor.array : null;
+    const imp = impostors; const impP = imp ? imp.userData.aP.array : null; const impS = imp ? imp.userData.aS.array : null;
     for (let i = 0; i < trees.length; i++) {
       const t = trees[i]; if (t.height === 0) continue; const d = Math.hypot(t.x - cx, t.z - cz);
       sph.center.set(t.x, t.y + t.height * 0.5, t.z); sph.radius = Math.max(t.radius, t.height * 0.6);
@@ -112099,13 +112146,13 @@ function createTreeSystem(THREE, engine, opts) {
           drawn[k]++;
         } else if (imp && impCell) {
           const c = impCell[t.proto]; const s = t.scale;
-          _m.makeScale(c.w * s, c.h * s, 1); _m.setPosition(t.x, t.y + c.y0 * s, t.z);
-          impM.set(_m.elements, ni * 16); impC[ni] = t.proto; impCol[ni * 3] = t.tint.r; impCol[ni * 3 + 1] = t.tint.g; impCol[ni * 3 + 2] = t.tint.b; ni++; drawn[3]++;
+          impP[ni * 4] = t.x; impP[ni * 4 + 1] = t.y + c.y0 * s; impP[ni * 4 + 2] = t.z; impP[ni * 4 + 3] = t.proto;
+          impS[ni * 3] = c.w * s; impS[ni * 3 + 1] = c.h * s; impS[ni * 3 + 2] = (t.tint.r + t.tint.g + t.tint.b) / 3; ni++; drawn[3]++;
         }
       }
     }
     for (const p of protos) for (const m of p.meshes) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
-    if (imp) { imp.count = ni; imp.visible = ni > 0; if (ni) { imp.instanceMatrix.needsUpdate = true; imp.userData.cellAttr.needsUpdate = true; imp.instanceColor.needsUpdate = true; } }
+    if (imp) { imp.geometry.instanceCount = ni; imp.visible = ni > 0; if (ni) { imp.userData.aP.needsUpdate = true; imp.userData.aS.needsUpdate = true; } }
     lastStats = { drawn };
   }
 
@@ -117719,7 +117766,7 @@ module.exports = { id, build };
 
 });
 
-window.__ZEHN_BUILD__ = {"built":"2026-12-02T19:41:20.621Z","modules":127};
+window.__ZEHN_BUILD__ = {"built":"2026-12-02T19:48:26.871Z","modules":127};
 __require('', 'src/main.js');
 })();
 </script>

@@ -426,16 +426,16 @@ function createDroneService(sim, engine, controls, world) {
     } else {
       // chase: behind and above, lagged, collision-aware
       const fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
-      const want = _v.set(s.x - fx * 3.4, s.y + 1.25, s.z - fz * 3.4);
+      const want = _v.set(s.x - fx * 1.3, s.y + 0.45, s.z - fz * 1.3);
       const pivot = { x: s.x, y: s.y + 0.3, z: s.z };
       const dx = want.x - pivot.x, dy = want.y - pivot.y, dz = want.z - pivot.z, L = Math.hypot(dx, dy, dz);
-      const len = G.springArm({ pivot, dir: { x: dx / L, y: dy / L, z: dz / L }, len: L, boxes: env.boxes, pad: 0.3, groundAt: (x, z) => groundAt(x, z), groundPad: 0.4, minLen: 0.8 });
+      const len = G.springArm({ pivot, dir: { x: dx / L, y: dy / L, z: dz / L }, len: L, boxes: env.boxes, pad: 0.3, groundAt: (x, z) => groundAt(x, z), groundPad: 0.4, minLen: 0.6 });
       want.set(pivot.x + dx / L * len, pivot.y + dy / L * len, pivot.z + dz / L * len);
       if (!st.camInit || st.camPos.distanceTo(want) > 20) { st.camPos.copy(want); st.camInit = true; }
       const k = sim.settings.reducedMotion ? 30 : 6;
       st.camPos.set(G.damp(st.camPos.x, want.x, k, dt), G.damp(st.camPos.y, want.y, k, dt), G.damp(st.camPos.z, want.z, k, dt));
       cam.position.copy(st.camPos);
-      cam.lookAt(s.x, s.y + 0.1, s.z);
+      cam.lookAt(s.x + fx * 1.5, s.y + 0.05, s.z + fz * 1.5); // drone in the lower third, looking past it
       if (Math.abs(cam.fov - 70) > 0.01) { cam.fov = 70; cam.updateProjectionMatrix(); }
       if (model) model.group.visible = true;
     }
@@ -581,6 +581,35 @@ function createDroneService(sim, engine, controls, world) {
     setMode(m) { return state ? F.setMode(state, m) : null; },
     letterbox(on) { st.letterbox = !!on; if (hud) hud.letterbox(st.letterbox); },
     hudValues() { return state ? Object.assign(F.hud(state), { extra: extraHUD() }) : null; },
+    /** Fly the whole Tour headlessly (no rendering) with the real colliders and report collisions, bounds and battery. */
+    verifyTour(maxSecs) {
+      if (!state) { ensureModel(); placeHome(); }
+      const saved = state, savedSt = { autopilot: st.autopilot, tourD: st.tourD, tourSeg: st.tourSeg, caption: st.caption, gimbal: st.gimbal };
+      const emit = sim.bus.emit; sim.bus.emit = function (ev) { if (ev === 'caption' || ev === 'drone:tour') return; return emit.apply(this, arguments); };
+      const r = { secs: 0, completed: false, collisions: 0, maxR: 0, maxAGL: 0, minClear: Infinity, battery: 0, landed: false, segs: 0 };
+      try {
+        state = F.createDroneState({ home: saved.home, yaw: saved.yaw, mode: 'normal' });
+        st.autopilot = 'off'; stepWith({ takeoff: true }, 1 / 30); setAutopilot('tour');
+        const dt = 1 / 30, limit = maxSecs || 600;
+        for (; r.secs < limit; r.secs += dt) {
+          env.t = r.secs;
+          const auto = autopilotInput(dt, {});
+          F.stepDrone(state, auto ? { auto } : {}, env, dt);
+          r.maxR = Math.max(r.maxR, Math.hypot(state.x - F.LIMITS.fence.x, state.z - F.LIMITS.fence.z));
+          r.maxAGL = Math.max(r.maxAGL, state.agl);
+          if (state.phase === 'fly' && st.tourD > 20) r.minClear = Math.min(r.minClear, state.y - groundAt(state.x, state.z));
+          r.segs = Math.max(r.segs, st.tourSeg + 1);
+          if (st.autopilot !== 'tour' && !r.completed) r.completed = true;
+          if (r.completed && state.landed) break;
+        }
+        r.collisions = state.collided; r.battery = Math.round(state.battery * 100); r.landed = state.landed;
+        r.fenceHits = state.fenceHits; r.length = st.tourPath ? Math.round(st.tourPath.length) : 0; r.points = st.tourPath ? st.tourPath.points.length : 0;
+      } finally {
+        sim.bus.emit = emit; state = saved; Object.assign(st, savedSt);
+      }
+      r.secs = Math.round(r.secs); r.maxR = Math.round(r.maxR); r.maxAGL = Math.round(r.maxAGL); r.minClear = +r.minClear.toFixed(1);
+      return r;
+    },
     tourInfo() { return st.tourPath ? { length: st.tourPath.length, d: st.tourD, points: st.tourPath.points.length, caption: st.caption } : null; },
     dispose() {
       offUpd(); offMode(); offAct(); clearInterval(windT);

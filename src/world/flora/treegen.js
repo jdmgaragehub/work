@@ -106,7 +106,8 @@ function growSkeleton(id, seed) {
       d = norm(add(mul(pd, Math.cos(spread)), mul(d, Math.sin(spread))));
       const envT = par.level === 0 ? (t - L.start) / Math.max(0.01, L.end - L.start) : t;
       const lenK = L.len * envelope(par.level === 0 ? sp.shape : 'flat', envT) * (0.8 + r() * 0.4) * (L.taperLen ? 1 - L.taperLen * envT : 1);
-      const blen = Math.max(0.15, par.len * lenK * (par.level === 0 ? 1 : (1 - t * 0.35)));
+      const parLen = par.level === 0 && !LEADER[sp.shape] ? Math.max(par.len, H * (1 - sp.trunkFrac) * 0.85) : par.len;
+      const blen = Math.max(0.15, parLen * lenK * (par.level === 0 ? 1 : (1 - t * 0.35)));
       const rad0 = Math.min(at.rad * 0.92, at.rad * L.rad * (0.9 + r() * 0.2));
       const segs = par.level === 0 ? 6 : par.level === 1 ? 4 : 3;
       const pts = [at.p], rad = [rad0];

@@ -15,12 +15,12 @@ function swayPatch(THREE, mat, U, amp, key) {
       .replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec2 uWindDir; uniform float uWindSpeed; uniform float uGust;')
       .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
         #ifdef USE_INSTANCING
-        vec3 ip = vec3(instanceMatrix[3]); mat3 im = mat3(instanceMatrix); float s2 = dot(im[0], im[0]);
+        vec3 ip = vec3(instanceMatrix[3]); mat3 fim = mat3(instanceMatrix); float s2 = dot(fim[0], fim[0]);
         float ph = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453) * 6.2831;
         float a = ${amp.toFixed(3)} * (0.4 + uWindSpeed * 0.12 + uGust * 0.6);
         vec3 woff = vec3(uWindDir.x, 0.0, uWindDir.y) * a * (0.6 + 0.4 * sin(uTime * 2.1 + ph)) + vec3(sin(uTime * 1.3 + ph), 0.0, cos(uTime * 1.7 + ph)) * a * 0.35;
         woff *= clamp(ip.y * 3.0, 0.0, 1.0);
-        transformed += (transpose(im) * woff) / s2;
+        transformed += (transpose(fim) * woff) / s2;
         #endif`);
   };
   mat.customProgramCacheKey = () => 'zehn-sway-' + key;

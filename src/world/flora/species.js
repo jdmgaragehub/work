@@ -42,7 +42,7 @@ const SPECIES = {
     name: 'Gulmohar', latin: 'Delonix regia', hero: true, height: [9, 12], crownW: 1.55, trunkFrac: 0.26, trunkR: 0.045,
     shape: 'umbrella', flare: 0.6, buttress: 0.5, lean: 0.05, bark: 'gulmohar',
     levels: [
-      { n: 6, spread: [0.9, 1.25], len: 0.75, start: 0.75, end: 1, up: -0.05, rad: 0.55, curve: 0.35 },
+      { n: 6, spread: [0.72, 1.05], len: 0.78, start: 0.75, end: 1, up: 0.12, rad: 0.55, curve: 0.3 },
       { n: 5, spread: [0.5, 0.9], len: 0.55, start: 0.25, end: 1, up: 0.2, rad: 0.5, curve: 0.25 },
       { n: 4, spread: [0.6, 1.1], len: 0.5, start: 0.3, end: 1, up: 0.35, rad: 0.55, curve: 0.2 },
     ],

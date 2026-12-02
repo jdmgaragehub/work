@@ -75,7 +75,7 @@ void main(){
   vOn = step(aSeed.z, uRain);
   vec3 wp;
   if (uKind < 0.5) { // ripple ring on the ground
-    float s = 0.05 + vPh * 0.28;
+    float s = 0.03 + vPh * 0.16;
     wp = c + vec3(aCorner.x * s, 0.0, aCorner.y * s);
   } else { // splash crown: camera-facing small sprite
     vec3 right = normalize(vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]));
@@ -92,7 +92,7 @@ void main(){
   if (vOn <= 0.0) discard;
   float r = length(vC);
   float a;
-  if (uKind < 0.5) a = smoothstep(0.08, 0.0, abs(r - 0.82)) * (1.0 - vPh) * 0.55;
+  if (uKind < 0.5) a = smoothstep(0.1, 0.0, abs(r - 0.82)) * (1.0 - vPh) * (1.0 - vPh) * 0.28;
   else { if (vPh > 0.35) discard; a = smoothstep(1.0, 0.3, r) * (1.0 - vPh / 0.35) * 0.6; }
   if (a <= 0.003) discard;
   gl_FragColor = vec4(uCol, a);

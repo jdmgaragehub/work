@@ -193,21 +193,21 @@ function createGrass(THREE, engine, opts) {
     if (isFlower) own.uFlowers = { value: opts.flowerTex };
     m.userData.own = own;
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, U, own);
+      Object.assign(sh.uniforms, U, own, { uFloraWet: U.uWet });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\n' + GLSL_BLADE.replace('CHUNKS', String(chunks)) + (isFlower ? '\nvarying vec2 vFUv;' : ''))
         .replace('#include <beginnormal_vertex>', bladeVertex(isFlower) + (isFlower ? '\nvFUv = vec2((floor(r6 * 4.0) + uv.x) * 0.25, uv.y);' : ''))
         .replace('#include <begin_vertex>', 'vec3 transformed = gpos;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uDew; uniform float uWet; uniform float uTime;' + (isFlower ? '\nuniform sampler2D uFlowers; varying vec2 vFUv;' : '') + '\nvarying vec3 vGCol; varying float vGT; varying float vGFar; varying float vGSeed; varying vec3 vGWP;')
+        .replace('#include <common>', '#include <common>\nuniform float uDew; uniform float uFloraWet; uniform float uTime;' + (isFlower ? '\nuniform sampler2D uFlowers; varying vec2 vFUv;' : '') + '\nvarying vec3 vGCol; varying float vGT; varying float vGFar; varying float vGSeed; varying vec3 vGWP;')
         .replace('#include <map_fragment>', isFlower ? 'vec4 ft = texture2D(uFlowers, vFUv); if (ft.a < 0.5) discard; diffuseColor.rgb *= ft.rgb * mix(vec3(1.0), vGCol * 4.0, vGFar);' : 'diffuseColor.rgb *= vGCol;')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.62, 0.45, vGT), 0.2, uWet);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.62, 0.45, vGT), 0.2, uFloraWet);')
         .replace('#include <opaque_fragment>', /* glsl */`
           #if NUM_DIR_LIGHTS > 0
           { vec3 Ld = directionalLights[0].direction; vec3 Vd = normalize(vViewPosition);
             float back = pow(clamp(dot(-Vd, Ld), 0.0, 1.0), 2.5) * vGT * (1.0 - vGFar);
             outgoingLight += diffuseColor.rgb * directionalLights[0].color * back * 1.1;
-            float glint = pow(clamp(dot(normalize(Ld + Vd), normal), 0.0, 1.0), 90.0) * step(0.72, vGSeed) * (uDew + uWet * 0.6) * vGT * (1.0 - vGFar);
+            float glint = pow(clamp(dot(normalize(Ld + Vd), normal), 0.0, 1.0), 90.0) * step(0.72, vGSeed) * (uDew + uFloraWet * 0.6) * vGT * (1.0 - vGFar);
             outgoingLight += directionalLights[0].color * glint * 2.5; }
           #endif
           #include <opaque_fragment>`);
@@ -299,10 +299,10 @@ function createGrass(THREE, engine, opts) {
   function groundMaterial(base) {
     const m = base.clone();
     m.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, { uMask: U.uMask, uMaskOrigin: U.uMaskOrigin, uMaskSize: U.uMaskSize, uWet: U.uWet });
+      Object.assign(sh.uniforms, { uMask: U.uMask, uMaskOrigin: U.uMaskOrigin, uMaskSize: U.uMaskSize, uFloraWet: U.uWet });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGndW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGndW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGndW; uniform sampler2D uMask; uniform vec2 uMaskOrigin; uniform float uMaskSize; uniform float uWet;\n' + GLSL_LAWN)
+        .replace('#include <common>', '#include <common>\nvarying vec3 vGndW; uniform sampler2D uMask; uniform vec2 uMaskOrigin; uniform float uMaskSize; uniform float uFloraWet;\n' + GLSL_LAWN)
         .replace('#include <map_fragment>', /* glsl */`
           #ifdef USE_MAP
           vec4 gtex = texture2D(map, vMapUv);
@@ -316,8 +316,8 @@ function createGrass(THREE, engine, opts) {
           vec3 soil = vec3(0.16, 0.115, 0.075) * (0.75 + 0.5 * g_vn(gp * 2.3));
           float bare = clamp(gm.a, 0.0, 1.0);
           diffuseColor.rgb = mix(lawn, soil, bare * 0.85);
-          diffuseColor.rgb *= mix(1.0, 0.7, uWet);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, uWet);');
+          diffuseColor.rgb *= mix(1.0, 0.85, uFloraWet);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.95, 0.35, uFloraWet);');
     };
     m.customProgramCacheKey = () => 'zehn-ground-v1';
     owned.push(m);

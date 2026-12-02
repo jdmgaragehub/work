@@ -44,7 +44,7 @@ vec3 treeWind(vec3 p, vec3 ip, float iph) {
 `;
 
 const FRAG_COMMON = /* glsl */`
-uniform sampler2D uLeafAtlas; uniform highp sampler2DArray uBark; uniform float uCapture; uniform float uTrans; uniform float uWet;
+uniform sampler2D uLeafAtlas; uniform highp sampler2DArray uBark; uniform float uCapture; uniform float uTrans; uniform float uFloraWet;
 varying vec2 vKind; varying vec2 vFadeIO; varying vec2 vUvT; varying vec3 vWN; varying vec3 vWP;
 float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -64,7 +64,7 @@ function makeTreeMaterial(THREE, U, fade, opts) {
   const uFade = { value: new THREE.Vector4(fade[0], fade[1], fade[2], fade[3]) };
   m.userData.uFade = uFade;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { uFade });
+    Object.assign(sh.uniforms, U, { uFade, uFloraWet: U.uWet });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + GLSL_COMMON)
       .replace('#include <begin_vertex>', /* glsl */`
@@ -74,10 +74,10 @@ function makeTreeMaterial(THREE, U, fade, opts) {
         float idist = length(ip.xz - uCamPos.xz);
         vFadeIO = vec2(smoothstep(uFade.x, uFade.y, idist), smoothstep(uFade.z, uFade.w, idist));
         vKind = aKind; vUvT = uv;
-        mat3 im = mat3(instanceMatrix); float s2 = dot(im[0], im[0]);
+        mat3 fim = mat3(instanceMatrix); float s2 = dot(fim[0], fim[0]);
         vec3 woff = treeWind(position, ip, iph);
-        transformed += (transpose(im) * woff) / s2;
-        vWN = normalize(im * normal);
+        transformed += (transpose(fim) * woff) / s2;
+        vWN = normalize(fim * normal);
         vWP = (instanceMatrix * vec4(transformed, 1.0)).xyz;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FRAG_COMMON)
@@ -94,14 +94,14 @@ function makeTreeMaterial(THREE, U, fade, opts) {
           texel.rgb = mix(texel.rgb, vec3(0.16, 0.24, 0.07), moss * 0.85);
         }
         diffuseColor *= texel;
-        diffuseColor.rgb *= mix(1.0, 0.62, uWet * (isBark ? 1.0 : 0.45));`)
+        diffuseColor.rgb *= mix(1.0, 0.8, uFloraWet * (isBark ? 1.0 : 0.45));`)
       .replace('#include <alphatest_fragment>', /* glsl */`
         if (!isBark && diffuseColor.a < 0.5) discard;
         float dn = ign(gl_FragCoord.xy);
         if (vFadeIO.x <= dn || vFadeIO.y > dn) discard;`)
       .replace('#include <roughnessmap_fragment>', /* glsl */`
         float roughnessFactor = isBark ? 0.72 + 0.25 * (1.0 - barkH) : (vKind.x > 1.5 ? 0.62 : 0.5);
-        roughnessFactor = mix(roughnessFactor, 0.18, uWet * 0.8);`)
+        roughnessFactor = mix(roughnessFactor, 0.18, uFloraWet * 0.8);`)
       .replace('#include <normal_fragment_maps>', /* glsl */`
         if (isBark) normal = bumpN(-vViewPosition, normal, dH * 2.2, faceDirection);
         else normal = normalize(vNormal);`)
@@ -135,8 +135,8 @@ function makeTreeDepthMaterial(THREE, U, fade, uFadeShared) {
         float idist = length(ip.xz - uCamPos.xz);
         vFadeIO = vec2(smoothstep(uFade.x, uFade.y, idist), smoothstep(uFade.z, uFade.w, idist));
         vKind = aKind; vUvT = uv;
-        mat3 im = mat3(instanceMatrix); float s2 = dot(im[0], im[0]);
-        transformed += (transpose(im) * treeWind(position, ip, iph)) / s2;`);
+        mat3 fim = mat3(instanceMatrix); float s2 = dot(fim[0], fim[0]);
+        transformed += (transpose(fim) * treeWind(position, ip, iph)) / s2;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D uLeafAtlas;\nvarying vec2 vKind; varying vec2 vFadeIO; varying vec2 vUvT;\nfloat ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
       .replace('#include <alphatest_fragment>', /* glsl */`
@@ -156,29 +156,28 @@ function makeImpostorMaterial(THREE, U, atlasTex, grid, fade) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uCamPos: U.uCamPos, uTime: U.uTime, uWindSpeed: U.uWindSpeed, uWindDir: U.uWindDir, uImp: { value: atlasTex }, uGrid: { value: grid }, uFade });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aCell; uniform vec3 uCamPos; uniform float uTime; uniform float uWindSpeed; uniform vec2 uWindDir; uniform float uGrid; uniform vec4 uFade;\nvarying vec2 vImpUv; varying vec2 vFadeIO;')
+      .replace('#include <common>', '#include <common>\nattribute vec4 aImpP; attribute vec3 aImpS; uniform vec3 uCamPos; uniform float uTime; uniform float uWindSpeed; uniform vec2 uWindDir; uniform float uGrid; uniform vec4 uFade;\nvarying vec2 vImpUv; varying vec2 vFadeIO; varying float vImpTint;')
       .replace('#include <beginnormal_vertex>', /* glsl */`
-        vec3 ip = vec3(instanceMatrix[3]);
-        float bw = length(instanceMatrix[0].xyz), bh = length(instanceMatrix[1].xyz);
+        vec3 ip = aImpP.xyz;
+        float bw = aImpS.x, bh = aImpS.y;
         vec3 toCam = uCamPos - ip; toCam.y = 0.0; toCam = normalize(toCam + vec3(1e-4, 0.0, 0.0));
         vec3 rightV = normalize(cross(vec3(0.0, 1.0, 0.0), toCam));
         vec3 objectNormal = normalize(rightV * position.x * 1.3 + vec3(0.0, 1.0, 0.0) * (position.y - 0.35) * 0.9 + toCam * 0.75);`)
       .replace('#include <begin_vertex>', /* glsl */`
         float sway = sin(uTime * 0.8 + ip.x * 0.3) * uWindSpeed * 0.006 * position.y * bh;
         vec3 transformed = ip + rightV * position.x * bw + vec3(0.0, 1.0, 0.0) * position.y * bh + vec3(uWindDir.x, 0.0, uWindDir.y) * sway;
-        float cell = aCell; vec2 cxy = vec2(mod(cell, uGrid), floor(cell / uGrid));
+        float cell = aImpP.w; vec2 cxy = vec2(mod(cell, uGrid), floor(cell / uGrid));
         vImpUv = (cxy + vec2(position.x + 0.5, position.y)) / uGrid;
+        vImpTint = aImpS.z;
         float idist = length(ip.xz - uCamPos.xz);
         vFadeIO = vec2(smoothstep(uFade.x, uFade.y, idist), smoothstep(uFade.z, uFade.w, idist));`)
-      .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(objectNormal, 0.0)).xyz);')
-      .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(transformed, 1.0);\ngl_Position = projectionMatrix * mvPosition;')
-      .replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(transformed, 1.0);');
+      .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(objectNormal, 0.0)).xyz);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uImp; varying vec2 vImpUv; varying vec2 vFadeIO;\nfloat ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
-      .replace('#include <map_fragment>', 'vec4 it = texture2D(uImp, vImpUv); diffuseColor *= it;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uImp; varying vec2 vImpUv; varying vec2 vFadeIO; varying float vImpTint;\nfloat ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
+      .replace('#include <map_fragment>', 'vec4 it = texture2D(uImp, vImpUv); diffuseColor *= it; diffuseColor.rgb *= vImpTint;')
       .replace('#include <alphatest_fragment>', 'if (diffuseColor.a < 0.4) discard; float dn = ign(gl_FragCoord.xy); if (vFadeIO.x <= dn || vFadeIO.y > dn) discard;');
   };
-  m.customProgramCacheKey = () => 'zehn-tree-impostor-v1';
+  m.customProgramCacheKey = () => 'zehn-tree-impostor-v2';
   return m;
 }
 
@@ -294,14 +293,17 @@ function createTreeSystem(THREE, engine, opts) {
       U.uCapture.value = 0; U.uWindScale.value = 1;
       r.setRenderTarget(prevTarget); r.setClearColor(prevColor, prevAlpha); r.autoClear = prevAuto; r.shadowMap.enabled = prevShadow;
     }
-    const quad = new THREE.PlaneGeometry(1, 1); quad.translate(0, 0.5, 0); owned.geos.push(quad);
-    const cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(trees.length), 1); cellAttr.setUsage(THREE.DynamicDrawUsage);
-    quad.setAttribute('aCell', cellAttr);
+    const plane = new THREE.PlaneGeometry(1, 1); plane.translate(0, 0.5, 0);
+    const quad = new THREE.InstancedBufferGeometry(); quad.index = plane.index; quad.setAttribute('position', plane.attributes.position); quad.setAttribute('normal', plane.attributes.normal); quad.setAttribute('uv', plane.attributes.uv);
+    owned.geos.push(quad, plane);
+    const nT = Math.max(1, trees.length);
+    const aP = new THREE.InstancedBufferAttribute(new Float32Array(nT * 4), 4); aP.setUsage(THREE.DynamicDrawUsage);
+    const aS = new THREE.InstancedBufferAttribute(new Float32Array(nT * 3), 3); aS.setUsage(THREE.DynamicDrawUsage);
+    quad.setAttribute('aImpP', aP); quad.setAttribute('aImpS', aS); quad.instanceCount = 0; quad.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
     const impMat = makeImpostorMaterial(THREE, U, rt.texture, impGridN, [L[2] - h, L[2] + h, 1e5, 1e5 + 1]); owned.mats.push(impMat);
-    impostors = new THREE.InstancedMesh(quad, impMat, Math.max(1, trees.length)); impostors.name = 'tree:impostors';
-    impostors.instanceMatrix.setUsage(THREE.DynamicDrawUsage); impostors.frustumCulled = false; impostors.count = 0; impostors.castShadow = false; impostors.receiveShadow = false;
-    impostors.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(trees.length * 3).fill(1), 3);
-    impostors.userData.cellAttr = cellAttr;
+    impostors = new THREE.Mesh(quad, impMat); impostors.name = 'tree:impostors';
+    impostors.frustumCulled = false; impostors.castShadow = false; impostors.receiveShadow = true; impostors.visible = false;
+    impostors.userData.aP = aP; impostors.userData.aS = aS;
     group.add(impostors);
   }
 
@@ -314,7 +316,7 @@ function createTreeSystem(THREE, engine, opts) {
     const cx = camera.position.x, cz = camera.position.z;
     for (const p of protos) for (const m of p.meshes) m.count = 0;
     let ni = 0; const drawn = [0, 0, 0, 0];
-    const imp = impostors; const impM = imp ? imp.instanceMatrix.array : null; const impC = imp ? imp.userData.cellAttr.array : null; const impCol = imp ? imp.instanceColor.array : null;
+    const imp = impostors; const impP = imp ? imp.userData.aP.array : null; const impS = imp ? imp.userData.aS.array : null;
     for (let i = 0; i < trees.length; i++) {
       const t = trees[i]; if (t.height === 0) continue; const d = Math.hypot(t.x - cx, t.z - cz);
       sph.center.set(t.x, t.y + t.height * 0.5, t.z); sph.radius = Math.max(t.radius, t.height * 0.6);
@@ -328,13 +330,13 @@ function createTreeSystem(THREE, engine, opts) {
           drawn[k]++;
         } else if (imp && impCell) {
           const c = impCell[t.proto]; const s = t.scale;
-          _m.makeScale(c.w * s, c.h * s, 1); _m.setPosition(t.x, t.y + c.y0 * s, t.z);
-          impM.set(_m.elements, ni * 16); impC[ni] = t.proto; impCol[ni * 3] = t.tint.r; impCol[ni * 3 + 1] = t.tint.g; impCol[ni * 3 + 2] = t.tint.b; ni++; drawn[3]++;
+          impP[ni * 4] = t.x; impP[ni * 4 + 1] = t.y + c.y0 * s; impP[ni * 4 + 2] = t.z; impP[ni * 4 + 3] = t.proto;
+          impS[ni * 3] = c.w * s; impS[ni * 3 + 1] = c.h * s; impS[ni * 3 + 2] = (t.tint.r + t.tint.g + t.tint.b) / 3; ni++; drawn[3]++;
         }
       }
     }
     for (const p of protos) for (const m of p.meshes) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
-    if (imp) { imp.count = ni; imp.visible = ni > 0; if (ni) { imp.instanceMatrix.needsUpdate = true; imp.userData.cellAttr.needsUpdate = true; imp.instanceColor.needsUpdate = true; } }
+    if (imp) { imp.geometry.instanceCount = ni; imp.visible = ni > 0; if (ni) { imp.userData.aP.needsUpdate = true; imp.userData.aS.needsUpdate = true; } }
     lastStats = { drawn };
   }
 

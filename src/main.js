@@ -79,6 +79,8 @@ async function boot() {
     progress(0.5, 'Sculpting the Neuro Atrium (marching cubes)…');
     const world = tryService(sim, 'world', () => require('./world/campus.js').buildWorld(sim, engine));
     if (world && sim.services.controls) sim.services.controls.setWorld(world);
+    // V2 (B3): trees, grass, shrubs and beds — time-sliced, reports its own boot progress
+    if (world) { const flora = tryService(sim, 'flora', () => require('./world/flora/index.js').buildFlora(sim, engine, world, { progress: (f, t) => progress(0.5 + 0.14 * f, t) })); if (flora && flora.ready) await flora.ready; }
     // Drive camera controls every frame (movement, mouse look, collisions), then drop unread key edges.
     if (sim.services.controls) engine.addUpdate((dt) => { sim.services.controls.update(dt); if (sim.services.input) sim.services.input.endFrame(); });
     // V2 (B9): player avatar + walk camera views (after controls so it can place third-person cameras), then the drone

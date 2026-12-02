@@ -53,7 +53,7 @@ uniform float uCloudCover; uniform float uCloudType; uniform float uCloudDark; u
 uniform vec3 uCloudSun; uniform vec3 uCirrusSun; uniform vec3 uCloudAmb; uniform vec3 uHaze;
 uniform float uVol; uniform vec2 uRes;
 uniform float uFlash; uniform vec3 uFlashDir; uniform float uRainbow; uniform float uHalo;
-uniform vec3 uMeteorA; uniform vec3 uMeteorB; uniform float uMeteorT; uniform float uTime; uniform float uIBL;
+uniform vec3 uMeteorA; uniform vec3 uMeteorB; uniform float uMeteorT; uniform float uTime; uniform float uIBL; uniform float uSkyFog;
 ${CLOUD_GLSL}
 const float PI = 3.14159265;
 vec3 lut(sampler2D t, vec3 d, vec3 l){
@@ -195,6 +195,8 @@ void main(){
     col += (spec1 + spec2 * 0.35 + inside) * uRainbow * smoothstep(-0.02, 0.08, y);
   }
   col += sun + moon + night;
+  // haze / mist veil toward the horizon (fog, rain): matches the scene fog colour at the horizon
+  if (uSkyFog > 0.0) { float hzf = uSkyFog * pow(1.0 - clamp(abs(y) * 1.4, 0.0, 1.0), 3.0); col = mix(col, uHaze + sun * 0.002, clamp(hzf, 0.0, 1.0)); }
   if (uFlash > 0.0) col += vec3(0.55, 0.6, 0.8) * uFlash * 0.25;
   col *= 1.0 + (hash13(vec3(gl_FragCoord.xy, fract(uTime) * 7.0)) - 0.5) * 0.02; // dither (no banding)
   gl_FragColor = vec4(max(col, 0.0), 1.0);
@@ -225,7 +227,7 @@ class Sky {
       uCloudSun: { value: new THREE.Color() }, uCirrusSun: { value: new THREE.Color() }, uCloudAmb: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
       uVol: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
       uFlash: { value: 0 }, uFlashDir: { value: this._flashDir }, uRainbow: { value: 0 }, uHalo: { value: 0 },
-      uMeteorA: { value: this._meteor.a }, uMeteorB: { value: this._meteor.b }, uMeteorT: { value: -1 }, uTime: { value: 0 }, uIBL: { value: 0 },
+      uMeteorA: { value: this._meteor.a }, uMeteorB: { value: this._meteor.b }, uMeteorT: { value: -1 }, uTime: { value: 0 }, uIBL: { value: 0 }, uSkyFog: { value: 0 },
     };
     const mat = new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.uniforms, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat);
@@ -319,6 +321,13 @@ class Sky {
     info.sunColor.setRGB(T[0] / tmax, T[1] / tmax, T[2] / tmax);
     // sky ambient (sun + moon LUTs)
     const amb = this.atm.sun.ambient([0, 0, 0]);
+    // Perceptual range compression for twilight: the physical sky falls ~100× from noon to the end of
+    // civil twilight, far beyond what auto-exposure can follow. Lift the sky-light (never the direct sun)
+    // with g = sqrt(L_noon / L), clamped — twilight stays readable, the colours stay physical.
+    const Lsky = 0.2126 * amb[0] + 0.7152 * amb[1] + 0.0722 * amb[2];
+    const gRange = THREE.MathUtils.clamp(Math.sqrt(0.018 / Math.max(Lsky, 1e-9)), 1, 12);
+    const skyScale = SKY_SCALE * gRange;
+    info.rangeLift = gRange;
     const night = 1 - THREE.MathUtils.smoothstep(elev, -11, -3);
     const moonUp = THREE.MathUtils.smoothstep(this.moonDir.y, -0.03, 0.12);
     const moonPow = (0.12 + 0.88 * Math.pow(ph.illumination, 1.4)) * moonUp;
@@ -326,15 +335,15 @@ class Sky {
     const moonSky = SKY_SCALE * 0.012 * moonPow;
     const airglow = [0.0011, 0.0016, 0.0032];
     // overcast grey: cloud ambient from zenith sky + direct sun on cloud tops (scattered down)
-    const ambS = [amb[0] * SKY_SCALE, amb[1] * SKY_SCALE, amb[2] * SKY_SCALE];
+    const ambS = [amb[0] * skyScale, amb[1] * skyScale, amb[2] * skyScale];
     const lumA = 0.2126 * ambS[0] + 0.7152 * ambS[1] + 0.0722 * ambS[2];
     // cloud lighting colours
     const Tc = this.atm.model.transmittance(1.8, this.sunDir.y, this._t2);
     const sunAtCloud = THREE.MathUtils.smoothstep(this.sunDir.y, -0.06, 0.0);
     u.uCloudSun.value.setRGB(Tc[0], Tc[1], Tc[2]).multiplyScalar(2.4 * sunAtCloud).add(new THREE.Color(0.55, 0.6, 0.75).multiplyScalar(0.12 * moonPow * (1 - sunAtCloud)));
     const Tci = this.atm.model.transmittance(8, this.sunDir.y, [0, 0, 0]);
-    u.uCirrusSun.value.setRGB(Tci[0], Tci[1], Tci[2]).multiplyScalar(2.0 * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, -0.01)).add(new THREE.Color(0.5, 0.55, 0.7).multiplyScalar(0.09 * moonPow));
-    const grey = 0.55 + 0.45 * (1 - dark);
+    u.uCirrusSun.value.setRGB(Tci[0] * 0.8 + Tci[1] * 0.2, Tci[1], Tci[2] * 0.9 + Tci[1] * 0.1).multiplyScalar(1.35 * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, -0.01)).add(new THREE.Color(0.5, 0.55, 0.7).multiplyScalar(0.09 * moonPow));
+    const grey = (0.55 + 0.45 * (1 - dark)) * (1 - dark * 0.55);
     u.uCloudAmb.value.setRGB(
       (ambS[0] * 0.5 + lumA * 0.7) * grey + moonAmb[0] * moonSky * 1.4 + airglow[0] * 2,
       (ambS[1] * 0.5 + lumA * 0.7) * grey + moonAmb[1] * moonSky * 1.4 + airglow[1] * 2,
@@ -346,7 +355,7 @@ class Sky {
     const fogCol = [0, 0, 0];
     const overcastMix = Math.min(1, cover * (0.35 + 0.65 * ctype) * 1.05);
     for (let c = 0; c < 3; c++) {
-      const clear = hz[c] * SKY_SCALE + mh[c] * moonSky + airglow[c] * 1.2;
+      const clear = hz[c] * skyScale + mh[c] * moonSky + airglow[c] * 1.2;
       const cl = [u.uCloudAmb.value.r, u.uCloudAmb.value.g, u.uCloudAmb.value.b][c] * 0.85;
       fogCol[c] = clear * (1 - overcastMix) + cl * overcastMix;
     }
@@ -355,10 +364,11 @@ class Sky {
     const fog = this.scene.fog;
     fog.color.setRGB(fogCol[0], fogCol[1], fogCol[2]);
     fog.density = 0.0009 + 0.0011 * (turb - 1) / 4 + (p.fog || 0) * 0.0042 + (p.rain || 0) * 0.0035;
-    this.shared.uFogSun.value.setRGB(toward[0], toward[1], toward[2]).multiplyScalar(SKY_SCALE * 0.6 * (1 - overcastMix) * sunVisible);
+    this.shared.uFogSun.value.setRGB(toward[0], toward[1], toward[2]).multiplyScalar(skyScale * 0.6 * (1 - overcastMix) * sunVisible);
     this.shared.uFogSunDir.value.copy(this.sunDir);
     this.shared.uMist.value = (p.mist || 0) * 0.045;
-    this.shared.uMistCol.value.setRGB(fogCol[0] * 1.08 + 0.02 * (1 - night), fogCol[1] * 1.08 + 0.02 * (1 - night), fogCol[2] * 1.06 + 0.02 * (1 - night));
+    const fl = 0.2126 * fogCol[0] + 0.7152 * fogCol[1] + 0.0722 * fogCol[2];
+    this.shared.uMistCol.value.setRGB(fl * 0.96 + fogCol[0] * 0.12, fl * 1.0 + fogCol[1] * 0.12, fl * 1.08 + fogCol[2] * 0.12).multiplyScalar(1.05);
     info.fog.copy(fog.color);
     // ---- lights
     const direct = (1 - cloudOcc);
@@ -387,7 +397,7 @@ class Sky {
     // flash boost
     if (this._flash > 0) { this.hemi.intensity += this._flash * 1.2; }
     // ---- sky dome uniforms
-    u.uSunDir.value.copy(this.sunDir); u.uMoonDir.value.copy(this.moonDir); u.uMoonSky.value = moonSky;
+    u.uSunDir.value.copy(this.sunDir); u.uMoonDir.value.copy(this.moonDir); u.uMoonSky.value = moonSky; u.uSkyScale.value = skyScale;
     const discI = 2600 * sunVisible * (1 - Math.min(1, cloudOcc * 1.1));
     u.uSunDisc.value.setRGB(T[0] * discI, T[1] * discI, T[2] * discI);
     const mI = 2.6 * moonUp * Math.max(0.0, 1 - 0.85 * (1 - night)) + 0.6 * moonUp;
@@ -403,9 +413,10 @@ class Sky {
     u.uRainbow.value = THREE.MathUtils.smoothstep(rain, 0.05, 0.35) * lowSun * (1 - dark * 0.8) * (1 - Math.min(1, cloudOcc * 1.2)) * 0.35 * SKY_SCALE * tmax * 0.06 + (p.rainbow || 0) * 0.3;
     u.uHalo.value = (p.cirrus || 0) > 0.3 ? (p.cirrus - 0.3) * 1.4 : 0;
     u.uFlash.value = this._flash;
+    u.uSkyFog.value = Math.min(1, (p.fog || 0) * 0.75 + (p.mist || 0) * 0.35 + (p.rain || 0) * 0.4);
     // ---- state used by the engine / postfx
     const golden = THREE.MathUtils.clamp(1 - Math.abs(elev - 4) / 14, 0, 1) * (1 - night) * (1 - overcastMix * 0.7);
-    this.state.night = night; this.state.golden = golden; this.state.dayFactor = 1 - night;
+    this.state.night = Math.max(night, dark * 0.42); this.state.golden = golden; this.state.dayFactor = 1 - night;
     this.state.sunAbove = THREE.MathUtils.clamp(this.sunDir.y * 6 + 0.3, 0, 1) * (1 - cloudOcc);
     // cloud shadows on the ground: strongest for broken cumulus in sun
     this.shared.uCloudShadow.value = 0.78 * THREE.MathUtils.smoothstep(cover, 0.06, 0.3) * (1 - THREE.MathUtils.smoothstep(cover, 0.8, 0.98)) * sunVisible * (useMoon ? 0.6 : 1);
@@ -459,7 +470,8 @@ class Sky {
       cu.uCloudOff.value.copy(this._cloudOff);
       cu.uWind3.value.set(-wx * 0.002, 0, -wz * 0.002).multiplyScalar(ws);
       cu.uTime.value = reduced ? 0 : t; cu.uSteps.value = this.quality.tier === 'ultra' ? 40 : 28;
-      cu.uFlash.value = this._flash; cu.uFlashPos.value.copy(this._flashDir).multiplyScalar(6).setY(1.6);
+      cu.uFlash.value = this._flash;
+    u.uSkyFog.value = Math.min(1, (p.fog || 0) * 0.75 + (p.mist || 0) * 0.35 + (p.rain || 0) * 0.4); cu.uFlashPos.value.copy(this._flashDir).multiplyScalar(6).setY(1.6);
       camera.updateMatrixWorld();
       vol = this.clouds.render(camera);
       if (vol) { u.tCloudVol.value = this.clouds.rt.texture; u.uRes.value.set(pf.width || 1280, pf.height || 720); }
