@@ -42,3 +42,18 @@ In use: 1–7, E, Tab, T, M, F1, P, N, Esc, F, H, J, C, Shift, Space, Q, Z, O (o
 - Time-slice heavy generation (yield to the event loop every ~30 ms) and report boot progress via `window.__bootProgress` steps only through main.js.
 - Seeded RNG (`sim.rng.fork('name')` or `new Rng(seed + ':name')`). No network, no external assets. Original names only (no real brands).
 - Only edit the files you own; ask the orchestrator for changes elsewhere.
+
+## Layout V2 (src/world/layout.js — B0, done)
+- Inner campus unchanged (ring R = 78, V1 zones). **New outer perimeter wall at `WALL_RADIUS = 240`**; the V1 wall at 116 m becomes a low garden boundary with wide openings (B4).
+- New zones (`V2_ZONES`, also in `ZONES`): `gatehouse` (0,226; main entry + reception, faces south to the road), `exitgate` (226,0; faces east), `grove` (-165,40; 120 m — Forest Garden & Mini Zoo), `cafe` (120,145), `pavilion` (150,-120), `readgarden` (-120,160). Entrances of grove/cafe/pavilion/readgarden face the campus centre; `entry(id)` gives a standing point outside the entrance.
+- `zoneAt(x,z)` returns new zone ids, `'district'` beyond the wall, else V1 zones. `DISTRICT.bounds`, `ROADS` (polylines with lanes/width/median), `ROUNDABOUT` (0,330 r18) define the outside area; B4 builds geometry from them, B5 drives traffic on them (same data → they always line up).
+- Flora's far tree belt (radius 150–260) overlaps new zones/roads: B4/B7 call `world.flora.clearArea(x, z, r)` for footprints, roads and the lake.
+
+## Habitats (B7 writes, B6 reads)
+`world.habitats = { lake: {center:[x,z], radius, waterY}, deerMeadow, aviary, dogGarden, catGarden, petting, paddock, wetland: {center:[x,z], radius, fence?:bool}, trail: [[x,z],...], shelters: [[x,z],...] }`. If absent, B6 derives defaults around `ZONES.grove.center`. Water: `world.water = { heightAt(x,z,t), ripple(x,z,strength) }`.
+
+## Fauna (B6)
+`sim.services.fauna = { animals:[...], spawn(speciesId, habitatId, n), nearest(pos, maxDist) → animal, interact(animal, 'feed'|'pet'|'ride'|'info'), setEnabled(bool) }`; events `animal:fed {species, id}`, `animal:petted {species, id}`, `animal:ride {id, on}`. Respects `settings.animalFree` and `settings.calmMode`. Bird calls: `sim.services.audio.birds.sing(species, pos)`; animal sounds via `sim.services.audio.spatial()`/`playAt()`.
+
+## Areas & gates (B4)
+`sim.services.areas = { current, set(area), on }`, event `area:enter {area:'campus'|'district'|<interior>}`; `gate:checkin {role, name?}`, `gate:checkout {}`. The exit flow reminds the player to Save and never saves automatically.
