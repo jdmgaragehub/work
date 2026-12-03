@@ -680,6 +680,20 @@ diffuseColor.a = a * 0.92;`);
     inst(body, bm, lanterns.map((l, i) => ({ x: l.x, y: l.y, z: l.z, s: l.s, c: LC[i % 4] })), { name: 'lanterns' });
     inst(cap, std({ color: 0x2b2a2e, roughness: 0.5, metalness: 0.6 }), lanterns.map((l) => ({ x: l.x, y: l.y + 0.27 * l.s, z: l.z, s: l.s })), { name: 'lantern-caps' });
   }
+  // fake light pools on the ground under lanterns + teal bioluminescent pools around the giant trees (additive, night only)
+  let poolM = null;
+  {
+    const ptex = canvasTex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    if (ptex) {
+      const pg = own(new THREE.PlaneGeometry(1, 1)); pg.rotateX(-Math.PI / 2);
+      poolM = own(new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+      poolM.userData.noWeather = true;
+      const list = [];
+      for (const l of lanterns) { if (l.y > 4) continue; const dy = Math.max(0.6, l.y); const sz = 2.2 + dy * 1.6; list.push({ x: l.x, y: 0.07 + (l.y > 1.9 && Math.abs(l.x - treehouse.x) < 6 && Math.abs(l.z - treehouse.z) < 6 ? 1.5 : 0), z: l.z, sx: sz, sz, c: 0xffa040, k: 0.55 }); }
+      for (const g of giants) for (let i = 0; i < 3; i++) { const a = i * 2.1 + g.z; const R = 2.2 * g.s + i; list.push({ x: g.x + Math.cos(a) * R, y: 0.06, z: g.z + Math.sin(a) * R, sx: 4 + i, sz: 4 + i, c: i === 1 ? 0x8a6dff : 0x30e0c0, k: 0.45 }); }
+      inst(pg, poolM, list, { name: 'light-pools', receive: false });
+    }
+  }
   // a few real lights (tier budget) at the most important places: entrance, bridge, waterfall glow, treehouse
   const lights = [];
   {
@@ -688,16 +702,16 @@ diffuseColor.a = a * 0.92;`);
   }
 
   /* ================================================================ fireflies (dusk / night) */
-  const ffU = { uTime: gl('uTime', 0), uNight: { value: 0 }, uScale: { value: 240 } };
+  const ffU = { uTime: gl('uTime', 0), uNight: { value: 0 }, uScale: { value: 420 } };
   {
-    const n = [180, 340, 520, 700][T]; const a = new Float32Array(n * 3), sd = new Float32Array(n * 4); const r = mulberry(4321);
+    const n = [320, 560, 800, 1000][T]; const a = new Float32Array(n * 3), sd = new Float32Array(n * 4); const r = mulberry(4321);
     for (let i = 0; i < n; i++) { let x, z; for (let k = 0; k < 8; k++) { x = (r() - 0.5) * 108; z = (r() - 0.5) * 108; if (lakeSDF(x, z) > -3 || r() < 0.3) break; } a[i * 3] = x; a[i * 3 + 1] = 0.4 + r() * 2.4; a[i * 3 + 2] = z; sd[i * 4] = r(); sd[i * 4 + 1] = 0.4 + r() * 0.9; sd[i * 4 + 2] = 0.6 + r() * 1.6; sd[i * 4 + 3] = r(); }
     const g = own(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.setAttribute('aSd', new THREE.BufferAttribute(sd, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.5, 0), 85);
     const m = own(new THREE.ShaderMaterial({
       uniforms: ffU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `uniform float uTime; uniform float uScale; uniform float uNight; attribute vec4 aSd; varying float vB;
         void main() { float t = uTime * aSd.y + aSd.x * 40.0; vec3 p = position + vec3(sin(t * 0.37) * aSd.z + sin(t * 1.3) * 0.25, sin(t * 0.61) * 0.5, cos(t * 0.29) * aSd.z + cos(t * 1.1) * 0.25);
-          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; float bl = pow(max(0.0, sin(uTime * (0.9 + aSd.w) + aSd.x * 31.0)), 6.0);
+          vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; float bl = pow(max(0.0, sin(uTime * (0.9 + aSd.w) + aSd.x * 31.0)), 3.0);
           vB = bl * uNight * smoothstep(70.0, 25.0, -mv.z); gl_PointSize = clamp(uScale * (0.06 + 0.05 * bl) / -mv.z, 1.0, 22.0) * step(0.001, vB); }`,
       fragmentShader: `varying float vB; void main() { vec2 q = gl_PointCoord - 0.5; float d = length(q); if (d > 0.5) discard; float a = (smoothstep(0.5, 0.0, d) * 0.6 + smoothstep(0.12, 0.0, d)) * vB; gl_FragColor = vec4(vec3(0.85, 1.0, 0.45) * a, a); }`,
     }));
@@ -795,7 +809,7 @@ diffuseColor.a = a * 0.92;`);
     const nT = 1 - sstep(0.12, 0.55, day); nightF += (nT - nightF) * Math.min(1, dt * 1.2);
     wTimer -= dt; if (wTimer <= 0) { wTimer = 1; const ws = sim.services && sim.services.weather; if (ws && typeof ws.get === 'function') { try { const st = ws.get(); if (st) applyWeather(st); } catch (e) { /* guard */ } } }
     U_GLOW_LANTERN.value = nightF * 2.6 + (1 - nightF) * 0.04 + (rainF > 0.5 ? 0.6 : 0) * (1 - nightF);
-    U_GLOW_MUSH.value = nightF * 1.6; U_GLOW_MOSS.value = nightF * 0.28;
+    U_GLOW_MUSH.value = nightF * 3.2; U_GLOW_MOSS.value = nightF * 0.7; if (poolM) poolM.opacity = nightF * 0.9;
     ffU.uNight.value = Math.max(0, nightF - 0.15) * (1 - rainF * 0.85);
     for (const L of lights) L.intensity = nightF * (L.color.b > 0.9 ? 6 : 14);
     const mistTarget = Math.min(0.55, 0.08 + nightF * 0.18 + mistF * 0.5 + rainF * 0.15);

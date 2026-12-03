@@ -173,7 +173,7 @@ diffuseColor.a = clamp(max(alpha, foam), 0.0, 1.0) * smoothstep(0.35, 0.0, sd);`
 const FRAG_EMIT = /* glsl */`
 totalEmissiveRadiance += uSkyCol * fres * (0.25 + 0.75 * uNoEnv) * (1.0 - foam) * 0.9;
 // soft bioluminescent shimmer at night near the shore (fantasy grove), never in daylight
-totalEmissiveRadiance += vec3(0.05, 0.45, 0.42) * uNight * band * smoothstep(0.55, 0.9, fn) * 0.35;`;
+totalEmissiveRadiance += vec3(0.05, 0.55, 0.5) * uNight * (band * smoothstep(0.5, 0.85, fn) * 0.9 + smoothstep(0.62, 0.95, w_vn(vBase * 0.9 + uTime * 0.05)) * 0.12);`;
 
 /* ------------------------------------------------------------------ THREE part */
 function createWater(engine, opts) {
