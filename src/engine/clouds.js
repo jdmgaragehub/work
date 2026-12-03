@@ -112,7 +112,7 @@ ${CLOUD_GLSL}
 const float R = 6360.0;
 float sphere(vec3 ro, vec3 rd, float r){ vec3 c = vec3(0.0, -R, 0.0); vec3 oc = ro - c; float b = dot(oc, rd); float cc = dot(oc, oc) - r * r; float h = b * b - cc; if (h < 0.0) return -1.0; h = sqrt(h); return -b + h; }
 float hgP(float c, float g){ float g2 = g * g; return (1.0 - g2) / (4.0 * 3.14159 * pow(1.0 + g2 - 2.0 * g * c, 1.5)); }
-float bottomH(){ return 1.25 - uAnvil * 0.35; }
+float bottomH(){ return 1.6 - uAnvil * 0.5; }
 float topH(){ return bottomH() + mix(1.7, 0.75, uCloudType) + uAnvil * 6.5; }
 float density(vec3 p, float hf, bool hi){
   // vertical profile: cumulus rounded tops, stratus flat deck, cumulonimbus anvil spreading at the top
@@ -123,11 +123,11 @@ float density(vec3 p, float hf, bool hi){
   prof = mix(prof, max(prof * smoothstep(0.7, 0.4, hf), anvTop * 1.2 + smoothstep(0.0, 0.1, hf) * smoothstep(0.7, 0.2, hf)), uAnvil);
   float cov = cloudCoverage(p.xz, 0.0);
   cov = mix(cov, max(cov, smoothstep(0.65, 0.95, hf) * uAnvil), uAnvil * 0.6);
-  vec3 q = p * 0.34 + uWind3 * uTime;
+  vec3 q = p * 0.55 + uWind3 * uTime;
   float b = texture(tBase, q).r;
-  float d = clamp((b * prof - (1.0 - cov)) / max(cov, 0.05), 0.0, 1.0);
-  if (hi && d > 0.0) { float dt = texture(tDetail, q * 4.1 + vec3(0.0, uTime * 0.01, 0.0)).r; d = clamp(d - (1.0 - dt) * 0.35 * (1.0 - hf * 0.5) * (1.0 - d), 0.0, 1.0); }
-  return d * cov;
+  float d = clamp((b * prof * (0.55 + 0.45 * cov) - (1.0 - cov) * 0.62) * 2.4, 0.0, 1.0);
+  if (hi && d > 0.0) { float dt = texture(tDetail, q * 4.1 + vec3(0.0, uTime * 0.01, 0.0)).r; d = clamp(d - (1.0 - dt) * 0.45 * (1.0 - hf * 0.5) * (1.0 - d), 0.0, 1.0); }
+  return d * smoothstep(0.0, 0.35, cov);
 }
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main(){
