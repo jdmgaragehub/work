@@ -46,9 +46,9 @@ const SPECIES = {
       { n: 5, spread: [0.5, 0.9], len: 0.55, start: 0.25, end: 1, up: 0.2, rad: 0.5, curve: 0.25 },
       { n: 4, spread: [0.6, 1.1], len: 0.5, start: 0.3, end: 1, up: 0.35, rad: 0.55, curve: 0.2 },
     ],
-    leaf: { cell: 'gulmohar_leaf', size: 1.35, perTip: 4, hsl: [0.27, 0.55, 0.3], var: 0.03, droop: 0.1, flat: 0.8 },
+    leaf: { cell: 'gulmohar_leaf', size: 1.6, perTip: 4, hsl: [0.27, 0.55, 0.3], var: 0.03, droop: 0.1, flat: 0.8 },
     flower: { cell: 'gulmohar_flower', frac: 0.42, size: 0.95 },
-    petals: { color: [0.86, 0.17, 0.06], rate: 1 }, carpet: { color: [0.82, 0.16, 0.06], radius: 1.0, density: 1 },
+    petals: { color: [0.86, 0.17, 0.06], rate: 1 }, carpet: { color: [0.7, 0.14, 0.06], radius: 0.75, density: 1 },
     note: 'Flat umbrella crown, buttressed trunk, feathery bipinnate leaves, flame-red flowers, red petal carpet.',
   },
   cherry: {
@@ -61,7 +61,7 @@ const SPECIES = {
     ],
     leaf: { cell: 'cherry', size: 0.95, perTip: 5, hsl: [0.95, 0.55, 0.82], var: 0.02, droop: 0.15, bloom: true },
     flower: { cell: 'cherry', frac: 0 },
-    petals: { color: [0.98, 0.78, 0.84], rate: 1.4 }, carpet: { color: [0.97, 0.8, 0.86], radius: 1.1, density: 1 },
+    petals: { color: [0.98, 0.78, 0.84], rate: 1.4 }, carpet: { color: [0.85, 0.68, 0.74], radius: 0.9, density: 1 },
     note: 'Broad vase crown of layered horizontal limbs, pink-white five-petal blossom clusters, falling petals.',
   },
   maple: {
@@ -112,7 +112,7 @@ const SPECIES = {
     ],
     leaf: { cell: 'plum', size: 0.8, perTip: 5, hsl: [0.0, 0.0, 1.0], var: 0.015, droop: 0.05, bloom: true },
     flower: { cell: 'plum', frac: 0 },
-    petals: { color: [0.97, 0.95, 0.93], rate: 0.8 }, carpet: { color: [0.96, 0.94, 0.92], radius: 1.0, density: 0.6 },
+    petals: { color: [0.97, 0.95, 0.93], rate: 0.8 }, carpet: { color: [0.8, 0.78, 0.76], radius: 0.7, density: 0.6 },
     note: 'Dark twiggy upright branches smothered in white five-petal blossom.',
   },
   peepal: {

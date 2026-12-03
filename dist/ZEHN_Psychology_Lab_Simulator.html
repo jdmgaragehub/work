@@ -109898,7 +109898,7 @@ float g_vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f
 /** 0 = lush, 1 = dry: macro patches shared by blades and ground. */
 float lawnDry(vec2 p) { return smoothstep(0.42, 0.78, g_vn(p * 0.045) * 0.65 + g_vn(p * 0.17 + 7.3) * 0.35); }
 vec3 lawnTip(float dry, float hue) { return mix(mix(vec3(0.115, 0.235, 0.035), vec3(0.16, 0.27, 0.045), hue), vec3(0.33, 0.29, 0.10), dry); }
-vec3 lawnGround(vec2 p) { float d = lawnDry(p); return mix(vec3(0.055, 0.11, 0.022), vec3(0.17, 0.15, 0.06), d * 0.8); }
+vec3 lawnGround(vec2 p) { float d = lawnDry(p); return mix(vec3(0.075, 0.15, 0.03), vec3(0.2, 0.18, 0.07), d * 0.8); }
 `;
 
 const GLSL_BLADE = /* glsl */`
@@ -109926,7 +109926,7 @@ function bladeVertex(isFlower) {
   // clumps: pull toward a hashed clump centre
   vec2 cc = floor(p / 1.6); vec2 cp = (cc + vec2(g_h12(cc), g_h12(cc + 19.1))) * 1.6;
   float clumpH = 0.75 + 0.5 * g_h12(cc + 3.7);
-  p = mix(p, cp, 0.28);
+  p = mix(p, cp, 0.15);
   vec2 muv = (p - uMaskOrigin) / uMaskSize;
   vec4 mk = textureLod(uMask, muv, 0.0);
   float inside = step(0.0, muv.x) * step(muv.x, 1.0) * step(0.0, muv.y) * step(muv.y, 1.0);
@@ -109940,7 +109940,7 @@ function bladeVertex(isFlower) {
   else { keep *= step(uNearR, dist) * step(dist, uFarR); hk = 1.0 - smoothstep(uFarR - 16.0, uFarR, dist); }`}
   vGFar = smoothstep(uFarR - 22.0, uFarR - 2.0, dist);
   float formal = mk.g;
-  float H = uHeight * (0.55 + 0.9 * r4) * clumpH * mix(1.0, 0.62, dry) * mix(1.0, 0.55, formal) * hk * keep;
+  float H = uHeight * (0.7 + 0.6 * r4) * clumpH * mix(1.0, 0.75, dry) * mix(1.0, 0.6, formal) * hk * keep;
   ${isFlower ? 'H = (0.16 + 0.16 * r4) * hk * keep * mix(1.0, 0.7, formal);' : ''}
   // trample
   vec2 tuv = (p - uTrCenter) / uTrSize + 0.5;
@@ -109980,8 +109980,8 @@ function bladeVertex(isFlower) {
   vGT = t; vGSeed = r3; vGWP = gpos;
   float hue = g_h12(cc + 9.3) * 0.6 + r5 * 0.4;
   vec3 tip = lawnTip(clamp(dry + (r4 - 0.5) * 0.25, 0.0, 1.0), hue);
-  vec3 base = vec3(0.022, 0.05, 0.012);
-  vGCol = mix(base, tip, smoothstep(0.0, 0.85, t)) * (0.92 + 0.16 * r6);
+  vec3 base = vec3(0.07, 0.12, 0.03);
+  vGCol = mix(base, tip, smoothstep(0.0, 0.7, t)) * (0.92 + 0.16 * r6);
   vGCol = mix(vGCol, lawnGround(p) * 1.15, vGFar);
   vGCol *= mix(1.0, 0.72, uWet);`;
 }
@@ -110058,7 +110058,7 @@ function createGrass(THREE, engine, opts) {
     uChunk: { value: C }, uNearR: { value: nearR }, uFarR: { value: farR }, uPerMid: { value: per.mid }, uDew: { value: 0 },
   };
   // blade width compensates for low density (coverage)
-  const widthK = Math.min(2.4, Math.max(1, Math.sqrt(450 / per.density)));
+  const widthK = Math.min(3.2, Math.max(1.2, Math.sqrt(900 / per.density)));
   const heightBase = 0.34;
 
   function bladeMaterial(ring, chunks, perCount, isFlower) {
@@ -110076,6 +110076,7 @@ function createGrass(THREE, engine, opts) {
         .replace('#include <common>', '#include <common>\nuniform float uDew; uniform float uFloraWet; uniform float uTime;' + (isFlower ? '\nuniform sampler2D uFlowers; varying vec2 vFUv;' : '') + '\nvarying vec3 vGCol; varying float vGT; varying float vGFar; varying float vGSeed; varying vec3 vGWP;')
         .replace('#include <map_fragment>', isFlower ? 'vec4 ft = texture2D(uFlowers, vFUv); if (ft.a < 0.5) discard; diffuseColor.rgb *= ft.rgb * mix(vec3(1.0), vGCol * 4.0, vGFar);' : 'diffuseColor.rgb *= vGCol;')
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.62, 0.45, vGT), 0.2, uFloraWet);')
+        .replace('#include <normal_fragment_maps>', 'normal = normalize(vNormal);')
         .replace('#include <opaque_fragment>', /* glsl */`
           #if NUM_DIR_LIGHTS > 0
           { vec3 Ld = directionalLights[0].direction; vec3 Vd = normalize(vViewPosition);
@@ -110247,7 +110248,7 @@ async function runSliced(it, budget, onStep) {
   }
 }
 
-const VARIANTS = { neem: 2, gulmohar: 2, cherry: 2, maple: 2, semal: 2, kachnar: 2, plum: 2, peepal: 2, banyan: 1, pencil: 1, willow: 1, date_palm: 1, royal_palm: 1, bamboo: 1, shrub: 2, bougainvillea: 1 };
+const VARIANTS = { neem: 2, gulmohar: 2, cherry: 2, maple: 1, semal: 1, kachnar: 1, plum: 1, peepal: 1, banyan: 1, pencil: 1, willow: 1, date_palm: 1, royal_palm: 1, bamboo: 1, shrub: 1, bougainvillea: 1 };
 const DEW_PRESETS = { morning: 1, dawn: 1, misty_morning: 1 };
 
 function buildFlora(sim, engine, world, opts) {
@@ -110295,7 +110296,7 @@ function buildFlora(sim, engine, world, opts) {
         let dens = 1, formal = 0, wild = 0.5, bare = 0;
         if (Math.max(Math.abs(x), Math.abs(z)) < 31.2) dens = 0;
         else if (preds.onPath(x, z, 0.12)) dens = 0;
-        else if (preds.onPath(x, z, 0.75)) { dens = 0.45; bare = 0.45; }
+        else if (preds.onPath(x, z, 0.5)) { dens = 0.7; bare = 0.3; }
         if (dens > 0 && preds.inZone(x, z, -2.5)) dens = 0;
         else if (dens > 0 && preds.inZone(x, z, -0.5)) dens *= 0.5;
         if (r < 50 || (Math.abs(x) < 15 && z > 30 && z < WR)) { formal = 1; wild = 0.04; }
@@ -110319,7 +110320,7 @@ function buildFlora(sim, engine, world, opts) {
     yield 'mask:colliders';
     // trunk rings: bare soil + thin grass; beds and pots
     const disc = (x, z, r, fn) => { const u0 = Math.max(0, Math.floor((x - r - o[0]) / st)), u1 = Math.min(N - 1, Math.ceil((x + r - o[0]) / st)), v0 = Math.max(0, Math.floor((z - r - o[1]) / st)), v1 = Math.min(N - 1, Math.ceil((z + r - o[1]) / st)); for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) { const d = Math.hypot(o[0] + (u + 0.5) * st - x, o[1] + (v + 0.5) * st - z) / r; if (d <= 1) fn((v * N + u) * 4, d); } };
-    if (plan) for (const t of plan) { if (t.planter) continue; const tr = PLAN.trunkRadius(t.species) * t.scale; disc(t.x, t.z, tr + 1.4, (i, d) => { data[i] = Math.min(data[i], 255 * Math.max(0, (d - 0.45) / 0.55)); data[i + 3] = Math.max(data[i + 3], 255 * (1 - d) * 0.95); }); }
+    if (plan) for (const t of plan) { if (t.planter) continue; const tr = PLAN.trunkRadius(t.species) * t.scale; disc(t.x, t.z, tr + 0.9, (i, d) => { data[i] = Math.min(data[i], 255 * Math.max(0, (d - 0.4) / 0.6)); data[i + 3] = Math.max(data[i + 3], 255 * (1 - d) * 0.9); }); }
     if (garPlan) {
       for (const b of garPlan.beds) disc(b.x, b.z, Math.max(b.w, b.round ? b.w : b.d) / 2 + 0.3, (i) => { data[i] = 0; });
       for (const p of garPlan.pots) disc(p.x, p.z, 0.6, (i) => { data[i] = 0; });
@@ -110731,9 +110732,9 @@ const SPECIES = {
       { n: 5, spread: [0.5, 0.9], len: 0.55, start: 0.25, end: 1, up: 0.2, rad: 0.5, curve: 0.25 },
       { n: 4, spread: [0.6, 1.1], len: 0.5, start: 0.3, end: 1, up: 0.35, rad: 0.55, curve: 0.2 },
     ],
-    leaf: { cell: 'gulmohar_leaf', size: 1.35, perTip: 4, hsl: [0.27, 0.55, 0.3], var: 0.03, droop: 0.1, flat: 0.8 },
+    leaf: { cell: 'gulmohar_leaf', size: 1.6, perTip: 4, hsl: [0.27, 0.55, 0.3], var: 0.03, droop: 0.1, flat: 0.8 },
     flower: { cell: 'gulmohar_flower', frac: 0.42, size: 0.95 },
-    petals: { color: [0.86, 0.17, 0.06], rate: 1 }, carpet: { color: [0.82, 0.16, 0.06], radius: 1.0, density: 1 },
+    petals: { color: [0.86, 0.17, 0.06], rate: 1 }, carpet: { color: [0.7, 0.14, 0.06], radius: 0.75, density: 1 },
     note: 'Flat umbrella crown, buttressed trunk, feathery bipinnate leaves, flame-red flowers, red petal carpet.',
   },
   cherry: {
@@ -110746,7 +110747,7 @@ const SPECIES = {
     ],
     leaf: { cell: 'cherry', size: 0.95, perTip: 5, hsl: [0.95, 0.55, 0.82], var: 0.02, droop: 0.15, bloom: true },
     flower: { cell: 'cherry', frac: 0 },
-    petals: { color: [0.98, 0.78, 0.84], rate: 1.4 }, carpet: { color: [0.97, 0.8, 0.86], radius: 1.1, density: 1 },
+    petals: { color: [0.98, 0.78, 0.84], rate: 1.4 }, carpet: { color: [0.85, 0.68, 0.74], radius: 0.9, density: 1 },
     note: 'Broad vase crown of layered horizontal limbs, pink-white five-petal blossom clusters, falling petals.',
   },
   maple: {
@@ -110797,7 +110798,7 @@ const SPECIES = {
     ],
     leaf: { cell: 'plum', size: 0.8, perTip: 5, hsl: [0.0, 0.0, 1.0], var: 0.015, droop: 0.05, bloom: true },
     flower: { cell: 'plum', frac: 0 },
-    petals: { color: [0.97, 0.95, 0.93], rate: 0.8 }, carpet: { color: [0.96, 0.94, 0.92], radius: 1.0, density: 0.6 },
+    petals: { color: [0.97, 0.95, 0.93], rate: 0.8 }, carpet: { color: [0.8, 0.78, 0.76], radius: 0.7, density: 0.6 },
     note: 'Dark twiggy upright branches smothered in white five-petal blossom.',
   },
   peepal: {
@@ -111365,11 +111366,12 @@ function flowerAtlas(C) {
 /** Ground carpet: scattered petals (white-ish, tinted per instance), denser at the centre. */
 function carpetTex(N) {
   const c = mk(N, N), g = c.getContext('2d'); const r = rng(9191);
-  for (let i = 0; i < 520; i++) {
-    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.75) * N * 0.48; const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d;
-    const R = N * (0.008 + r() * 0.01); const l = 0.75 + r() * 0.25;
-    g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `rgb(${Math.round(255 * l)},${Math.round(255 * l * 0.97)},${Math.round(255 * l * 0.95)})`;
-    g.beginPath(); g.ellipse(0, 0, R, R * 1.5, 0, 0, 7); g.fill(); g.restore();
+  for (let i = 0; i < 700; i++) {
+    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.6) * N * 0.48; const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d;
+    if (r() > 1.15 - d / (N * 0.48)) continue; // sparser towards the rim
+    const R = N * (0.004 + r() * 0.005); const l = 0.7 + r() * 0.3;
+    g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `rgb(${Math.round(235 * l)},${Math.round(232 * l)},${Math.round(228 * l)})`;
+    g.beginPath(); g.ellipse(0, 0, R, R * 1.6, 0, 0, 7); g.fill(); g.restore();
   }
   return c;
 }
@@ -117766,7 +117768,7 @@ module.exports = { id, build };
 
 });
 
-window.__ZEHN_BUILD__ = {"built":"2026-12-03T00:02:33.504Z","modules":127};
+window.__ZEHN_BUILD__ = {"built":"2026-12-03T00:50:41.204Z","modules":127};
 __require('', 'src/main.js');
 })();
 </script>

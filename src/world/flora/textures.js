@@ -374,11 +374,12 @@ function flowerAtlas(C) {
 /** Ground carpet: scattered petals (white-ish, tinted per instance), denser at the centre. */
 function carpetTex(N) {
   const c = mk(N, N), g = c.getContext('2d'); const r = rng(9191);
-  for (let i = 0; i < 520; i++) {
-    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.75) * N * 0.48; const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d;
-    const R = N * (0.008 + r() * 0.01); const l = 0.75 + r() * 0.25;
-    g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `rgb(${Math.round(255 * l)},${Math.round(255 * l * 0.97)},${Math.round(255 * l * 0.95)})`;
-    g.beginPath(); g.ellipse(0, 0, R, R * 1.5, 0, 0, 7); g.fill(); g.restore();
+  for (let i = 0; i < 700; i++) {
+    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.6) * N * 0.48; const x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d;
+    if (r() > 1.15 - d / (N * 0.48)) continue; // sparser towards the rim
+    const R = N * (0.004 + r() * 0.005); const l = 0.7 + r() * 0.3;
+    g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.fillStyle = `rgb(${Math.round(235 * l)},${Math.round(232 * l)},${Math.round(228 * l)})`;
+    g.beginPath(); g.ellipse(0, 0, R, R * 1.6, 0, 0, 7); g.fill(); g.restore();
   }
   return c;
 }

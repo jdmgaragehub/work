@@ -31,7 +31,7 @@ async function runSliced(it, budget, onStep) {
   }
 }
 
-const VARIANTS = { neem: 2, gulmohar: 2, cherry: 2, maple: 2, semal: 2, kachnar: 2, plum: 2, peepal: 2, banyan: 1, pencil: 1, willow: 1, date_palm: 1, royal_palm: 1, bamboo: 1, shrub: 2, bougainvillea: 1 };
+const VARIANTS = { neem: 2, gulmohar: 2, cherry: 2, maple: 1, semal: 1, kachnar: 1, plum: 1, peepal: 1, banyan: 1, pencil: 1, willow: 1, date_palm: 1, royal_palm: 1, bamboo: 1, shrub: 1, bougainvillea: 1 };
 const DEW_PRESETS = { morning: 1, dawn: 1, misty_morning: 1 };
 
 function buildFlora(sim, engine, world, opts) {
@@ -79,7 +79,7 @@ function buildFlora(sim, engine, world, opts) {
         let dens = 1, formal = 0, wild = 0.5, bare = 0;
         if (Math.max(Math.abs(x), Math.abs(z)) < 31.2) dens = 0;
         else if (preds.onPath(x, z, 0.12)) dens = 0;
-        else if (preds.onPath(x, z, 0.75)) { dens = 0.45; bare = 0.45; }
+        else if (preds.onPath(x, z, 0.5)) { dens = 0.7; bare = 0.3; }
         if (dens > 0 && preds.inZone(x, z, -2.5)) dens = 0;
         else if (dens > 0 && preds.inZone(x, z, -0.5)) dens *= 0.5;
         if (r < 50 || (Math.abs(x) < 15 && z > 30 && z < WR)) { formal = 1; wild = 0.04; }
@@ -103,7 +103,7 @@ function buildFlora(sim, engine, world, opts) {
     yield 'mask:colliders';
     // trunk rings: bare soil + thin grass; beds and pots
     const disc = (x, z, r, fn) => { const u0 = Math.max(0, Math.floor((x - r - o[0]) / st)), u1 = Math.min(N - 1, Math.ceil((x + r - o[0]) / st)), v0 = Math.max(0, Math.floor((z - r - o[1]) / st)), v1 = Math.min(N - 1, Math.ceil((z + r - o[1]) / st)); for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) { const d = Math.hypot(o[0] + (u + 0.5) * st - x, o[1] + (v + 0.5) * st - z) / r; if (d <= 1) fn((v * N + u) * 4, d); } };
-    if (plan) for (const t of plan) { if (t.planter) continue; const tr = PLAN.trunkRadius(t.species) * t.scale; disc(t.x, t.z, tr + 1.4, (i, d) => { data[i] = Math.min(data[i], 255 * Math.max(0, (d - 0.45) / 0.55)); data[i + 3] = Math.max(data[i + 3], 255 * (1 - d) * 0.95); }); }
+    if (plan) for (const t of plan) { if (t.planter) continue; const tr = PLAN.trunkRadius(t.species) * t.scale; disc(t.x, t.z, tr + 0.9, (i, d) => { data[i] = Math.min(data[i], 255 * Math.max(0, (d - 0.4) / 0.6)); data[i + 3] = Math.max(data[i + 3], 255 * (1 - d) * 0.9); }); }
     if (garPlan) {
       for (const b of garPlan.beds) disc(b.x, b.z, Math.max(b.w, b.round ? b.w : b.d) / 2 + 0.3, (i) => { data[i] = 0; });
       for (const p of garPlan.pots) disc(p.x, p.z, 0.6, (i) => { data[i] = 0; });
