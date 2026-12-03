@@ -221,7 +221,7 @@ const LOD_BAND = 6;
 const GRASS_BLADES = { low: 120000, medium: 500000, high: 1200000, ultra: 2000000 };
 const GRASS = {
   chunk: 16, nearR: 15, farR: 50, midFrac: 0.4,
-  segNear: { low: 3, medium: 4, high: 5, ultra: 6 }, segMid: { low: 2, medium: 2, high: 3, ultra: 3 },
+  segNear: { low: 3, medium: 4, high: 4, ultra: 5 }, segMid: { low: 2, medium: 2, high: 2, ultra: 3 },
   // average visible chunk counts (empirical: 70° fov, typical pitch) used to turn the blade budget into a density
   visNearChunks: 6, visMidChunks: 24,
 };
