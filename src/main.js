@@ -77,10 +77,14 @@ async function boot() {
     tryService(sim, 'controls', () => new (require('./engine/controls.js').Controls)(sim, engine));
     await frame();
     progress(0.5, 'Sculpting the Neuro Atrium (marching cubes)…');
+    // V2 (B4): area tracking (campus / district / interiors) — before the world so zones can register interiors
+    tryService(sim, 'areas', () => require('./world/areas.js').createAreas(sim, null, engine));
     const world = tryService(sim, 'world', () => require('./world/campus.js').buildWorld(sim, engine));
     if (world && sim.services.controls) sim.services.controls.setWorld(world);
     // V2 (B3): trees, grass, shrubs and beds — time-sliced, reports its own boot progress
     if (world) { const flora = tryService(sim, 'flora', () => require('./world/flora/index.js').buildFlora(sim, engine, world, { progress: (f, t) => progress(0.5 + 0.14 * f, t) })); if (flora && flora.ready) await flora.ready; }
+    // V2 (B4): the commercial district outside the wall (roads, signals, buildings, interiors) — time-sliced
+    if (world) { const district = tryService(sim, 'district', () => require('./world/district.js').buildDistrict(sim, engine, world, { progress: (f, t) => progress(0.64 + 0.02 * f, t) })); if (district && district.ready) await district.ready; }
     // Drive camera controls every frame (movement, mouse look, collisions), then drop unread key edges.
     if (sim.services.controls) engine.addUpdate((dt) => { sim.services.controls.update(dt); if (sim.services.input) sim.services.input.endFrame(); });
     // V2 (B9): player avatar + walk camera views (after controls so it can place third-person cameras), then the drone
@@ -108,6 +112,8 @@ async function boot() {
   if (sim.services.world && sim.services.world.crowd) tryService(sim, 'social', () => require('./people/social.js').createSocialSim(sim, sim.services.world.crowd));
   // V2 audio (B8): world sounds, birds, ZEHN Calm music service, Options → Audio tab
   tryService(sim, 'music', () => require('./audio/v2.js').installAudioV2(sim, engine));
+  // V2 (B6): fauna — animals, birds, sky flocks, feeding/petting/riding, animal sounds (after audio so the Sound Test lists them)
+  if (sim.services.world && engine) tryService(sim, 'fauna', () => require('./fauna/index.js').createFauna(sim, engine, sim.services.world));
   await frame();
 
   progress(0.92, 'Preparing a fresh lab notebook…');

@@ -490,9 +490,13 @@ function buildWorld(sim, engine) {
   /* ---------- zones list + groups */
   world.zones.courtyard = { id: 'courtyard', name: layout.NAMES.courtyard[0], ur: layout.NAMES.courtyard[1], center: new THREE.Vector3(0, 0, 0), yaw: 0, anchors: {} };
   world.minimap.push({ id: 'courtyard', x: 0, z: 0, name: layout.NAMES.courtyard[0], ur: layout.NAMES.courtyard[1] });
-  for (const id of layout.ORDER) {
+  // V2 (B4): the outer zones (gatehouse, exitgate, grove, cafe, pavilion, readgarden) use the same kit/zone mechanism
+  const V2IDS = (layout.V2_ORDER || []).slice();
+  const ALL_IDS = layout.ORDER.concat(V2IDS);
+  world.allZoneIds = ALL_IDS;
+  for (const id of ALL_IDS) {
     const Z = layout.ZONES[id];
-    world.zones[id] = { id, name: Z.name, ur: Z.ur, center: new THREE.Vector3(...Z.center), yaw: Z.yaw, anchors: {} };
+    world.zones[id] = { id, name: Z.name, ur: Z.ur, center: new THREE.Vector3(...Z.center), yaw: Z.yaw, anchors: {}, size: Z.size || 40, v2: V2IDS.includes(id) };
     world.minimap.push({ id, x: Z.center[0], z: Z.center[2], name: Z.name, ur: Z.ur });
   }
 
@@ -533,16 +537,58 @@ function buildWorld(sim, engine) {
       pathEnds.push({ id, dx, dz, r0, r1, ry });
     }
     // gate avenue (south, +Z)
-    pave.box(7, 0.06, 86, 0, -0.05, 73, 0xffffff); brick.box(0.3, 0.12, 86, 3.65, -0.06, 73, PAL.brickDark); brick.box(0.3, 0.12, 86, -3.65, -0.06, 73, PAL.brickDark);
-    pathEnds.push({ id: 'gate', dx: 0, dz: 1, r0: 30, r1: 116, ry: 0 });
+    // V2 (B4): the avenue now runs on through the garden boundary (116 m) to the gatehouse reception (≈ 202 m)
+    const GA1 = layout.V2_ZONES && layout.V2_ZONES.gatehouse ? layout.V2_ZONES.gatehouse.center[2] - layout.V2_ZONES.gatehouse.size / 2 + 1 : 116;
+    { const L = GA1 - 30, m = (GA1 + 30) / 2; pave.box(7, 0.06, L, 0, -0.05, m, 0xffffff); brick.box(0.3, 0.12, L, 3.65, -0.06, m, PAL.brickDark); brick.box(0.3, 0.12, L, -3.65, -0.06, m, PAL.brickDark); }
+    pathEnds.push({ id: 'gate', dx: 0, dz: 1, r0: 30, r1: GA1, ry: 0 });
+    // V2 (B4): garden paths from the ring promenade out to each outer zone entrance (polylines; bends avoid V1 buildings)
+    const v2Paths = [];
+    const ringPt = (deg, r) => [Math.sin(deg * Math.PI / 180) * r, -Math.cos(deg * Math.PI / 180) * r];
+    const zoneDoor = (id, out) => { const Z = layout.ZONES[id]; if (!Z) return null; const hs = Z.size / 2 + out; return [Z.center[0] + Math.sin(Z.yaw) * hs, Z.center[2] + Math.cos(Z.yaw) * hs]; };
+    const PATHDEF = [
+      { id: 'cafe', deg: 140, w: 4 }, { id: 'pavilion', deg: 60, w: 4 }, { id: 'readgarden', deg: 220, w: 4 }, { id: 'grove', deg: 260, w: 5 },
+      { id: 'exitgate', deg: 100, w: 5 },
+    ];
+    for (const P of PATHDEF) {
+      if (!layout.ZONES[P.id]) continue;
+      const pts = [ringPt(P.deg, 54 + 1.4), ringPt(P.deg, 106)];
+      if (P.id === 'exitgate') { const Z = layout.ZONES.exitgate; pts.push([Z.center[0] - Z.size / 2 - 40, Z.center[2] + 6], [Z.center[0] - Z.size / 2 + 1, Z.center[2]]); }
+      else { const d = zoneDoor(P.id, P.id === 'grove' ? 0 : 1); if (d) pts.push(d); }
+      v2Paths.push({ id: P.id, pts, w: P.w });
+    }
+    // a looping garden walk through the outer annulus (r ≈ 196) so the whole area is reachable on foot
+    {
+      const inV2 = (x, z) => (layout.V2_ORDER || []).some((id) => { const Z = layout.ZONES[id]; const dx = x - Z.center[0], dz = z - Z.center[2]; const c = Math.cos(Z.yaw), s = Math.sin(Z.yaw); const lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < Z.size / 2 + 3 && Math.abs(lz) < Z.size / 2 + 3; });
+      let cur = [];
+      for (let i = 0; i <= 120; i++) { const p = ringPt(i * 3, 218); if (inV2(p[0], p[1])) { if (cur.length > 1) v2Paths.push({ id: 'outerloop', pts: cur, w: 3.2, loop: true }); cur = []; } else cur.push(p); }
+      if (cur.length > 1) v2Paths.push({ id: 'outerloop', pts: cur, w: 3.2, loop: true });
+    }
+    for (const P of v2Paths) {
+      for (let i = 0; i + 1 < P.pts.length; i++) {
+        const [ax, az] = P.pts[i], [bx, bz] = P.pts[i + 1]; const L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue;
+        const ry = Math.atan2(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, ex = Math.cos(ry), ez = -Math.sin(ry);
+        pave.box(P.w, 0.06, L + P.w * 0.5, mx, -0.05, mz, P.loop ? 0xe3d3ba : 0xffffff, ry);
+        if (!P.loop) { brick.box(0.3, 0.12, L, mx + ex * (P.w / 2 + 0.15), -0.06, mz + ez * (P.w / 2 + 0.15), PAL.brickDark, ry); brick.box(0.3, 0.12, L, mx - ex * (P.w / 2 + 0.15), -0.06, mz - ez * (P.w / 2 + 0.15), PAL.brickDark, ry); }
+      }
+    }
+    world.paths2 = v2Paths;
+    const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1]; const L2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+    const onV2Path = (x, z, margin) => { for (const P of v2Paths) for (let i = 0; i + 1 < P.pts.length; i++) if (segDist(x, z, P.pts[i], P.pts[i + 1]) < P.w / 2 + margin + 0.4) return true; return false; };
     // ring promenade linking the zone fronts
     const RR = 54; const segs = 72;
     for (let i = 0; i < segs; i++) { const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2, am = (a0 + a1) / 2; pave.box(3.2, 0.055, RR * (a1 - a0) + 0.1, Math.sin(am) * RR, -0.052, -Math.cos(am) * RR, 0xe8d8c0, -am); }
     const onPath = (x, z, margin) => {
       for (const p of pathEnds) { const t = x * p.dx + z * p.dz; if (t > p.r0 - 2 && t < p.r1 + 2) { const off = Math.abs(-x * p.dz + z * p.dx); if (off < margin + (p.id === 'gate' ? 3.5 : 2.5)) return true; } }
-      const r = Math.hypot(x, z); return Math.abs(r - RR) < margin + 1.6;
+      const r = Math.hypot(x, z); return Math.abs(r - RR) < margin + 1.6 || onV2Path(x, z, margin);
     };
-    const inZone = (x, z, m) => layout.ORDER.some((id) => { const c = layout.ZONES[id].center; return Math.max(Math.abs(x - c[0]), Math.abs(z - c[2])) < 21 + m && Math.hypot(x - c[0], z - c[2]) < 29 + m; });
+    const WALLR = layout.WALL_RADIUS || 240;
+    const V2_AVOID = (layout.V2_ORDER || []).filter((id) => id !== 'grove'); // the grove's own planting is B7's (it clears its lake/paths)
+    const inV2Zone = (x, z, m) => V2_AVOID.some((id) => { const Z = layout.ZONES[id]; const dx = x - Z.center[0], dz = z - Z.center[2]; const c = Math.cos(Z.yaw), s = Math.sin(Z.yaw); return Math.abs(dx * c - dz * s) < Z.size / 2 + m && Math.abs(dx * s + dz * c) < Z.size / 2 + m; });
+    const inZone = (x, z, m) => layout.ORDER.some((id) => { const c = layout.ZONES[id].center; return Math.max(Math.abs(x - c[0]), Math.abs(z - c[2])) < 21 + m && Math.hypot(x - c[0], z - c[2]) < 29 + m; })
+      || inV2Zone(x, z, m)
+      || Math.abs(Math.hypot(x, z) - WALLR) < 3 + m // perimeter wall
+      || Math.abs(Math.hypot(x, z) - 116) < 1.5 + m // garden boundary railing
+      || (Math.hypot(x, z) > WALLR && (z > 200 || x > 200)); // built-up district (south & east)
     world.onPath = onPath; world.inZone = inZone; world.pathEnds = pathEnds; world.ringRadius = RR; // V2: shared with flora / fauna placement
 
     // --- seat walls around the plaza edge with gaps at paths
@@ -635,15 +681,60 @@ function buildWorld(sim, engine) {
     world._lampMat = lampMat;
 
     // --- perimeter wall with gate gap (south) + pillars
-    const WR = 116, gateHalf = Math.asin(7.2 / WR); const wsegs = 240;
+    // V2 (B4): the V1 wall at 116 m is now a low garden boundary — brick plinth, iron railing and clipped hedge —
+    // with wide openings wherever a path crosses (and every 45°), so the outer annulus is walkable.
+    const WR = 116; const wsegs = 240;
+    const hedge = new GeoBuilder({ uvScale: 0.8 });
+    const openings = [];
+    for (const p of pathEnds) if (p.id === 'gate') openings.push({ a: Math.atan2(p.dx, p.dz), half: 9 / WR });
+    for (const P of v2Paths) for (let i = 0; i + 1 < P.pts.length; i++) {
+      const a = P.pts[i], b = P.pts[i + 1]; const ra = Math.hypot(a[0], a[1]), rb = Math.hypot(b[0], b[1]);
+      if ((ra - WR) * (rb - WR) > 0) continue; const t = (WR - ra) / (rb - ra || 1); const x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;
+      openings.push({ a: Math.atan2(x, z), half: (P.w / 2 + 3.5) / WR });
+    }
+    for (let k = 0; k < 8; k++) openings.push({ a: (k + 0.5) * Math.PI / 4, half: 3.2 / WR });
+    const angGap = (am) => openings.some((o) => { let d = Math.abs(am - o.a) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; return d < o.half; });
     for (let i = 0; i < wsegs; i++) {
       const a0 = (i / wsegs) * Math.PI * 2, a1 = ((i + 1) / wsegs) * Math.PI * 2, am = (a0 + a1) / 2; // a measured from +Z
-      if (Math.abs(am - Math.PI) < gateHalf) continue;
+      if (angGap(am)) continue;
       const x = Math.sin(am) * WR, z = Math.cos(am) * WR, L = WR * (a1 - a0) + 0.05;
-      brick.box(L, 2.9, 0.45, x, 0, z, 0xffffff, am + Math.PI / 2 - Math.PI / 2 + 0); // tangent orientation
-      marble.box(L, 0.12, 0.6, x, 2.9, z, PAL.plaster, am);
-      if (i % 6 === 0) { brick.box(0.9, 3.4, 0.9, x, 0, z, PAL.brickDark, am); marble.box(1.05, 0.15, 1.05, x, 3.4, z, PAL.plaster, am); }
-      kit.addCollider([x - 1.6, 0, z - 1.6].map((v, k) => (k === 1 ? 0 : v)), [x + 1.6, 3, z + 1.6]);
+      brick.box(L, 0.55, 0.42, x, 0, z, 0xffffff, am);
+      marble.box(L, 0.07, 0.5, x, 0.55, z, PAL.plaster, am);
+      const nx = Math.sin(am), nz = Math.cos(am);
+      for (let k = 0; k < 4; k++) { const s = -L / 2 + (k + 0.5) * L / 4; metal.box(0.035, 0.6, 0.035, x + Math.cos(am) * s, 0.62, z - Math.sin(am) * s, PAL.charcoal, am); metal.sphere(0.035, x + Math.cos(am) * s, 1.24, z - Math.sin(am) * s, PAL.saffron, 6); }
+      metal.box(L, 0.04, 0.05, x, 1.12, z, PAL.charcoal, am);
+      hedge.box(L, 0.9 + ((i * 7) % 5) * 0.05, 0.75, x - nx * 0.75, 0, z - nz * 0.75, new THREE.Color(0.22 + ((i * 13) % 7) * 0.012, 0.36 + ((i * 5) % 9) * 0.01, 0.17), am);
+      if (i % 6 === 0) { brick.box(0.6, 1.4, 0.6, x, 0, z, PAL.brickDark, am); marble.box(0.72, 0.1, 0.72, x, 1.4, z, PAL.plaster, am); marble.sphere(0.16, x, 1.62, z, PAL.saffron, 8); }
+      kit.addCollider([x - 1.4, 0, z - 1.4], [x + 1.4, 1.2, z + 1.4]);
+    }
+    { const m = hedge.mesh(vc('grass', { roughness: 0.95 })); if (m) G.add(m); }
+    world.gardenBoundary = { radius: WR, openings };
+    // V2 (B4): the outer perimeter wall at layout.WALL_RADIUS with the main gate gap (south, gatehouse) and the
+    // exit gap (east, exitgate). The gate zones close the gaps with their own arches, cabins and railings.
+    {
+      const R2 = layout.WALL_RADIUS || 240; const n2 = Math.round(Math.PI * 2 * R2 / 4);
+      const gaps = [];
+      for (const id of ['gatehouse', 'exitgate']) { const Z = layout.ZONES[id]; if (Z) gaps.push({ a: Math.atan2(Z.center[0], Z.center[2]), half: Math.asin(Math.min(0.99, (Z.size / 2) / R2)) }); }
+      const inGap = (am) => gaps.some((o) => { let d = Math.abs(am - o.a) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; return d < o.half; });
+      const jaaliW = new GeoBuilder({ uvScale: 0.6 });
+      for (let i = 0; i < n2; i++) {
+        const a0 = (i / n2) * Math.PI * 2, a1 = ((i + 1) / n2) * Math.PI * 2, am = (a0 + a1) / 2;
+        if (inGap(am)) continue;
+        const x = Math.sin(am) * R2, z = Math.cos(am) * R2, L = R2 * (a1 - a0) + 0.06, nx = Math.sin(am), nz = Math.cos(am);
+        const jaaliBay = i % 5 === 2 || i % 5 === 3;
+        brick.box(L, jaaliBay ? 1.6 : 3.3, 0.5, x, 0, z, new THREE.Color().setHSL(0.045, 0.5, 0.52 + ((i * 7) % 5) * 0.012), am);
+        if (jaaliBay) { jaaliW.box(L, 1.4, 0.14, x, 1.6, z, 0xffffff, am); brick.box(L, 0.3, 0.5, x, 3.0, z, 0xffffff, am); }
+        marble.box(L + 0.02, 0.14, 0.68, x, 3.3, z, PAL.plaster, am);
+        brick.box(L, 0.35, 0.62, x, 0, z, PAL.brickDark, am); // plinth
+        if (i % 5 === 0) {
+          brick.box(1.0, 4.1, 1.0, x, 0, z, PAL.brickDark, am); marble.box(1.18, 0.16, 1.18, x, 4.1, z, PAL.plaster, am);
+          marble.cone(0.38, 0.75, x, 4.26, z, PAL.saffron, 4); marble.sphere(0.1, x, 5.05, z, PAL.saffron, 8);
+        }
+        kit.addLineCollider(x - Math.cos(am) * L / 2, z + Math.sin(am) * L / 2, x + Math.cos(am) * L / 2, z - Math.sin(am) * L / 2, 0.6, 3.4);
+        void nx; void nz;
+      }
+      { const m = jaaliW.mesh(vc('jaali')); if (m) G.add(m); }
+      world.wall = { radius: R2, gaps };
     }
     // gate: pillars + lintel
     for (const sx of [-1, 1]) { brick.box(2.2, 6.4, 2.2, sx * 7.4, 0, WR, 0xffffff); marble.box(2.6, 0.3, 2.6, sx * 7.4, 6.4, WR, PAL.marble); marble.cone(0.9, 1.2, sx * 7.4, 6.7, WR, PAL.saffron, 4); kit.addCollider([sx * 7.4 - 1.1, 0, WR - 1.1], [sx * 7.4 + 1.1, 6.4, WR + 1.1]); }
@@ -700,7 +791,7 @@ function buildWorld(sim, engine) {
 
   /* ============================================================ zones */
   const ZONE_PANEL = { wundt: 'history', explab: 'illusions', neuro: 'brain', sleep: 'sleep', learning: 'learning', childdev: 'development', clinic: 'therapy', mohalla: 'social', library: 'methods' };
-  for (const id of layout.ORDER) {
+  for (const id of ALL_IDS) {
     const Z = world.zones[id];
     const group = new THREE.Group(); group.name = 'zone:' + id; group.position.copy(Z.center); group.rotation.y = Z.yaw; root.add(group);
     const detail = new THREE.Group(); detail.name = 'detail:' + id; group.add(detail);
@@ -708,12 +799,13 @@ function buildWorld(sim, engine) {
     const axisAligned = Math.abs(Math.sin(2 * Z.yaw)) < 1e-4;
     const kit = makeKit(id, group, detail, axisAligned);
     Z.group = group; Z.detail = detail;
-    // entrance monolith (EN + UR) beside the path end
-    {
-      const gb = new GeoBuilder(); gb.box(1.2, 2.6, 0.5, 6.5, 0, 22.5, PAL.brickDark); gb.box(1.35, 0.12, 0.62, 6.5, 2.6, 22.5, PAL.marble);
+    // entrance monolith (EN + UR) beside the path end (V2 gates and the grove sign themselves)
+    if (!Z.v2 || ['cafe', 'pavilion', 'readgarden'].includes(id)) {
+      const mz = Z.v2 ? Z.size / 2 + 2.5 : 22.5;
+      const gb = new GeoBuilder(); gb.box(1.2, 2.6, 0.5, 6.5, 0, mz, PAL.brickDark); gb.box(1.35, 0.12, 0.62, 6.5, 2.6, mz, PAL.marble);
       const m = gb.mesh(vc('brick')); group.add(m);
-      const nm = layout.NAMES[id]; const lab = label3d(nm[0] + '\n' + nm[1], { size: 0.2, maxWidth: 1.1, bg: 'rgba(38,52,107,0.95)' }); lab.position.set(6.5, 1.7, 22.76); group.add(lab);
-      kit.addCollider([5.9, 0, 22.2], [7.1, 2.7, 22.8]);
+      const nm = layout.NAMES[id] || [Z.name, Z.ur]; const lab = label3d(nm[0] + '\n' + nm[1], { size: 0.2, maxWidth: 1.1, bg: 'rgba(38,52,107,0.95)' }); lab.position.set(6.5, 1.7, mz + 0.26); group.add(lab);
+      kit.addCollider([5.9, 0, mz - 0.3], [7.1, 2.7, mz + 0.3]);
     }
     let handle = null;
     try {
@@ -726,7 +818,7 @@ function buildWorld(sim, engine) {
       if (typeof console !== 'undefined' && !/cannot resolve|Cannot find module/i.test(String(err && err.message))) console.warn('[ZEHN] zone ' + id + ' failed, placeholder used:', err);
       // clear partial build, then a placeholder building
       for (let i = group.children.length - 1; i >= 0; i--) { const ch = group.children[i]; if (ch !== detail && !/^label:/.test(ch.name) && ch.type !== 'Mesh') group.remove(ch); }
-      handle = buildPlaceholder(kit, ZONE_PANEL[id]);
+      handle = Z.v2 ? buildPlaceholderV2(kit) : buildPlaceholder(kit, ZONE_PANEL[id]);
     }
     world.handles[id] = handle;
   }
@@ -741,6 +833,17 @@ function buildWorld(sim, engine) {
     void sh; return { placeholder: true };
   }
 
+  /** V2 zone fallback: a paved, planted forecourt with a bilingual sign (no building shell, no dead buttons). */
+  function buildPlaceholderV2(kit) {
+    const Z = kit.zone; const hs = (Z.size || 40) / 2; const gb = new GeoBuilder({ uvScale: 0.25 });
+    gb.box(Math.min(24, hs * 2 - 4), 0.08, Math.min(24, hs * 2 - 4), 0, -0.05, 0, PAL.terrazzo);
+    gb.box(1.4, 2.6, 0.4, 0, 0, hs - 2, PAL.brickDark);
+    const m = gb.mesh(vc('terrazzo'), { cast: false }); if (m) kit.group.add(m);
+    const lab = label3d(Z.name + '\n' + (Z.ur || ''), { size: 0.3, maxWidth: 4, bg: 'rgba(38,52,107,0.95)' }); lab.position.set(0, 1.9, hs - 1.78); kit.group.add(lab);
+    kit.anchor('inside', [0, 1.6, 0]); kit.anchor('exhibit', [0, 1.6, 0]);
+    return { placeholder: true };
+  }
+
   /* ---------- focus targets for tour beats */
   function computeFocus() {
     world.focusTargets.courtyard = {
@@ -750,7 +853,7 @@ function buildWorld(sim, engine) {
       inside: { pos: new THREE.Vector3(10, 1.8, 14), target: new THREE.Vector3(0, 1.6, 0) },
       exhibit: { pos: new THREE.Vector3(0, 2.4, 10), target: new THREE.Vector3(0, 1.6, 0) },
     };
-    for (const id of layout.ORDER) {
+    for (const id of ALL_IDS) {
       const Z = world.zones[id]; const g = Z.group; const L = (v) => new THREE.Vector3(...v).applyMatrix4(g.matrixWorld);
       const front = { pos: L([0, 6, 44]), target: L([0, 4, 6]) };
       const aerial = { pos: L([0, 48, 62]), target: L([0, 0, 0]) };
@@ -800,10 +903,10 @@ function buildWorld(sim, engine) {
     const cam = camera();
     if (cam) {
       cam.getWorldPosition(_cp); setZone(layout.zoneAt(_cp.x, _cp.z));
-      for (const id of layout.ORDER) { const Z = world.zones[id]; if (Z.detail) { const d = Math.hypot(_cp.x - Z.center.x, _cp.z - Z.center.z); Z.detail.visible = d < (tier === 'low' ? 70 : 95); } }
+      for (const id of ALL_IDS) { const Z = world.zones[id]; if (Z.detail) { const d = Math.hypot(_cp.x - Z.center.x, _cp.z - Z.center.z); Z.detail.visible = d < (tier === 'low' ? 70 : 95) + (Z.size > 40 ? Z.size / 2 - 20 : 0); } }
     }
     for (const u of updaters) { try { u(dt, t); } catch (e) { /* keep running */ } }
-    for (const id of layout.ORDER) {
+    for (const id of ALL_IDS) {
       const h = world.handles[id]; if (!h || typeof h.update !== 'function') continue;
       const Z = world.zones[id]; if (cam && Z.detail && !Z.detail.visible && !h.alwaysUpdate) continue;
       try { h.update(dt, t); } catch (e) { if (!h._warned && typeof console !== 'undefined') { h._warned = true; console.warn('[ZEHN] zone update', id, e); } }
