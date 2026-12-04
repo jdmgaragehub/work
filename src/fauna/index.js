@@ -552,12 +552,12 @@ function createFauna(sim, engine, world) {
       const ddt = an.acc; an.acc = 0;
       try {
         if (an.kind === 'quad') {
-          if (!an.ridden) quadUpdate(an, ddt, t); else quadUpdate(an, ddt, t);
+          if (!an.frozen) quadUpdate(an, ddt, t);
           an.rig.group.position.copy(an.pos); an.rig.group.rotation.y = an.yaw; an.rig.group.updateMatrixWorld(true);
           an.rig.anim(ddt, t, an.drv || {});
           if (an.rig.setShells) an.rig.setShells(dist < 9 ? maxShell : dist < 20 ? Math.min(maxShell, 8) : dist < 40 ? Math.min(maxShell, 4) : 0);
         } else {
-          birdUpdate(an, ddt);
+          if (!an.frozen) birdUpdate(an, ddt);
           an.rig.group.position.copy(an.pos); an.rig.group.rotation.y = an.yaw; an.rig.group.updateMatrixWorld(true);
           an.rig.anim(ddt, t, an.drv || {});
         }

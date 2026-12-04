@@ -210,7 +210,7 @@ function createTraffic(sim, engine, world) {
     const obstacles = S.obstacles();
     const ctrl = sim.services.controls; const walking = !ctrl || !ctrl.mode || !/drone|director|fly/.test(ctrl.mode);
     if (walking) obstacles.push({ x: pp.x, z: pp.z, r: 0.5, kind: 'player' });
-    if (!showcase) T.update(dt, { focus: { x: pp.x, z: pp.z }, obstacles, hour, rain, storm, spawnMin: T.vehicles.length < T.stats().target * 0.5 ? 25 : 70, spawnMax: 300, despawn: 340, breakDeadlocks: true });
+    if (!showcase) T.update(dt, { focus: { x: pp.x, z: pp.z }, obstacles, hour, rain, storm, spawnMin: T.vehicles.length < T.stats().target * 0.5 ? 25 : 70, spawnMax: 190, despawn: 235, breakDeadlocks: true });
     S.update(dt, { vehicles: T.vehicles, hour, rain, storm });
     for (const ev of T.events) if (ev.type === 'honk' && Math.hypot(ev.x - cam.x, ev.z - cam.z) < 120) { honk(ev); if (sim.bus) sim.bus.emit('traffic:honk', { type: ev.vtype }); }
     T.events.length = 0;
