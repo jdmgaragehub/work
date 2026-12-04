@@ -97,15 +97,21 @@ class HUD {
   setPrompt(text) { if (!text) { this.prompt.hidden = true; return; } this.prompt.hidden = false; this.prompt.textContent = text; }
 
   drawMinimap(player, yaw) {
-    const c = this.mini, g = c.getContext('2d'), W = c.width, H = c.height, sc = W / 240;
+    const c = this.mini, g = c.getContext('2d'), W = c.width, H = c.height;
+    const span = player && Math.hypot(player.x, player.z) > layout.WALL_RADIUS - 20 ? 900 : 540; // zoom out in the district
+    const sc = W / span;
     g.clearRect(0, 0, W, H);
     const P = (x, z) => [W / 2 + x * sc, H / 2 + z * sc];
+    g.strokeStyle = 'rgba(245,158,11,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, layout.WALL_RADIUS * sc, 0, 7); g.stroke();
+    g.strokeStyle = 'rgba(148,163,184,.55)'; g.lineWidth = Math.max(2, 12 * sc);
+    for (const r of layout.ROADS || []) { g.beginPath(); r.pts.forEach(([x, z], i) => { const [px, py] = P(x, z); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke(); }
     g.fillStyle = 'rgba(15,118,110,.35)'; const [cx, cz] = P(-30, -30); g.fillRect(cx, cz, 60 * sc, 60 * sc);
-    g.font = '600 15px system-ui'; g.textAlign = 'center';
-    for (const id of layout.ORDER) {
-      const zc = layout.ZONES[id].center; const [x, y] = P(zc[0], zc[2]);
-      g.fillStyle = this.sim.state.zone === id ? '#F59E0B' : 'rgba(165,180,252,.55)'; g.fillRect(x - 20 * sc / 2, y - 20 * sc / 2, 20 * sc, 20 * sc);
-      g.fillStyle = '#F8FAFC'; g.fillText(layout.ZONES[id].name.split(/[ &—]/)[0], x, y + 26);
+    g.font = '600 13px system-ui'; g.textAlign = 'center';
+    for (const id of layout.ORDER.concat(layout.V2_ORDER || [])) {
+      const Z = layout.ZONES[id], zc = Z.center, sz = Math.max(14, (Z.size || 20) * sc); const [x, y] = P(zc[0], zc[2]);
+      g.fillStyle = this.sim.state.zone === id ? '#F59E0B' : (layout.V2_ZONES && layout.V2_ZONES[id] ? 'rgba(52,211,153,.55)' : 'rgba(165,180,252,.55)');
+      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      g.fillStyle = '#F8FAFC'; g.fillText(Z.name.split(/[ &—]/)[0], x, y + sz / 2 + 12);
     }
     if (player) { const [x, y] = P(player.x, player.z); g.fillStyle = '#fb7185'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.strokeStyle = '#fb7185'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.sin(yaw) * 18, y - Math.cos(yaw) * 18); g.stroke(); }
   }

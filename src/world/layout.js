@@ -23,7 +23,7 @@ for (const id of Object.keys(ZONES)) { ZONES[id].name = NAMES[id][0]; ZONES[id].
 /** Entry point: 24 m from centre toward the courtyard, facing the building. */
 function entry(id) {
   const z = ZONES[id];
-  if (z && z.yaw != null && V2_ZONES_REF && V2_ZONES_REF[id]) { const [x, , zz] = z.center; const hs = z.size / 2 + 6; const fx = Math.sin(z.yaw), fz = Math.cos(z.yaw); return { pos: [x + fx * hs, 1.65, zz + fz * hs], yaw: z.yaw + Math.PI }; }
+  if (z && z.yaw != null && V2_ZONES_REF && V2_ZONES_REF[id]) { const [x, , zz] = z.center; const hs = z.size / 2 + 6; const fx = Math.sin(z.yaw), fz = Math.cos(z.yaw); return { pos: [x + fx * hs, 1.65, zz + fz * hs], yaw: z.yaw }; } // stand outside the entrance, facing in
   if (id === 'courtyard') return { pos: [5, 1.65, 24], yaw: 0.2 };
   const [x, , zz] = z.center; const len = Math.hypot(x, zz);
   return { pos: [x - (x / len) * 24, 1.65, zz - (zz / len) * 24], yaw: Math.atan2(x, zz) + Math.PI };
@@ -52,6 +52,7 @@ const V2_ORDER = Object.keys(V2_ZONES);
 for (const id of ['grove', 'cafe', 'pavilion', 'readgarden']) { const c = V2_ZONES[id].center; V2_ZONES[id].yaw = Math.atan2(-c[0], -c[2]); } // entrances face the campus centre
 for (const id of V2_ORDER) ZONES[id] = V2_ZONES[id];
 V2_ZONES_REF = V2_ZONES;
+ZONES.district = { id: 'district', center: [0, 0, 300], yaw: Math.PI, size: 0, name: 'Commercial District', ur: 'تجارتی علاقہ' };
 /** Outside district (beyond the wall). Roads are polylines of [x, z] in metres; lanes = per direction. */
 const DISTRICT = { bounds: { minX: -380, maxX: 380, minZ: -380, maxZ: 420 }, name: 'Commercial District', ur: 'تجارتی علاقہ' };
 const ROADS = [

@@ -200,7 +200,7 @@ function makeFurMaterial(T, engine, spec, opts) {
     uPat4: { value: new T.Vector4(p('earsDark'), p('patchesSmall'), p('muzzleDarkSoft'), 0) },
     uFurLen: { value: rig.fur || 0.01 }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.0015, Math.min(0.006, (rig.fur || 0.01) * 0.08 + 0.0012)) },
     uSeed: { value: (opts.seed || 0) % 97 }, uWetF: { value: 0 }, uShake: { value: 0 },
-    uTime: g.uTime || { value: 0 }, uWet: g.uWet || { value: 0 }, uFurWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
+    uTime: g.uTime || { value: 0 }, uFurWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
   };
   const mk = (shell) => {
     const m = new T.MeshStandardMaterial({ roughness: 0.85, metalness: 0, side: shell ? T.DoubleSide : T.FrontSide });
@@ -210,10 +210,10 @@ function makeFurMaterial(T, engine, spec, opts) {
         .replace('#include <common>', `#include <common>
 attribute vec3 aLoc; attribute float aPart; attribute float aFur; ${shell ? 'attribute float aShell;' : ''}
 varying vec3 vLoc; varying float vPart; varying vec3 vRestN; varying vec3 vRest; varying vec2 vFuv; varying float vShell; varying float vFurM;
-uniform float uFurLen; uniform float uBreath; uniform float uWet; uniform float uWindSpeed; uniform vec2 uWindDir; uniform float uTime; uniform float uShake;`)
+uniform float uFurLen; uniform float uBreath; uniform float uFurWet; uniform float uWindSpeed; uniform vec2 uWindDir; uniform float uTime; uniform float uShake;`)
         .replace('#include <skinning_vertex>', `#include <skinning_vertex>
   vLoc = aLoc; vPart = aPart; vRestN = normal; vRest = position; vFuv = uv; vFurM = aFur;
-  float wetK = 1. - .55*uWet;
+  float wetK = 1. - .55*uFurWet;
   if (aPart < .5) transformed += objectNormal * uBreath * smoothstep(-.9, .2, aLoc.z) * smoothstep(.95, .3, aLoc.z);
   ${shell ? `vShell = aShell;
   float fl = uFurLen * aFur * wetK;
