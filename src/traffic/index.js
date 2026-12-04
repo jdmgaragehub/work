@@ -215,7 +215,7 @@ function createTraffic(sim, engine, world) {
     for (const ev of T.events) if (ev.type === 'honk' && Math.hypot(ev.x - cam.x, ev.z - cam.z) < 120) { honk(ev); if (sim.bus) sim.bus.emit('traffic:honk', { type: ev.vtype }); }
     T.events.length = 0;
     const daylight = engine.globals && engine.globals.uDaylight ? engine.globals.uDaylight.value : 1;
-    const lightsOn = daylight < 0.42 || rain > 0.3 || (w.fog || 0) > 0.5 || storm;
+    const lightsOn = daylight < 0.42 || (w.sunElevDeg != null && w.sunElevDeg < 5) || (hour < 6.3 || hour > 18.4) || rain > 0.3 || (w.fog || 0) > 0.5 || storm;
     draw(dt, cam, lightsOn, rain, showcase);
     if (peds) peds.update(dt, engine.time || 0, { rain, storm, lightsOn });
   }

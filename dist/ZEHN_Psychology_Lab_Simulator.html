@@ -106258,7 +106258,7 @@ function createTraffic(sim, engine, world) {
     for (const ev of T.events) if (ev.type === 'honk' && Math.hypot(ev.x - cam.x, ev.z - cam.z) < 120) { honk(ev); if (sim.bus) sim.bus.emit('traffic:honk', { type: ev.vtype }); }
     T.events.length = 0;
     const daylight = engine.globals && engine.globals.uDaylight ? engine.globals.uDaylight.value : 1;
-    const lightsOn = daylight < 0.42 || rain > 0.3 || (w.fog || 0) > 0.5 || storm;
+    const lightsOn = daylight < 0.42 || (w.sunElevDeg != null && w.sunElevDeg < 5) || (hour < 6.3 || hour > 18.4) || rain > 0.3 || (w.fog || 0) > 0.5 || storm;
     draw(dt, cam, lightsOn, rain, showcase);
     if (peds) peds.update(dt, engine.time || 0, { rain, storm, lightsOn });
   }
@@ -107489,7 +107489,7 @@ uniform float uTrWet; varying vec4 vMat; varying float vDirt; varying vec3 vWPos
 float vhash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.25, 0.19), clamp(vDirt * (0.6 + 0.4 * vhash(floor(vWPos * 9.0))), 0.0, 0.85));
-if (vMat.w > 0.5 && vMat.w < 1.5) { float fl = vhash(floor(vWPos * 260.0)); diffuseColor.rgb += step(0.985, fl) * 0.22 * vMat.z; }`)
+if (vMat.w > 0.5 && vMat.w < 1.5) { float fl = vhash(floor(vWPos * 260.0)); diffuseColor.rgb += step(0.994, fl) * 0.1 * vMat.z; }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(vMat.x * mix(1.0, 0.55, uTrWet) + vDirt * 0.4, 0.04, 1.0);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = vMat.y;`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -107509,8 +107509,8 @@ attribute float aLamp; attribute vec4 aLight; attribute vec4 aMat; attribute flo
       .replace('#include <color_vertex>', `#include <color_vertex>
 #ifdef USE_INSTANCING
   float on = aLight.x, br = aLight.y; float I = 0.0;
-  if (aLamp < 0.5) I = on > 0.5 ? 3.2 : 0.12;
-  else if (aLamp < 1.5) I = (on > 0.5 ? 1.1 : 0.08) + br * 3.0;
+  if (aLamp < 0.5) I = on > 0.5 ? 6.0 : 0.12;
+  else if (aLamp < 1.5) I = (on > 0.5 ? 2.0 : 0.08) + br * 3.5;
   else if (aLamp < 2.5) I = aLight.z * 3.5;
   else if (aLamp < 3.5) I = aLight.w * 3.5;
   else if (aLamp < 4.5) I = aLight.z * 6.0;
@@ -108179,15 +108179,21 @@ class HUD {
   setPrompt(text) { if (!text) { this.prompt.hidden = true; return; } this.prompt.hidden = false; this.prompt.textContent = text; }
 
   drawMinimap(player, yaw) {
-    const c = this.mini, g = c.getContext('2d'), W = c.width, H = c.height, sc = W / 240;
+    const c = this.mini, g = c.getContext('2d'), W = c.width, H = c.height;
+    const span = player && Math.hypot(player.x, player.z) > layout.WALL_RADIUS - 20 ? 900 : 540; // zoom out in the district
+    const sc = W / span;
     g.clearRect(0, 0, W, H);
     const P = (x, z) => [W / 2 + x * sc, H / 2 + z * sc];
+    g.strokeStyle = 'rgba(245,158,11,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, H / 2, layout.WALL_RADIUS * sc, 0, 7); g.stroke();
+    g.strokeStyle = 'rgba(148,163,184,.55)'; g.lineWidth = Math.max(2, 12 * sc);
+    for (const r of layout.ROADS || []) { g.beginPath(); r.pts.forEach(([x, z], i) => { const [px, py] = P(x, z); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.stroke(); }
     g.fillStyle = 'rgba(15,118,110,.35)'; const [cx, cz] = P(-30, -30); g.fillRect(cx, cz, 60 * sc, 60 * sc);
-    g.font = '600 15px system-ui'; g.textAlign = 'center';
-    for (const id of layout.ORDER) {
-      const zc = layout.ZONES[id].center; const [x, y] = P(zc[0], zc[2]);
-      g.fillStyle = this.sim.state.zone === id ? '#F59E0B' : 'rgba(165,180,252,.55)'; g.fillRect(x - 20 * sc / 2, y - 20 * sc / 2, 20 * sc, 20 * sc);
-      g.fillStyle = '#F8FAFC'; g.fillText(layout.ZONES[id].name.split(/[ &—]/)[0], x, y + 26);
+    g.font = '600 13px system-ui'; g.textAlign = 'center';
+    for (const id of layout.ORDER.concat(layout.V2_ORDER || [])) {
+      const Z = layout.ZONES[id], zc = Z.center, sz = Math.max(14, (Z.size || 20) * sc); const [x, y] = P(zc[0], zc[2]);
+      g.fillStyle = this.sim.state.zone === id ? '#F59E0B' : (layout.V2_ZONES && layout.V2_ZONES[id] ? 'rgba(52,211,153,.55)' : 'rgba(165,180,252,.55)');
+      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      g.fillStyle = '#F8FAFC'; g.fillText(Z.name.split(/[ &—]/)[0], x, y + sz / 2 + 12);
     }
     if (player) { const [x, y] = P(player.x, player.z); g.fillStyle = '#fb7185'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.strokeStyle = '#fb7185'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.sin(yaw) * 18, y - Math.cos(yaw) * 18); g.stroke(); }
   }
@@ -118895,7 +118901,7 @@ for (const id of Object.keys(ZONES)) { ZONES[id].name = NAMES[id][0]; ZONES[id].
 /** Entry point: 24 m from centre toward the courtyard, facing the building. */
 function entry(id) {
   const z = ZONES[id];
-  if (z && z.yaw != null && V2_ZONES_REF && V2_ZONES_REF[id]) { const [x, , zz] = z.center; const hs = z.size / 2 + 6; const fx = Math.sin(z.yaw), fz = Math.cos(z.yaw); return { pos: [x + fx * hs, 1.65, zz + fz * hs], yaw: z.yaw + Math.PI }; }
+  if (z && z.yaw != null && V2_ZONES_REF && V2_ZONES_REF[id]) { const [x, , zz] = z.center; const hs = z.size / 2 + 6; const fx = Math.sin(z.yaw), fz = Math.cos(z.yaw); return { pos: [x + fx * hs, 1.65, zz + fz * hs], yaw: z.yaw }; } // stand outside the entrance, facing in
   if (id === 'courtyard') return { pos: [5, 1.65, 24], yaw: 0.2 };
   const [x, , zz] = z.center; const len = Math.hypot(x, zz);
   return { pos: [x - (x / len) * 24, 1.65, zz - (zz / len) * 24], yaw: Math.atan2(x, zz) + Math.PI };
@@ -118924,6 +118930,7 @@ const V2_ORDER = Object.keys(V2_ZONES);
 for (const id of ['grove', 'cafe', 'pavilion', 'readgarden']) { const c = V2_ZONES[id].center; V2_ZONES[id].yaw = Math.atan2(-c[0], -c[2]); } // entrances face the campus centre
 for (const id of V2_ORDER) ZONES[id] = V2_ZONES[id];
 V2_ZONES_REF = V2_ZONES;
+ZONES.district = { id: 'district', center: [0, 0, 300], yaw: Math.PI, size: 0, name: 'Commercial District', ur: 'تجارتی علاقہ' };
 /** Outside district (beyond the wall). Roads are polylines of [x, z] in metres; lanes = per direction. */
 const DISTRICT = { bounds: { minX: -380, maxX: 380, minZ: -380, maxZ: 420 }, name: 'Commercial District', ur: 'تجارتی علاقہ' };
 const ROADS = [
@@ -126326,7 +126333,7 @@ module.exports = { id, build };
 
 });
 
-window.__ZEHN_BUILD__ = {"built":"2026-12-04T05:31:56.697Z","modules":154};
+window.__ZEHN_BUILD__ = {"built":"2026-12-04T05:32:17.986Z","modules":154};
 __require('', 'src/main.js');
 })();
 </script>

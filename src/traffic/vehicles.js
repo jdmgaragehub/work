@@ -648,7 +648,7 @@ uniform float uTrWet; varying vec4 vMat; varying float vDirt; varying vec3 vWPos
 float vhash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.25, 0.19), clamp(vDirt * (0.6 + 0.4 * vhash(floor(vWPos * 9.0))), 0.0, 0.85));
-if (vMat.w > 0.5 && vMat.w < 1.5) { float fl = vhash(floor(vWPos * 260.0)); diffuseColor.rgb += step(0.985, fl) * 0.22 * vMat.z; }`)
+if (vMat.w > 0.5 && vMat.w < 1.5) { float fl = vhash(floor(vWPos * 260.0)); diffuseColor.rgb += step(0.994, fl) * 0.1 * vMat.z; }`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(vMat.x * mix(1.0, 0.55, uTrWet) + vDirt * 0.4, 0.04, 1.0);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = vMat.y;`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -668,8 +668,8 @@ attribute float aLamp; attribute vec4 aLight; attribute vec4 aMat; attribute flo
       .replace('#include <color_vertex>', `#include <color_vertex>
 #ifdef USE_INSTANCING
   float on = aLight.x, br = aLight.y; float I = 0.0;
-  if (aLamp < 0.5) I = on > 0.5 ? 3.2 : 0.12;
-  else if (aLamp < 1.5) I = (on > 0.5 ? 1.1 : 0.08) + br * 3.0;
+  if (aLamp < 0.5) I = on > 0.5 ? 6.0 : 0.12;
+  else if (aLamp < 1.5) I = (on > 0.5 ? 2.0 : 0.08) + br * 3.5;
   else if (aLamp < 2.5) I = aLight.z * 3.5;
   else if (aLamp < 3.5) I = aLight.w * 3.5;
   else if (aLamp < 4.5) I = aLight.z * 6.0;
