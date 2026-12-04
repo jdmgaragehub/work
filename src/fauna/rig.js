@@ -200,7 +200,7 @@ function makeFurMaterial(T, engine, spec, opts) {
     uPat4: { value: new T.Vector4(p('earsDark'), p('patchesSmall'), p('muzzleDarkSoft'), 0) },
     uFurLen: { value: rig.fur || 0.01 }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.0015, Math.min(0.006, (rig.fur || 0.01) * 0.08 + 0.0012)) },
     uSeed: { value: (opts.seed || 0) % 97 }, uWetF: { value: 0 }, uShake: { value: 0 },
-    uTime: g.uTime || { value: 0 }, uWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
+    uTime: g.uTime || { value: 0 }, uWet: g.uWet || { value: 0 }, uFurWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
   };
   const mk = (shell) => {
     const m = new T.MeshStandardMaterial({ roughness: 0.85, metalness: 0, side: shell ? T.DoubleSide : T.FrontSide });
@@ -222,17 +222,17 @@ uniform float uFurLen; uniform float uBreath; uniform float uWet; uniform float 
   transformed += (normalize(objectNormal) + comb + wind) * fl * aShell;` : 'vShell = 0.;'}`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-uniform float uWet; ${COAT_GLSL}`)
+uniform float uFurWet; ${COAT_GLSL}`)
         .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `vec3 cc = coatColor();
   ${shell ? `vec2 sp = vFuv * uDensity; vec2 cell = floor(sp); vec2 f = fract(sp) - .5 - (vec2(fh21(cell), fh21(cell+3.1))-.5)*.5;
   float strand = 1. - length(f)*2.;
   float thick = 1. - vShell*.9;
   if (vFurM < .02 || strand < (1. - thick) + .15*fh21(cell+9.)) discard;` : ''}
   float ao = ${shell ? 'mix(.55, 1., vShell)' : '.6'};
-  cc *= ao * (1. - .35*uWet);
+  cc *= ao * (1. - .35*uFurWet);
   vec4 diffuseColor = vec4(cc, opacity);`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-  roughnessFactor = mix(roughnessFactor, .38, uWet*.8);`);
+  roughnessFactor = mix(roughnessFactor, .38, uFurWet*.8);`);
     };
     m.customProgramCacheKey = () => 'zehn-fur-' + (shell ? 's' : 'b');
     return m;

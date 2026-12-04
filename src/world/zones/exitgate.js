@@ -98,8 +98,8 @@ function build(kit) {
   updaters.push((dt) => {
     clock += dt; const p = playerPos(); if (!p) return; toLocal(kit, p, local);
     if (Math.hypot(local.x - DX, local.z - DZ) < 6) farewell(false);
-    if (havePrev && prev.z < WZ - 0.9 && local.z >= WZ - 0.9 && Math.abs(local.x) < 7) { if (local.x > 4) turn.push(); leave('walk'); }
-    if (havePrev && prev.z > WZ + 0.9 && local.z <= WZ + 0.9 && Math.abs(local.x) < 7 && clock - toldIn > 20) { toldIn = clock; const t = sim.services.ui && sim.services.ui.toast; if (t) t('This is the Exit Gate — visitors check in at the Main Gate on the south side. You may still walk in.'); }
+    if (havePrev && local.distanceTo(prev) < 3 && prev.z < WZ - 0.9 && local.z >= WZ - 0.9 && Math.abs(local.x) < 7) { if (local.x > 4) turn.push(); leave('walk'); }
+    if (havePrev && local.distanceTo(prev) < 3 && prev.z > WZ + 0.9 && local.z <= WZ + 0.9 && Math.abs(local.x) < 7 && clock - toldIn > 20) { toldIn = clock; const t = sim.services.ui && sim.services.ui.toast; if (t) t('This is the Exit Gate — visitors check in at the Main Gate on the south side. You may still walk in.'); }
     prev.copy(local); havePrev = true;
     barT += dt; let car = false; const tr = sim.services.traffic; const vs = tr && (tr.vehicles || (tr.list && tr.list()));
     if (Array.isArray(vs)) for (const v of vs) { const vp = v && (v.pos || v.position); if (!vp) continue; const q = toLocal(kit, vp.isVector3 ? vp : new THREE.Vector3(vp.x, vp.y || 0, vp.z)); if (Math.abs(q.x) < 4 && q.z < WZ + 2 && q.z > WZ - 12) car = true; }

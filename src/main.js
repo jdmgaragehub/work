@@ -94,6 +94,8 @@ async function boot() {
     }
     // V2 (B2): weather, wind, atmosphere + the HUD weather wheel (G, [ ])
     if (world) { tryService(sim, 'weather', () => require('./engine/weather.js').createWeather(sim, engine, world)); if (sim.services.weather) tryService(sim, 'weatherWheel', () => require('./ui/weatherwheel.js').installWeatherWheel(sim)); }
+    // V2 (B5): vehicles, traffic AI (left-hand traffic) and district pedestrians
+    if (world) tryService(sim, 'traffic', () => require('./traffic/index.js').createTraffic(sim, engine, world));
     await frame();
     progress(0.66, 'Dressing the Mohalla crowd…');
   }

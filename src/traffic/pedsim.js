@@ -18,7 +18,7 @@ function rngOf(seed) {
   let a = [...String(seed == null ? 'peds' : seed)].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-const LAT_MAX = 1.25; // lateral range on a 3.5 m sidewalk (keeps 0.5 m from the kerb / shop line)
+const LAT_MAX = 1.4; // lateral range on the 4 m sidewalk (keeps clear of the kerb / shop line)
 
 function createPedSim(net, opts = {}) {
   const rng = rngOf(opts.seed || 'peds');

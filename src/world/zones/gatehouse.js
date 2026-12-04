@@ -168,12 +168,12 @@ function build(kit) {
     // guard greeting when the player approaches from the street side
     if (Math.hypot(local.x - 12, local.z - 19) < 7 && local.z > WZ + 1) greet(false);
     // crossing the gate threshold inward → check-in (never blocking: skipping simply lets you in)
-    if (havePrev && prev.z > WZ + 0.9 && local.z <= WZ + 0.9 && Math.abs(local.x) < 9.2) {
+    if (havePrev && local.distanceTo(prev) < 3 && prev.z > WZ + 0.9 && local.z <= WZ + 0.9 && Math.abs(local.x) < 9.2) {
       const ped = Math.abs(local.x) > 6;
       if (ped) turn[local.x < 0 ? 0 : 1].push();
       if (!gate.checkedIn && !gate.busy && clock - lastWelcome > 4) { lastWelcome = clock; gate.checkIn({ via: 'turnstile' }); }
     }
-    if (havePrev && prev.z < WZ - 0.9 && local.z >= WZ - 0.9 && Math.abs(local.x) > 6 && Math.abs(local.x) < 9.2) turn[local.x < 0 ? 0 : 1].push();
+    if (havePrev && local.distanceTo(prev) < 3 && prev.z < WZ - 0.9 && local.z >= WZ - 0.9 && Math.abs(local.x) > 6 && Math.abs(local.x) < 9.2) turn[local.x < 0 ? 0 : 1].push();
     prev.copy(local); havePrev = true;
     // receptionist looks up when the player is at the desk
     if (recep.person && recep.person.setGaze) { const near = Math.hypot(local.x - DX, local.z - DZ) < 6; try { recep.person.setGaze(near ? p : null); } catch (e) { /* ignore */ } }

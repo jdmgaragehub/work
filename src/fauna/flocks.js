@@ -19,7 +19,7 @@ function flapMaterial(T, engine, opts = {}) {
 attribute float aWing; attribute vec3 aFlap; uniform float uTime;`).replace('#include <begin_vertex>', `#include <begin_vertex>
   { float ph = uTime * aFlap.x + aFlap.y; float a = sin(ph) * aFlap.z;
     ${opts.fish ? 'transformed.x += sin(ph - position.z * 6.) * aWing * aFlap.z * .12;' : `if (aWing != 0.) { float w = abs(aWing); float sd = sign(aWing); float ang = a * (0.6 + 0.5 * w); float r = abs(position.x);
-      transformed.x = sd * r * cos(ang); transformed.y = position.y + r * sin(ang); }`} } }`);
+      transformed.x = sd * r * cos(ang); transformed.y = position.y + r * sin(ang); }`} }`);
   };
   m.customProgramCacheKey = () => 'zehn-flap-' + (opts.fish ? 'f' : 'b') + (opts.vertexColors ? 'v' : '');
   return m;

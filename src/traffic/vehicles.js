@@ -196,7 +196,7 @@ function tube(T, B, a, b, r, o, seg = 6) {
 
 /* material presets */
 const P = {
-  paint: { m: 1, r: 0.32, mt: 0.35, cc: 1 },
+  paint: { m: 1, r: 0.34, mt: 0, cc: 1 },
   paintFlat: { m: 1, r: 0.55, mt: 0.05, cc: 0.4 },
   cloth: { m: 2, r: 0.9, mt: 0, dirt: false },
   black: { c: '#16171a', r: 0.6 },
@@ -622,11 +622,11 @@ function bodyMaterial(T, atlas, globals, opts = {}) {
   const uWet = (globals && globals.uWet) || { value: 0 };
   const uTime = (globals && globals.uTime) || { value: 0 };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uWet = uWet; s.uniforms.uTime = uTime;
+    s.uniforms.uTrWet = uWet;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 aMat; attribute float aDirt; attribute vec3 aPaint; attribute vec3 aCloth; attribute vec4 aInst;
-${opts.horse ? 'attribute float aLeg; uniform float uTime;' : ''}
+${opts.horse ? 'attribute float aLeg;' : ''}
 varying vec4 vMat; varying float vDirt; varying vec3 vWPos;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
 vMat = aMat;
@@ -644,12 +644,12 @@ if (aLeg > 0.5) { float ph = aInst.z + (aLeg < 2.5 ? 0.0 : 3.14159) + (mod(aLeg,
 vWPos = (modelMatrix * ${'vec4(transformed, 1.0)'}).xyz;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform float uWet; varying vec4 vMat; varying float vDirt; varying vec3 vWPos;
+uniform float uTrWet; varying vec4 vMat; varying float vDirt; varying vec3 vWPos;
 float vhash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.25, 0.19), clamp(vDirt * (0.6 + 0.4 * vhash(floor(vWPos * 9.0))), 0.0, 0.85));
-if (vMat.w > 0.5 && vMat.w < 1.5) { float fl = vhash(floor(vWPos * 260.0)); diffuseColor.rgb += step(0.985, fl) * 0.25 * vMat.y; }`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(vMat.x * mix(1.0, 0.55, uWet) + vDirt * 0.4, 0.04, 1.0);`)
+if (vMat.w > 0.5 && vMat.w < 1.5) { float fl = vhash(floor(vWPos * 260.0)); diffuseColor.rgb += step(0.985, fl) * 0.22 * vMat.z; }`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(vMat.x * mix(1.0, 0.55, uTrWet) + vDirt * 0.4, 0.04, 1.0);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = vMat.y;`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
@@ -724,4 +724,4 @@ function buildVehicleLibrary(THREE_, opts = {}) {
   };
 }
 
-module.exports = { buildVehicleLibrary, REG, PLATES, LAMP };
+module.exports = { buildVehicleLibrary, REG, PLATES, LAMP, makeBuilder, rbox, mergeList, bodyMaterial, P_PRESETS: P, tube };

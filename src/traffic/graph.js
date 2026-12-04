@@ -21,7 +21,7 @@
  * The district has no road to the roundabout in layout.ROADS, so a spur road 'chowkN' (main road → ring, width 9,
  * 1 lane each way) is added here (net.spurs) for the geometry owner; the chowk works as a turnaround.
  */
-const SW = 3.5;                 // sidewalk width (m) — centre line at road half-width + SW/2
+const SW = 4;                   // sidewalk width (m) — matches B4 roads.js SIDEWALK (centre line at road half-width + SW/2)
 const RING_LANE_INSET = 3.5;    // ring lane centre radius = ROUNDABOUT.radius − inset (carriageway outer edge = radius)
 const SPEED = { main: 13.9, minor: 11.1, ring: 7.5, turn: 6.0, straightConn: 10 };
 

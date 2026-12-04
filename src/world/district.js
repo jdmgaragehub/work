@@ -263,6 +263,8 @@ function buildDistrict(sim, engine, world, opts = {}) {
   }
   if (world) { world.district = handle; if (world.handles) world.handles.district = handle; }
 
+  // walking bounds: the controls clamp to a square (V1: ±230 m) — widen it to the district bounds
+  try { const c = sim.services && sim.services.controls; const B = layout.DISTRICT.bounds; if (c && typeof c.bounds === 'number') c.bounds = Math.max(c.bounds, Math.abs(B.minX), Math.abs(B.maxX), Math.abs(B.minZ), Math.abs(B.maxZ) - 5); } catch (e) { /* ignore */ }
   const signals = createSignals(layout); handle.signals = signals; if (world) world.signals = signals.list;
 
   let lastYield = (typeof performance !== 'undefined' ? performance.now() : Date.now());
