@@ -1,6 +1,6 @@
 # ZEHN — Facts and Sources (owned by A1, Research, Fact-Check & Ethics Reviewer)
 
-Canonical data: `src/data/facts.json` (91 facts). Case studies: `src/data/cases.json`. IPIP items: `src/data/ipip.json`.
+Canonical data: `src/data/facts.json` (99 facts; 8 V2 nature/animal/wellbeing facts added 2026-12-10 by B12/B1). Case studies: `src/data/cases.json`. IPIP items: `src/data/ipip.json`.
 Last full pass: **2026-11-14** (A1).
 
 ## 1. Rules the UI must follow
@@ -17,10 +17,10 @@ Last full pass: **2026-11-14** (A1).
 
 | Status | Count |
 |---|---|
-| verified | 64 |
+| verified | 72 |
 | must-verify | 26 |
 | disputed | 1 |
-| **total** | **91** |
+| **total** | **99** |
 
 Upgraded from the prompt's "must be verified by A1" list to `verified` in this pass (46): F-MIL-META, F-BURGER, F-BOBO, F-HARLOW, F-YD, F-STEVENS, F-POWERPOSE, F-FACEFB, F-FACEFB2, F-PERRY, F-GENOVESE, F-HM, F-GAGE, F-LITTLEALBERT, F-MILLER56, F-FLYNN, F-WCAG, F-HAUTUS, F-RW, F-HH, F-HICK, F-FITTS, F-WEBER, F-FECHNER, F-DRM, F-CRAIK, F-BP, F-GLANZER, F-POSNER, F-TREISMAN, F-RAYMOND, F-CHERRY, F-EKMAN, F-ERIKSEN, F-TK81, F-TK74, F-BARON, F-SLEEP, F-CIRC, F-CLOCK, F-SM71, F-EBB-REP, F-AIN-XC, F-BOND, F-WELLS, F-MHL-PK.
 
@@ -124,6 +124,15 @@ Still not verified (27): F-BAUMRIND, F-ASCH, F-NAS2014, F-BYS-MID, F-IPIP50, F-A
 
 Full caveats are in `facts.json` (`caveat` field); the UI must show the caveat wherever the fact is expanded.
 
+| F-ART | Attention Restoration Theory (ART): directed attention is a limited resource that tires with effortful use; settings that offer being away, soft fascination, extent and compatibility let it recover. Natural settings are proposed to be especially rich in these qualities. | Four restorative qualities: being away, fascination (soft), extent, compatibility | verified | mixed | Kaplan, R., & Kaplan, S. (1989). The Experience of Nature: A Psychological Perspective. Cambridge University Press; Kaplan, S. (1995). The restorative benefits of nature: Toward an integrative framework. Journal of Environmental Psychology, 15, 169-182. — https://doi.org/10.1016/0272-4944(95)90001-2 | 2026-12-10 |
+| F-SRT | Stress Recovery Theory (SRT, also psycho-evolutionary theory): unthreatening natural scenes evoke fast, largely automatic positive affect that reduces physiological stress arousal; in a laboratory study, people who watched nature videos after a stressful film recovered faster and more completely (self-report and physiology) than those who watched urban videos. | Recovery faster and more complete after natural than urban video exposure (self-report + physiological measures) | verified | mixed | Ulrich, R. S. (1983). Aesthetic and affective response to natural environment. In I. Altman & J. F. Wohlwill (Eds.), Behavior and the Natural Environment (pp. 85-125). Plenum; Ulrich, R. S., Simons, R. F., Losito, B. D., Fiorito, E., Miles, M. A., & Zelson, M. (1991). Stress recovery during exposure to natural and urban environments. Journal of Environmental Psychology, 11, 201-230. — https://psych.utah.edu/_resources/documents/psych4130/Ulrich%20et%20al_1991.pdf | 2026-12-10 |
+| F-BERMAN08 | Berman, Jonides & Kaplan (2008): in two experiments, a walk in an arboretum (vs. a walk along city streets) and, separately, viewing nature pictures (vs. urban pictures) improved directed-attention performance, measured with backwards digit span (and the Attention Network Task executive component in Study 2). | Nature > urban on backwards digit span after a walk (Study 1) and after picture viewing (Study 2); small samples | verified | mixed | Berman, M. G., Jonides, J., & Kaplan, S. (2008). The cognitive benefits of interacting with nature. Psychological Science, 19(12), 1207-1212. — https://doi.org/10.1111/j.1467-9280.2008.02225.x | 2026-12-10 |
+| F-AAI | Animal-assisted interventions (AAI: animal-assisted therapy, education and activities) show some promising short-term effects (e.g., on mood, anxiety or stress in some groups), but systematic reviews repeatedly describe the evidence as limited and mixed: small, often uncontrolled or self-selected samples, inconsistent terminology and reporting, and few large randomised trials. | Evidence mixed / low-to-moderate quality | verified | mixed | Santaniello, A., et al. (2020). Methodological and terminological issues in animal-assisted interventions: An umbrella review of systematic reviews. Animals, 10(5), 759; Stern, C., & Chur-Hansen, A. (2013). Methodological considerations in designing and evaluating animal-assisted interventions. Animals, 3(1), 127-141. — https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7277107/ | 2026-12-10 |
+| F-MINDFUL | Meta-analysis of randomised trials of meditation programmes (mainly mindfulness): moderate-strength evidence of small improvements in anxiety, depression and pain; low-strength evidence for stress/distress and mental-health quality of life; no evidence that meditation was better than active comparison treatments such as exercise or therapy. | Small effects: anxiety ES 0.38, depression ES 0.30 (8 weeks), pain ES 0.33; 47 trials, 3,515 participants | verified | robust | Goyal, M., et al. (2014). Meditation programs for psychological stress and well-being: A systematic review and meta-analysis. JAMA Internal Medicine, 174(3), 357-368. — https://pubmed.ncbi.nlm.nih.gov/24395196/ | 2026-12-10 |
+| F-ARTTHERAPY | WHO scoping review of over 3,000 studies: engagement with the arts (visual art, music, dance, drama, literature, crafts) is associated with better mental health and wellbeing and with prevention and management of some conditions, but the evidence ranges from small uncontrolled pilots to large cohorts and RCTs, so strength differs by outcome. | Over 3,000 studies reviewed; evidence quality varies by outcome | verified | mixed | Fancourt, D., & Finn, S. (2019). What is the evidence on the role of the arts in improving health and well-being? A scoping review. WHO Regional Office for Europe, Health Evidence Network synthesis report 67. — https://www.who.int/europe/publications/i/item/9789289054553 | 2026-12-10 |
+| F-MUSICWB | Meta-analyses of 104 randomised trials found that music interventions reduce stress-related outcomes, both physiological (e.g., heart rate) and psychological (self-reported stress/anxiety). | Physiological d = 0.38; psychological d = 0.55; 104 RCTs, 9,617 participants | verified | robust | de Witte, M., Spruit, A., van Hooren, S., Moonen, X., & Stams, G.-J. (2020). Effects of music interventions on stress-related outcomes: A systematic review and two meta-analyses. Health Psychology Review, 14(2), 294-324. — https://pubmed.ncbi.nlm.nih.gov/31167611/ | 2026-12-10 |
+| F-GARDEN | Meta-analysis of 22 case studies (published after 2001): gardening, including horticultural therapy, was associated with a range of health benefits such as lower depression and anxiety and higher life satisfaction and quality of life; the pooled positive effect remained after correcting for publication bias. | 22 studies; significant pooled positive effect (publication bias detected, effect remained after trim-and-fill) | verified | mixed | Soga, M., Gaston, K. J., & Yamaura, Y. (2017). Gardening is beneficial for health: A meta-analysis. Preventive Medicine Reports, 5, 92-99. — https://pubmed.ncbi.nlm.nih.gov/27981022/ | 2026-12-10 |
+
 ## 4. Verification method and limits
 
 - **Standard.** A fact is `verified` when A1 found the primary source (journal record, publisher/DOI page, author-hosted copy of the paper, official organisation page) **or** at least two independent reliable sources agreeing on the value. Study-guide sites, flashcards and blogs count as corroboration only, never alone.
@@ -179,6 +188,10 @@ Full caveats are in `facts.json` (`caveat` field); the UI must show the caveat w
 | 43 | Miller 1956 | PubMed 13310704, DOI 10.1037/h0043158 | F-MILLER56 verified |
 | 44 | Seed re-checks (OSC, Hagger, Le Texier, Simons & Chabris, Loftus & Palmer, Festinger & Carlsmith, Bridges, APA 3.0, HEC, OpenStax) | Confirmed except HEC and OpenStax (no result) | seed status retained; see §4 |
 | 45 | Claude model IDs | Not checkable (docs host unreachable); `claude-opus-5-5` matches the A1 agent's own model ID | F-MODELS must-verify |
+
+### V2 pass (2026-12-10, B12 with B1 duties)
+
+WebSearch checks: Berman et al. 2008 (PubMed 19121124; DOI 10.1111/j.1467-9280.2008.02225.x); Kaplan 1995 (UMich Deep Blue record, J Environ Psychol 15:169-182); Ulrich et al. 1991 (article PDF; design and direction; a later multi-site project notes no systematic replication); Ohly et al. 2016 and Stevenson et al. 2018 meta-analyses (replication status of nature-attention effects → **mixed**); AAI umbrella/systematic reviews (evidence **mixed**); Goyal et al. 2014 (PubMed 24395196); de Witte et al. 2020 (PubMed 31167611); Fancourt & Finn 2019 (WHO HEN report 67); Soga et al. 2017 (PubMed 27981022). A widely quoted "20%" nature-walk figure comes from a press release and is deliberately **not** stored. Open item: confirm the author list of the 2020 AAI umbrella review (F-AAI caveat).
 
 ## 6. Errors caught in the original prompt
 
