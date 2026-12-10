@@ -198,7 +198,7 @@ function makeFurMaterial(T, engine, spec, opts) {
     uPat2: { value: new T.Vector4(p('blaze'), p('dapple'), p('muzzle'), p('cheeks')) },
     uPat3: { value: new T.Vector4(p('wrinkles'), p('dorsal'), p('stripes3'), p('tailTip')) },
     uPat4: { value: new T.Vector4(p('earsDark'), p('patchesSmall'), p('muzzleDarkSoft'), 0) },
-    uFurLen: { value: rig.fur || 0.01 }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.004, Math.min(0.012, (rig.fur || 0.01) * 0.15 + 0.002)) },
+    uFurLen: { value: Math.min(rig.fur || 0.01, (rig.sh || 0.5) * 0.12) }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.004, Math.min(0.006, (rig.fur || 0.01) * 0.12 + 0.002)) },
     uSeed: { value: (opts.seed || 0) % 97 }, uWetF: { value: 0 }, uShake: { value: 0 },
     uTime: g.uTime || { value: 0 }, uFurWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
   };
@@ -285,7 +285,7 @@ function buildQuadruped(T, spec, opts = {}) {
   const pollP = neckP.clone().addScaledVector(nd, P.neck);
   const hd = V(T, 0, -Math.sin(headPitch), Math.cos(headPitch)); const hup = V(T, 0, Math.cos(headPitch), Math.sin(headPitch));
   const head = mkBone('head', neck2, pollP, pollP.clone().addScaledVector(hd, P.head), P.head * 0.25);
-  const Hl = P.head; const cw = Hl * 0.27 * P.skull, chh = Hl * 0.25 * P.skull;
+  const Hl = P.head; const cw = Hl * 0.27 * P.skull * (hoofed ? 0.85 : 1), chh = Hl * 0.25 * P.skull * (group === 'horse' ? 1.45 : hoofed ? 1.2 : 1);
   const hc = (t, down) => pollP.clone().addScaledVector(hd, t * Hl).addScaledVector(hup, -(down != null ? down : chh * 0.55));
   const jawP = hc(0.42, chh * 0.85);
   const jaw = mkBone('jaw', head, jawP, hc(1, chh * 0.7), Hl * 0.1);
@@ -372,7 +372,7 @@ function buildQuadruped(T, spec, opts = {}) {
   const headSecs = headProf.map(([t, rx, ry, dy]) => {
     const c = pollP.clone().addScaledVector(hd, t * Hl).addScaledVector(hup, -chh * 0.55 - (t > 1 - m ? (chh - mh) * 0.55 * Math.min(1, (t - (1 - m)) / Math.max(0.05, m)) : 0) + dy);
     const fm = t < 0.4 ? Math.max(1, P.mane * 0.8) : 0.5;
-    return { c, rx: rx + inflate(fm), ry: ry + inflate(fm), belly: 1 + jowl * (t > 0.4 ? 0.5 : 0), fur: fm, up: hup };
+    const jw = hoofed && t > 0.1 && t < 0.55 ? 1.35 : 1; return { c, rx: rx + inflate(fm), ry: ry + inflate(fm), belly: (1 + jowl * (t > 0.4 ? 0.5 : 0)) * jw, fur: fm, up: hup };
   });
   const headRange = Bd.loft(headSecs, { part: 2, bones: [B.head], radial: 16, loc: (t, ca, yy) => [ca, yy, t] });
   // reassign jaw weights (lower muzzle)

@@ -89,7 +89,7 @@ function buildBird(T, spec, opts = {}) {
   const eyeM = M('eye', b.eye || 0x0b0b0b, { clearcoat: 1, clearcoatRoughness: 0.05, roughness: 0.1 }); const eg = geo(new T.SphereGeometry(hr * 0.2, 10, 8));
   for (const sd of [1, -1]) { const e = new T.Mesh(eg, eyeM); e.position.set(sd * hr * 0.78, hr * 0.22, hr * 0.42); head.add(e); if (b.eye) { const p = new T.Mesh(eg, M('pupil', 0x050505, { clearcoat: 1 })); p.scale.setScalar(0.55); p.position.set(sd * hr * 0.12, 0, hr * 0.05); e.add(p); } }
   // beak: upper + lower (hinged)
-  const beakL = s * (b.beakLong ? 0.24 : spec.id.startsWith('macaw') ? 0.14 : b.swim ? 0.13 : b.wader ? 0.2 : spec.id === 'parakeet' || spec.id === 'cockatiel' ? 0.07 : 0.09);
+  const beakL = (b.ground && s > 0.7 ? 0.45 : 1) * s * (b.beakLong ? 0.24 : spec.id.startsWith('macaw') ? 0.14 : b.swim ? 0.13 : b.wader ? 0.2 : spec.id === 'parakeet' || spec.id === 'cockatiel' ? 0.07 : 0.09);
   const bm = M('beak', b.beak, { roughness: 0.45 }); const bm2 = M('beak2', b.beakDark ? 0x1c1c1c : b.beak, { roughness: 0.5 });
   const beakPivot = new T.Group(); beakPivot.position.set(0, -hr * 0.05, hr * 0.92); head.add(beakPivot);
   const parrot = spec.id.startsWith('macaw') || spec.id === 'parakeet' || spec.id === 'cockatiel';

@@ -97021,7 +97021,7 @@ function buildBird(T, spec, opts = {}) {
   const eyeM = M('eye', b.eye || 0x0b0b0b, { clearcoat: 1, clearcoatRoughness: 0.05, roughness: 0.1 }); const eg = geo(new T.SphereGeometry(hr * 0.2, 10, 8));
   for (const sd of [1, -1]) { const e = new T.Mesh(eg, eyeM); e.position.set(sd * hr * 0.78, hr * 0.22, hr * 0.42); head.add(e); if (b.eye) { const p = new T.Mesh(eg, M('pupil', 0x050505, { clearcoat: 1 })); p.scale.setScalar(0.55); p.position.set(sd * hr * 0.12, 0, hr * 0.05); e.add(p); } }
   // beak: upper + lower (hinged)
-  const beakL = s * (b.beakLong ? 0.24 : spec.id.startsWith('macaw') ? 0.14 : b.swim ? 0.13 : b.wader ? 0.2 : spec.id === 'parakeet' || spec.id === 'cockatiel' ? 0.07 : 0.09);
+  const beakL = (b.ground && s > 0.7 ? 0.45 : 1) * s * (b.beakLong ? 0.24 : spec.id.startsWith('macaw') ? 0.14 : b.swim ? 0.13 : b.wader ? 0.2 : spec.id === 'parakeet' || spec.id === 'cockatiel' ? 0.07 : 0.09);
   const bm = M('beak', b.beak, { roughness: 0.45 }); const bm2 = M('beak2', b.beakDark ? 0x1c1c1c : b.beak, { roughness: 0.5 });
   const beakPivot = new T.Group(); beakPivot.position.set(0, -hr * 0.05, hr * 0.92); head.add(beakPivot);
   const parrot = spec.id.startsWith('macaw') || spec.id === 'parakeet' || spec.id === 'cockatiel';
@@ -98489,7 +98489,7 @@ function makeFurMaterial(T, engine, spec, opts) {
     uPat2: { value: new T.Vector4(p('blaze'), p('dapple'), p('muzzle'), p('cheeks')) },
     uPat3: { value: new T.Vector4(p('wrinkles'), p('dorsal'), p('stripes3'), p('tailTip')) },
     uPat4: { value: new T.Vector4(p('earsDark'), p('patchesSmall'), p('muzzleDarkSoft'), 0) },
-    uFurLen: { value: rig.fur || 0.01 }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.004, Math.min(0.012, (rig.fur || 0.01) * 0.15 + 0.002)) },
+    uFurLen: { value: Math.min(rig.fur || 0.01, (rig.sh || 0.5) * 0.12) }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.004, Math.min(0.006, (rig.fur || 0.01) * 0.12 + 0.002)) },
     uSeed: { value: (opts.seed || 0) % 97 }, uWetF: { value: 0 }, uShake: { value: 0 },
     uTime: g.uTime || { value: 0 }, uFurWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
   };
@@ -98576,7 +98576,7 @@ function buildQuadruped(T, spec, opts = {}) {
   const pollP = neckP.clone().addScaledVector(nd, P.neck);
   const hd = V(T, 0, -Math.sin(headPitch), Math.cos(headPitch)); const hup = V(T, 0, Math.cos(headPitch), Math.sin(headPitch));
   const head = mkBone('head', neck2, pollP, pollP.clone().addScaledVector(hd, P.head), P.head * 0.25);
-  const Hl = P.head; const cw = Hl * 0.27 * P.skull, chh = Hl * 0.25 * P.skull;
+  const Hl = P.head; const cw = Hl * 0.27 * P.skull * (hoofed ? 0.85 : 1), chh = Hl * 0.25 * P.skull * (group === 'horse' ? 1.45 : hoofed ? 1.2 : 1);
   const hc = (t, down) => pollP.clone().addScaledVector(hd, t * Hl).addScaledVector(hup, -(down != null ? down : chh * 0.55));
   const jawP = hc(0.42, chh * 0.85);
   const jaw = mkBone('jaw', head, jawP, hc(1, chh * 0.7), Hl * 0.1);
@@ -98663,7 +98663,7 @@ function buildQuadruped(T, spec, opts = {}) {
   const headSecs = headProf.map(([t, rx, ry, dy]) => {
     const c = pollP.clone().addScaledVector(hd, t * Hl).addScaledVector(hup, -chh * 0.55 - (t > 1 - m ? (chh - mh) * 0.55 * Math.min(1, (t - (1 - m)) / Math.max(0.05, m)) : 0) + dy);
     const fm = t < 0.4 ? Math.max(1, P.mane * 0.8) : 0.5;
-    return { c, rx: rx + inflate(fm), ry: ry + inflate(fm), belly: 1 + jowl * (t > 0.4 ? 0.5 : 0), fur: fm, up: hup };
+    const jw = hoofed && t > 0.1 && t < 0.55 ? 1.35 : 1; return { c, rx: rx + inflate(fm), ry: ry + inflate(fm), belly: (1 + jowl * (t > 0.4 ? 0.5 : 0)) * jw, fur: fm, up: hup };
   });
   const headRange = Bd.loft(headSecs, { part: 2, bones: [B.head], radial: 16, loc: (t, ca, yy) => [ca, yy, t] });
   // reassign jaw weights (lower muzzle)
@@ -99212,7 +99212,7 @@ const SPECIES = {
     coat: C(0xc8742c, 0xf3eee4, 0x8a4a1d, { belly: 1, socks: 0.9, blaze: 0.8 }), temper: { shy: 0.15, social: 0.85, play: 0.85, calm: 0.5 },
     voice: { kind: 'dog', f0: 640, form: 1.45, style: 'sharp' },
     info: { latin: 'Canis familiaris', text: 'A small herding dog from Wales: very short legs on a long body, large upright ears, a fox-like face and a famously fluffy rear. Bred to move cattle by nipping at heels, so it is alert and bright.', verify: true } }),
-  pug: DOG({ name: 'Pug', rig: { sh: 0.3, len: 0.36, dep: 0.55, wid: 0.55, leg: 1.2, neck: 0.07, neckUp: 0.6, head: 0.17, muz: 0.1, muzW: 1, skull: 1.15, ear: 'fold', earS: 0.06, tail: 'tightcurl', tailL: 0.12, fur: 0.012, mane: 1, eyeS: 1.35, jowl: 0.4 },
+  pug: DOG({ name: 'Pug', rig: { sh: 0.3, len: 0.36, dep: 0.6, wid: 0.6, leg: 1.45, neck: 0.06, neckUp: 0.7, head: 0.15, muz: 0.06, muzW: 1.35, skull: 1.5, ear: 'fold', earS: 0.06, tail: 'tightcurl', tailL: 0.12, fur: 0.012, mane: 1, eyeS: 1.35, jowl: 0.4 },
     coat: C(0xd8b48a, 0xe6cba7, 0x1c1714, { muzzle: 1, wrinkles: 1, earsDark: 1 }), temper: { shy: 0.1, social: 0.95, play: 0.6, calm: 0.75 },
     voice: { kind: 'dog', f0: 560, form: 1.3, style: 'snort' },
     info: { latin: 'Canis familiaris', text: 'A compact toy breed with a short, flat, wrinkled face, large dark eyes and a tightly curled tail. Its short muzzle means it tires and overheats easily, so it needs shade and gentle play.', verify: true } }),
@@ -99234,36 +99234,36 @@ const SPECIES = {
     info: { latin: 'Canis familiaris', text: 'A friendly retriever with a short, dense coat (black, yellow or chocolate) and a thick "otter" tail used as a rudder when swimming. Widely trained as an assistance dog.', verify: true } }),
 
   /* ------------------------------------------------------------------ cats */
-  cat_ginger: CAT({ name: 'Ginger tabby cat', rig: { sh: 0.25, len: 0.4, dep: 0.42, wid: 0.32, leg: 0.8, neck: 0.07, neckUp: 0.6, head: 0.11, muz: 0.25, muzW: 0.75, skull: 1, ear: 'cat', earS: 0.045, tail: 'cat', tailL: 0.3, fur: 0.012, mane: 1, cat: true, eyeColor: [0xc9a43a, 0xc9a43a] },
+  cat_ginger: CAT({ name: 'Ginger tabby cat', rig: { sh: 0.25, len: 0.4, dep: 0.42, wid: 0.32, leg: 0.8, neck: 0.07, neckUp: 0.6, head: 0.1, muz: 0.2, muzW: 0.85, skull: 1.18, ear: 'cat', earS: 0.053, tail: 'cat', tailL: 0.3, fur: 0.012, mane: 1, cat: true, eyeColor: [0xc9a43a, 0xc9a43a] },
     coat: C(0xd88a3e, 0xf0c48a, 0xa4521f, { stripes: 1, belly: 0.6 }), temper: { shy: 0.3, social: 0.6, play: 0.7, calm: 0.6 },
     voice: { kind: 'cat', f0: 620 }, info: { latin: 'Felis catus', text: 'A domestic cat with an orange mackerel or classic tabby coat; most ginger cats are male because the orange colour gene is carried on the X chromosome.', verify: true } }),
-  cat_siamese: CAT({ name: 'Siamese cat', rig: { sh: 0.25, len: 0.42, dep: 0.38, wid: 0.28, leg: 0.75, neck: 0.08, neckUp: 0.6, head: 0.11, muz: 0.32, muzW: 0.65, skull: 0.85, ear: 'cat', earS: 0.055, tail: 'cat', tailL: 0.32, fur: 0.006, mane: 1, cat: true, eyeColor: [0x4f8fe0, 0x4f8fe0] },
+  cat_siamese: CAT({ name: 'Siamese cat', rig: { sh: 0.25, len: 0.42, dep: 0.38, wid: 0.28, leg: 0.75, neck: 0.08, neckUp: 0.6, head: 0.1, muz: 0.2, muzW: 0.85, skull: 1.18, ear: 'cat', earS: 0.063, tail: 'cat', tailL: 0.32, fur: 0.006, mane: 1, cat: true, eyeColor: [0x4f8fe0, 0x4f8fe0] },
     coat: C(0xeadfca, 0xf6efe2, 0x4a3226, { points: 1 }), temper: { shy: 0.2, social: 0.9, play: 0.8, calm: 0.4 },
     voice: { kind: 'cat', f0: 720, talky: 1 }, info: { latin: 'Felis catus', text: 'A slender breed with a pale body, darker "points" on the face, ears, legs and tail, and blue eyes. The point pattern comes from a temperature-sensitive enzyme: cooler body parts grow darker fur. Famously chatty.', verify: true } }),
-  cat_persian: CAT({ name: 'Persian cat', rig: { sh: 0.25, len: 0.4, dep: 0.5, wid: 0.38, leg: 0.9, neck: 0.05, neckUp: 0.6, head: 0.12, muz: 0.08, muzW: 1, skull: 1.15, ear: 'catsmall', earS: 0.03, tail: 'brush', tailL: 0.24, fur: 0.07, mane: 1.6, cat: true, eyeColor: [0xc8742a, 0xc8742a], eyeS: 1.2 },
+  cat_persian: CAT({ name: 'Persian cat', rig: { sh: 0.25, len: 0.4, dep: 0.5, wid: 0.38, leg: 0.9, neck: 0.05, neckUp: 0.6, head: 0.11, muz: 0.08, muzW: 1, skull: 1.3, ear: 'catsmall', earS: 0.035, tail: 'brush', tailL: 0.24, fur: 0.045, mane: 1.4, cat: true, eyeColor: [0xc8742a, 0xc8742a], eyeS: 1.2 },
     coat: C(0xefe9df, 0xf7f3ec, 0xc9bca8, { belly: 0.3 }), temper: { shy: 0.4, social: 0.6, play: 0.25, calm: 0.95 },
     voice: { kind: 'cat', f0: 560 }, info: { latin: 'Felis catus', text: 'A long-haired breed with a round face, short muzzle and a very thick coat that needs daily grooming. Typically calm and quiet.', verify: true } }),
-  cat_black: CAT({ name: 'Black cat', rig: { sh: 0.25, len: 0.4, dep: 0.42, wid: 0.3, leg: 0.8, neck: 0.07, neckUp: 0.6, head: 0.11, muz: 0.26, muzW: 0.72, skull: 1, ear: 'cat', earS: 0.047, tail: 'cat', tailL: 0.31, fur: 0.01, mane: 1, cat: true, eyeColor: [0xbfbf2e, 0xbfbf2e] },
+  cat_black: CAT({ name: 'Black cat', rig: { sh: 0.25, len: 0.4, dep: 0.42, wid: 0.3, leg: 0.8, neck: 0.07, neckUp: 0.6, head: 0.1, muz: 0.2, muzW: 0.85, skull: 1.18, ear: 'cat', earS: 0.055, tail: 'cat', tailL: 0.31, fur: 0.01, mane: 1, cat: true, eyeColor: [0xbfbf2e, 0xbfbf2e] },
     coat: C(0x151313, 0x1d1a19, 0x0d0c0c), temper: { shy: 0.45, social: 0.5, play: 0.6, calm: 0.6 },
     voice: { kind: 'cat', f0: 640 }, info: { latin: 'Felis catus', text: 'A domestic cat with a solid black coat and usually gold or green eyes. In some cultures black cats are considered lucky; they are as friendly as any other cat.', verify: true } }),
-  cat_coon: CAT({ name: 'Maine Coon-style longhair', rig: { sh: 0.3, len: 0.52, dep: 0.45, wid: 0.32, leg: 0.95, neck: 0.08, neckUp: 0.6, head: 0.13, muz: 0.32, muzW: 0.85, skull: 0.95, ear: 'tufted', earS: 0.06, tail: 'brush', tailL: 0.38, fur: 0.05, mane: 2, cat: true, eyeColor: [0x9fae3a, 0x9fae3a] },
+  cat_coon: CAT({ name: 'Maine Coon-style longhair', rig: { sh: 0.3, len: 0.52, dep: 0.45, wid: 0.32, leg: 0.95, neck: 0.08, neckUp: 0.6, head: 0.1, muz: 0.2, muzW: 0.85, skull: 1.18, ear: 'tufted', earS: 0.068, tail: 'brush', tailL: 0.36, fur: 0.035, mane: 1.8, cat: true, eyeColor: [0x9fae3a, 0x9fae3a] },
     coat: C(0x6c5641, 0xd8c7ad, 0x2e231a, { stripes: 1, belly: 0.8 }), temper: { shy: 0.15, social: 0.8, play: 0.6, calm: 0.85 },
     voice: { kind: 'cat', f0: 820, trill: 1 }, info: { latin: 'Felis catus', text: 'A large, sturdy longhair with a shaggy ruff, tufted ears and a long bushy tail; often called a "gentle giant". It chirps and trills more than it meows.', verify: true } }),
 
   /* ------------------------------------------------------------------ horses */
-  marwari: HORSE({ name: 'Marwari horse', rig: { sh: 1.55, len: 1.5, dep: 0.42, wid: 0.32, leg: 0.95, neck: 0.75, neckUp: 0.95, head: 0.58, muz: 0.55, muzW: 0.6, skull: 0.5, ear: 'marwari', earS: 0.16, tail: 'horse', tailL: 0.75, fur: 0.004, mane: 1, hoof: true, hindHock: true, maneHair: 0x1a1210 },
+  marwari: HORSE({ name: 'Marwari horse', rig: { sh: 1.55, len: 1.5, dep: 0.42, wid: 0.32, leg: 0.95, neck: 0.75, neckUp: 0.95, head: 0.6, muz: 0.55, muzW: 0.75, skull: 0.8, ear: 'marwari', earS: 0.16, tail: 'horse', tailL: 0.75, fur: 0.004, mane: 1, hoof: true, hindHock: true, maneHair: 0x1a1210 },
     coat: C(0x6a3a1c, 0x8a5634, 0x1a1210, { points: 0.9, blaze: 0.9 }), temper: { shy: 0.15, social: 0.75, play: 0.3, calm: 0.85 },
     voice: { kind: 'horse', f0: 520 }, info: { latin: 'Equus caballus', text: 'A hardy riding horse from the Marwar region of Rajasthan, India, best known for ear tips that curve inward until they nearly touch. Historically a cavalry horse; tough in heat and on sand.', verify: true } }),
-  arabian: HORSE({ name: 'Arabian horse (grey)', rig: { sh: 1.5, len: 1.42, dep: 0.42, wid: 0.31, leg: 0.9, neck: 0.75, neckUp: 1.0, head: 0.52, muz: 0.55, muzW: 0.55, skull: 0.55, dished: 1, ear: 'horse', earS: 0.13, tail: 'horse', tailL: 0.75, tailHigh: 1, fur: 0.004, mane: 1, hoof: true, hindHock: true, maneHair: 0xd8d6d0 },
+  arabian: HORSE({ name: 'Arabian horse (grey)', rig: { sh: 1.5, len: 1.42, dep: 0.42, wid: 0.31, leg: 0.9, neck: 0.75, neckUp: 1.0, head: 0.54, muz: 0.5, muzW: 0.68, skull: 0.85, dished: 1, ear: 'horse', earS: 0.13, tail: 'horse', tailL: 0.75, tailHigh: 1, fur: 0.004, mane: 1, hoof: true, hindHock: true, maneHair: 0xd8d6d0 },
     coat: C(0xbdbcb8, 0xe6e5e1, 0x5d5c5a, { dapple: 1, muzzleDarkSoft: 1 }), temper: { shy: 0.25, social: 0.8, play: 0.4, calm: 0.65 },
     voice: { kind: 'horse', f0: 560 }, info: { latin: 'Equus caballus', text: 'An ancient desert breed with a dished face, large eyes, an arched neck and a high-carried tail. Grey Arabians are born dark and lighten with age.', verify: true } }),
-  thoroughbred: HORSE({ name: 'Thoroughbred (bay)', rig: { sh: 1.63, len: 1.58, dep: 0.4, wid: 0.29, leg: 0.88, neck: 0.8, neckUp: 0.85, head: 0.6, muz: 0.55, muzW: 0.55, skull: 0.5, ear: 'horse', earS: 0.14, tail: 'horse', tailL: 0.8, fur: 0.003, mane: 1, hoof: true, hindHock: true, maneHair: 0x120c0a },
+  thoroughbred: HORSE({ name: 'Thoroughbred (bay)', rig: { sh: 1.63, len: 1.58, dep: 0.4, wid: 0.29, leg: 0.88, neck: 0.8, neckUp: 0.85, head: 0.62, muz: 0.55, muzW: 0.7, skull: 0.78, ear: 'horse', earS: 0.14, tail: 'horse', tailL: 0.8, fur: 0.003, mane: 1, hoof: true, hindHock: true, maneHair: 0x120c0a },
     coat: C(0x7a3d1c, 0x9a5a30, 0x140d0a, { points: 1, socks: 0.25 }), temper: { shy: 0.3, social: 0.7, play: 0.4, calm: 0.55 },
     voice: { kind: 'horse', f0: 500 }, info: { latin: 'Equus caballus', text: 'A tall, fine-boned breed developed for racing, with long legs and a deep chest. "Bay" means a reddish-brown body with black mane, tail and lower legs.', verify: true } }),
-  pinto: HORSE({ name: 'Pinto horse', rig: { sh: 1.5, len: 1.48, dep: 0.44, wid: 0.33, leg: 0.98, neck: 0.72, neckUp: 0.9, head: 0.57, muz: 0.55, muzW: 0.6, skull: 0.5, ear: 'horse', earS: 0.13, tail: 'horse', tailL: 0.75, fur: 0.004, mane: 1, hoof: true, hindHock: true, maneHair: 0x3a2416 },
+  pinto: HORSE({ name: 'Pinto horse', rig: { sh: 1.5, len: 1.48, dep: 0.44, wid: 0.33, leg: 0.98, neck: 0.72, neckUp: 0.9, head: 0.6, muz: 0.55, muzW: 0.75, skull: 0.8, ear: 'horse', earS: 0.13, tail: 'horse', tailL: 0.75, fur: 0.004, mane: 1, hoof: true, hindHock: true, maneHair: 0x3a2416 },
     coat: C(0xf0ece4, 0xf6f3ee, 0x5a321c, { patches: 1 }), temper: { shy: 0.1, social: 0.85, play: 0.4, calm: 0.85 },
     voice: { kind: 'horse', f0: 520 }, info: { latin: 'Equus caballus', text: '"Pinto" describes a colour pattern, not a breed: large patches of white and another colour. Every pinto\'s pattern is unique.', verify: true } }),
-  pony: HORSE({ name: 'Pony', habitat: 'petting', ride: false, rig: { sh: 1.1, len: 1.1, dep: 0.46, wid: 0.36, leg: 1.1, neck: 0.5, neckUp: 0.85, head: 0.45, muz: 0.5, muzW: 0.65, skull: 0.58, ear: 'horse', earS: 0.1, tail: 'horse', tailL: 0.6, fur: 0.02, mane: 1, hoof: true, hindHock: true, maneHair: 0xe8d3a6 },
+  pony: HORSE({ name: 'Pony', habitat: 'petting', ride: false, rig: { sh: 1.1, len: 1.1, dep: 0.46, wid: 0.36, leg: 1.1, neck: 0.5, neckUp: 0.85, head: 0.45, muz: 0.5, muzW: 0.8, skull: 0.9, ear: 'horse', earS: 0.1, tail: 'horse', tailL: 0.6, fur: 0.02, mane: 1, hoof: true, hindHock: true, maneHair: 0xe8d3a6 },
     coat: C(0x9c5428, 0xbd7a46, 0x6b3417, { blaze: 1 }), speeds: { walk: 1.2, trot: 2.8, canter: 4.6, gallop: 7.5 }, temper: { shy: 0.05, social: 0.9, play: 0.4, calm: 0.95 },
     voice: { kind: 'horse', f0: 700 }, info: { latin: 'Equus caballus', text: 'A small horse under about 14.2 hands (147 cm) at the withers, with a thick mane and coat and a reputation for being clever and sturdy. This one lives in the petting corner.', verify: true } }),
 
@@ -127885,7 +127885,7 @@ module.exports = { id, build };
 
 });
 
-window.__ZEHN_BUILD__ = {"built":"2026-12-10T16:05:27.300Z","modules":156};
+window.__ZEHN_BUILD__ = {"built":"2026-12-10T16:45:37.338Z","modules":156};
 __require('', 'src/main.js');
 })();
 </script>
