@@ -45,14 +45,14 @@ class Builder {
     }
     for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < N; k++) {
       const a = rings[i][k], b = rings[i][(k + 1) % N], c = rings[i + 1][k], d = rings[i + 1][(k + 1) % N];
-      this.idx.push(a, c, b, b, c, d);
+      this.idx.push(a, b, c, b, d, c);
     }
     // caps
     const cap = (ring, s, flip) => {
       const c = s.c; const ci = this.pos.length / 3; this.pos.push(c.x, c.y, c.z); this.uv.push(0, flip ? along : 0);
       const L0 = this.loc.slice(ring[0] * 3, ring[0] * 3 + 3); this.loc.push(0, 0, L0[2]); this.part.push(s.part != null ? s.part : o.part); this.fur.push(o.capFur != null ? o.capFur : (s.fur != null ? s.fur : 1));
       this._skin(c, s.bones || o.bones, s.boneW);
-      for (let k = 0; k < N; k++) { const a = ring[k], b = ring[(k + 1) % N]; if (flip) this.idx.push(ci, a, b); else this.idx.push(ci, b, a); }
+      for (let k = 0; k < N; k++) { const a = ring[k], b = ring[(k + 1) % N]; if (flip) this.idx.push(ci, b, a); else this.idx.push(ci, a, b); }
     };
     if (o.capStart !== false) cap(rings[0], secs[0], false);
     if (o.capEnd !== false) cap(rings[rings.length - 1], secs[secs.length - 1], true);
@@ -198,7 +198,7 @@ function makeFurMaterial(T, engine, spec, opts) {
     uPat2: { value: new T.Vector4(p('blaze'), p('dapple'), p('muzzle'), p('cheeks')) },
     uPat3: { value: new T.Vector4(p('wrinkles'), p('dorsal'), p('stripes3'), p('tailTip')) },
     uPat4: { value: new T.Vector4(p('earsDark'), p('patchesSmall'), p('muzzleDarkSoft'), 0) },
-    uFurLen: { value: rig.fur || 0.01 }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.0015, Math.min(0.006, (rig.fur || 0.01) * 0.08 + 0.0012)) },
+    uFurLen: { value: rig.fur || 0.01 }, uBreath: { value: 0 }, uDensity: { value: 1 / Math.max(0.004, Math.min(0.012, (rig.fur || 0.01) * 0.15 + 0.002)) },
     uSeed: { value: (opts.seed || 0) % 97 }, uWetF: { value: 0 }, uShake: { value: 0 },
     uTime: g.uTime || { value: 0 }, uFurWet: g.uWet || { value: 0 }, uWindSpeed: g.uWindSpeed || { value: 0 }, uWindDir: g.uWindDir || { value: new T.Vector2(1, 0) },
   };
@@ -416,7 +416,7 @@ function buildQuadruped(T, spec, opts = {}) {
       if (lg.front) r = (t < 0.35 ? W * 0.2 * (1 - t * 1.2) + sh * 0.035 : t < 0.6 ? sh * 0.04 : sh * 0.03) * thick;
       else r = (t < 0.45 ? W * 0.26 * (1 - t * 1.4) + sh * 0.04 : t < 0.65 ? sh * 0.035 : sh * 0.028) * thick;
       if (hoofed) r *= t > 0.7 ? 0.85 : 1;
-      const fm = (P.feather && t > 0.2 && t < 0.7 ? 1.6 : t > 0.75 ? 0.5 : 1);
+      const fm = (P.feather && t > 0.2 && t < 0.7 ? 1.4 : t > 0.3 ? 0.3 : 0.8);
       secs.push({ c: V(T, lg.x * (1 + (t < 0.2 ? 0.15 * (1 - t / 0.2) : 0)), y, lg.z + (t < 0.3 && !lg.front ? -W * 0.08 * (1 - t / 0.3) : 0)), rx: r + inflate(fm), ry: r * (lg.front ? 1.15 : 1.35) + inflate(fm), fur: fm, up: V(T, 0, 0, 1) });
     }
     Bd.loft(secs, { part: 5, bones: [lg.ui, lg.li, lg.fi, lg.front ? B.chest : B.pelvis], radial: 10, capStart: false, loc: (t, ca, yy) => [ca, yy, t] });
@@ -587,7 +587,7 @@ function buildQuadruped(T, spec, opts = {}) {
         fz *= 1 - lie;
       }
       const hipY = lg.y + root.position.y + (lg.front ? -lg.z * Math.sin(root.rotation.x) : -lg.z * Math.sin(root.rotation.x));
-      let dx = fz + (lg.front ? 0 : -legLen * 0.04), dy = (fy + lg.c) - hipY;
+      let dx = fz + (lg.front ? 0 : -legLen * 0.04), dy = (fy + lg.c) - hipY * 0.94;
       if (!lg.front) dy += sit * legLen * 0.25;
       const [hA, kA] = G.twoBoneIK(lg.a, lg.b, dx, dy, lg.bend);
       const base = lg.front ? chest : pelvis;

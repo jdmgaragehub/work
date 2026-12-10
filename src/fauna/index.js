@@ -106,7 +106,7 @@ function createFauna(sim, engine, world) {
     const an = { id, uid: 'fauna:' + q.speciesId + ':' + id, species: q.speciesId, spec, kind: spec.kind, habitat: q.habitatId, name: NAMES[(id * 7 + BH.hash(q.speciesId)) % NAMES.length], rnd: BH.mulberry(BH.hash(seed + ':' + q.speciesId + ':' + id)), pos: new THREE.Vector3(), yaw: 0, speed: 0, state: 'wander', path: null, pathI: 0, target: null, stuck: BH.createStuck(4), visible: true, lod: 0, frame: id, sndT: 10 + Math.random() * 30, beakNotes: null, center: new THREE.Vector3() };
     an.brain = BH.createBrain(spec, seed + ':' + an.uid);
     if (spec.kind === 'quad') {
-      an.rig = buildQuadruped(THREE, spec, { engine, seed: id * 13, shells: env.tier === 'low' ? 0 : 12 });
+      an.rig = buildQuadruped(THREE, spec, { engine, seed: id * 13, shells: 12 });
       an.size = an.rig.height;
     } else {
       an.rig = buildBird(THREE, spec, { engine });
@@ -544,7 +544,7 @@ function createFauna(sim, engine, world) {
     for (const an of animals) {
       an.frame++;
       const dist = an.pos.distanceTo(cam);
-      an.visible = dist < (an.kind === 'bird' ? 140 : 190);
+      an.visible = dist < (an.kind === 'bird' ? 140 : 190) && (!svc.studio || svc.studio === an);
       an.rig.group.visible = an.visible;
       if (!an.visible) { if ((an.frame & 15) === 0) { try { an.kind === 'quad' ? quadUpdate(an, dt * 16, t) : birdUpdate(an, dt * 16); } catch (e) { /* ignore */ } } continue; }
       const skip = dist > 70 ? 3 : dist > 35 ? 2 : 1; an.acc = (an.acc || 0) + dt;
@@ -555,7 +555,7 @@ function createFauna(sim, engine, world) {
           if (!an.frozen) quadUpdate(an, ddt, t);
           an.rig.group.position.copy(an.pos); an.rig.group.rotation.y = an.yaw; an.rig.group.updateMatrixWorld(true);
           an.rig.anim(ddt, t, an.drv || {});
-          if (an.rig.setShells) an.rig.setShells(dist < 9 ? maxShell : dist < 20 ? Math.min(maxShell, 8) : dist < 40 ? Math.min(maxShell, 4) : 0);
+          if (an.rig.setShells) an.rig.setShells(dist < 9 ? maxShell : dist < 20 ? Math.min(maxShell, 8) : dist < 40 && tier !== 'low' ? Math.min(maxShell, 4) : 0);
         } else {
           if (!an.frozen) birdUpdate(an, ddt);
           an.rig.group.position.copy(an.pos); an.rig.group.rotation.y = an.yaw; an.rig.group.updateMatrixWorld(true);
