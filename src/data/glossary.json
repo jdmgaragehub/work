@@ -5356,5 +5356,212 @@
   "week": 16,
   "domain": "Methods",
   "ur": "انٹرویو"
+ },
+ {
+  "term": "Attention Restoration Theory",
+  "def": "The Kaplans' theory that effortful directed attention tires with use and recovers in settings offering being away, soft fascination, extent and compatibility — often natural settings.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Directed attention",
+  "def": "Effortful, voluntary focus that suppresses distractions; the resource ART says becomes fatigued.",
+  "week": 12,
+  "domain": "Cog",
+  "ur": "مرکوز توجہ"
+ },
+ {
+  "term": "Directed attention fatigue",
+  "def": "The tired state after prolonged effortful focus, marked by distractibility, irritability and more errors.",
+  "week": 12,
+  "domain": "Cog"
+ },
+ {
+  "term": "Soft fascination",
+  "def": "Gentle, effortless interest (moving leaves, clouds, water) that holds attention while leaving room for reflection.",
+  "week": 12,
+  "domain": "Cog"
+ },
+ {
+  "term": "Being away",
+  "def": "An ART quality: a sense of psychological distance from everyday demands, not necessarily physical distance.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Extent (ART)",
+  "def": "An ART quality: a setting feels like a coherent \"whole other world\" rich enough to occupy the mind.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Compatibility (ART)",
+  "def": "An ART quality: the fit between what a setting offers and what the person wants or needs to do there.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Stress Recovery Theory",
+  "def": "Ulrich's theory that unthreatening natural scenes evoke fast positive feelings and reduce physiological stress arousal.",
+  "week": 12,
+  "domain": "Bio/Applied"
+ },
+ {
+  "term": "Restorative environment",
+  "def": "A setting that helps people recover depleted attention or reduce stress.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Environmental psychology",
+  "def": "The study of how physical settings — natural and built — and people influence each other.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "ماحولیاتی نفسیات"
+ },
+ {
+  "term": "Biophilia hypothesis",
+  "def": "The proposal that humans have an evolved tendency to seek connection with nature and other living things.",
+  "week": 12,
+  "domain": "Bio/Applied"
+ },
+ {
+  "term": "Green exercise",
+  "def": "Physical activity carried out in natural settings, such as walking in a park or gardening.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Sustained Attention to Response Task",
+  "def": "SART: a go/no-go task where people respond to frequent digits and withhold for a rare target digit; errors index lapses of sustained attention.",
+  "week": 12,
+  "domain": "Cog/Methods"
+ },
+ {
+  "term": "Commission error",
+  "def": "Responding when you should have withheld (e.g., pressing on the no-go digit in the SART).",
+  "week": 12,
+  "domain": "Cog/Methods"
+ },
+ {
+  "term": "Change score",
+  "def": "A participant's post-test score minus their pre-test score; used to compare improvement between groups.",
+  "week": 12,
+  "domain": "Methods"
+ },
+ {
+  "term": "Human–animal interaction",
+  "def": "The study of relationships between people and animals and their effects on both.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "انسان اور جانور کا تعلق"
+ },
+ {
+  "term": "Animal-assisted intervention",
+  "def": "Any planned use of animals in health, education or social care; includes therapy, education and activities.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Animal-assisted therapy",
+  "def": "A goal-directed intervention led by a trained professional in which an animal is part of the treatment plan.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Animal-assisted activity",
+  "def": "Informal, recreational visits with animals (e.g., a therapy-dog drop-in) without specific treatment goals.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Animal-assisted education",
+  "def": "Planned use of animals to support learning goals, such as children reading aloud to a calm dog.",
+  "week": 12,
+  "domain": "Applied/Dev"
+ },
+ {
+  "term": "Animal welfare",
+  "def": "The physical and mental state of an animal; good welfare means health, appropriate food, comfort, natural behaviour and freedom from fear or distress.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "جانوروں کی فلاح"
+ },
+ {
+  "term": "Satiety",
+  "def": "The feeling of fullness after eating that reduces the motivation to eat more.",
+  "week": 12,
+  "domain": "Bio",
+  "ur": "سیری"
+ },
+ {
+  "term": "Overfeeding",
+  "def": "Giving an animal more food than it needs; harmful to health, which is why ZEHN's full animals refuse food.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "حد سے زیادہ کھلانا"
+ },
+ {
+  "term": "One-group pretest–posttest design",
+  "def": "A design that measures one group before and after a treatment with no control group; changes may be due to expectancy, time or regression to the mean.",
+  "week": 12,
+  "domain": "Methods"
+ },
+ {
+  "term": "Mindfulness",
+  "def": "Paying attention on purpose to present-moment experience, without judgement.",
+  "week": 15,
+  "domain": "Applied",
+  "ur": "ذہن آگاہی"
+ },
+ {
+  "term": "Wellbeing",
+  "def": "A broad state of feeling good and functioning well, including positive emotions, life satisfaction, meaning and good relationships.",
+  "week": 15,
+  "domain": "Applied",
+  "ur": "فلاح و بہبود"
+ },
+ {
+  "term": "Savouring",
+  "def": "Deliberately noticing and prolonging positive experiences.",
+  "week": 15,
+  "domain": "Applied"
+ },
+ {
+  "term": "Paced breathing",
+  "def": "Slowing the breath to a steady rhythm (often with a visual guide) to reduce arousal.",
+  "week": 15,
+  "domain": "Bio/Applied"
+ },
+ {
+  "term": "Horticultural therapy",
+  "def": "Use of gardening and plant-based activities, guided by a trained practitioner, to reach therapeutic goals.",
+  "week": 15,
+  "domain": "Applied",
+  "ur": "باغبانی کے ذریعے علاج"
+ },
+ {
+  "term": "Art therapy",
+  "def": "A form of psychotherapy in which a qualified art therapist uses art-making to help clients reach therapeutic goals.",
+  "week": 15,
+  "domain": "Applied"
+ },
+ {
+  "term": "Music intervention",
+  "def": "Any planned use of music listening or music-making to influence health or wellbeing; music therapy is delivered by a qualified music therapist.",
+  "week": 15,
+  "domain": "Applied"
+ },
+ {
+  "term": "Evidence grade",
+  "def": "A summary of how strong and consistent the research behind a claim is (e.g., consistent, mixed, under verification).",
+  "week": 16,
+  "domain": "Methods"
+ },
+ {
+  "term": "Winner's curse",
+  "def": "The tendency for the first published estimate of an effect, especially from a small study, to be larger than the true effect.",
+  "week": 16,
+  "domain": "Methods"
  }
 ]

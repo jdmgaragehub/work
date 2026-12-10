@@ -404,16 +404,20 @@
    ],
    "panels": [
     "emotion",
-    "health"
+    "health",
+    "restorative",
+    "animals"
    ],
-   "mechanic": "FACS face lab; HPA-axis simulator",
+   "mechanic": "FACS face lab; HPA-axis simulator; Grove nature walk & mini-zoo (V2)",
    "zone": "clinic",
    "mission": "M12",
    "missionTitle": "Read the Face",
    "quizSet": "Q12",
    "tourBeats": [
     "T23",
-    "T24"
+    "T24",
+    "T34",
+    "T35"
    ],
    "apa": [
     "1.1",
@@ -421,10 +425,14 @@
    ],
    "domain": "Bio/Social",
    "hec": [
-    "S6 Positive Psychology"
+    "S6 Positive Psychology",
+    "S4 Environmental Psychology",
+    "S5 Health and Sports Psychology"
    ],
    "paradigms": [
-    "face_recognition"
+    "face_recognition",
+    "nature_restoration",
+    "mood_after_animal_contact"
    ]
   },
   {
@@ -504,16 +512,19 @@
     "psychopathology",
     "therapy",
     "crosscultural",
-    "positive"
+    "positive",
+    "wellbeing"
    ],
-   "mechanic": "Clinic sessions with simulated clients",
+   "mechanic": "Clinic sessions with simulated clients; café mindful tea & wellbeing pavilion (V2)",
    "zone": "clinic",
    "mission": "M15",
    "missionTitle": "First Session",
    "quizSet": "Q15",
    "tourBeats": [
     "T29",
-    "T30"
+    "T30",
+    "T36",
+    "T37"
    ],
    "apa": [
     "4.1",
@@ -548,7 +559,8 @@
    "quizSet": "Q16",
    "tourBeats": [
     "T31",
-    "T32"
+    "T32",
+    "T38"
    ],
    "apa": [
     "2.2",

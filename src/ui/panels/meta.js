@@ -1,5 +1,5 @@
 'use strict';
-/** Panel metadata (39 panels, 6 rails) — generated from docs/ARCHITECTURE.md §2. Every panel header shows APA + domain + HEC tags (G2). */
+/** Panel metadata (42 panels, 6 rails; 40–42 added in V2 by B12) — generated from docs/ARCHITECTURE.md §2. Every panel header shows APA + domain + HEC tags (G2). */
 const PANELS = [
  {
   "n": 1,
@@ -468,6 +468,42 @@ const PANELS = [
   "icon": "⚙️",
   "hec": "S3 Ethics in Psychology",
   "ur": "ترتیبات"
+ },
+ {
+  "n": 40,
+  "id": "restorative",
+  "title": "Restorative Environments & Nature",
+  "week": "12",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "rail": "lifespan",
+  "icon": "🌳",
+  "hec": "S4 Environmental Psychology",
+  "ur": "فطرت اور سکون"
+ },
+ {
+  "n": 41,
+  "id": "animals",
+  "title": "Human–Animal Interaction",
+  "week": "12",
+  "apa": "2.1",
+  "domain": "Applied",
+  "rail": "lifespan",
+  "icon": "🐕",
+  "hec": "S5 Health and Sports Psychology",
+  "ur": "انسان اور جانور"
+ },
+ {
+  "n": 42,
+  "id": "wellbeing",
+  "title": "Wellbeing Activities",
+  "week": "15",
+  "apa": "1.4",
+  "domain": "Applied",
+  "rail": "practice",
+  "icon": "🍵",
+  "hec": "S6 Positive Psychology",
+  "ur": "فلاح و بہبود"
  }
 ];
 const RAILS = [{id:"foundations",title:"Foundations",weeks:"1–3"},{id:"brain",title:"Brain & Mind",weeks:"4–7"},{id:"thinking",title:"Learning & Thinking",weeks:"8–10"},{id:"lifespan",title:"Lifespan & Self",weeks:"11–13"},{id:"practice",title:"People & Practice",weeks:"14–16"},{id:"system",title:"System",weeks:""}];

@@ -23,6 +23,8 @@ const EVENT_CATALOGUE = [
   'client:session:end', 'quiz:answer', 'tour:beat', 'journey:step', 'export:done', 'report:generated', 'replication:run',
   'builder:save', 'face:au', 'neuron:spike', 'glossary:lookup', 'crisis:detected', 'quality:change', 'mission:complete',
   'badge:earned', 'week:set',
+  // V2 (B12 missions): world events from docs/V2_CONTRACTS.md
+  'gate:checkin', 'gate:checkout', 'animal:fed', 'animal:petted', 'activity:done', 'weather:change', 'area:enter', 'camera:view', 'drone:state',
 ];
 /** Events the game itself emits; never fed back into mission/stat tallies (avoids loops). */
 const SELF_EVENTS = new Set(['mission:complete', 'mission:progress', 'badge:earned', 'xp:gain', 'level:up', 'scorecard:update', 'missions:unlocked', 'state:restored', 'leaderboard:submit']);

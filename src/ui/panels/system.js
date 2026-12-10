@@ -663,9 +663,10 @@ function missions(body, api) {
   body.appendChild(grid);
   for (const t of tracks.filter((x) => x !== 'core')) {
     const ms = all.filter((m) => m.track === t);
-    const det = h('details', { open: electivesOpen && t === tracks.find((x) => x !== 'core') }, h('summary', null, `Elective track: ${t} (${ms.filter((m) => st(m.id).done).length}/${ms.length}) ${electivesOpen ? '' : '— locked until week 16 is complete'}`));
+    const free = ms.every((m) => !m.unlockAfterWeek); // V2 world missions (track 'v2') are open from the start
+    const det = h('details', { open: free || (electivesOpen && t === tracks.find((x) => x !== 'core' && x !== 'v2')) }, h('summary', null, free ? `Living-world missions (${ms.filter((m) => st(m.id).done).length}/${ms.length}) — open now` : `Elective track: ${t} (${ms.filter((m) => st(m.id).done).length}/${ms.length}) ${electivesOpen ? '' : '— locked until week 16 is complete'}`));
     const g = h('div', { class: 'grid2' });
-    for (const m of ms) g.appendChild(mcard(m, !electivesOpen));
+    for (const m of ms) g.appendChild(mcard(m, !free && !electivesOpen));
     det.appendChild(g);
     body.appendChild(det);
   }

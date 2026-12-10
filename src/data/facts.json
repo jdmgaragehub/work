@@ -1090,5 +1090,101 @@
   "confidence": "must-verify",
   "replication": "n/a",
   "caveat": "claude-opus-5-5 matches the model ID of the agent session that wrote this file; sonnet/haiku IDs NOT confirmed (docs not reachable). A7 must keep the model field user-editable."
+ },
+ {
+  "id": "F-ART",
+  "claim": "Attention Restoration Theory (ART): directed attention is a limited resource that tires with effortful use; settings that offer being away, soft fascination, extent and compatibility let it recover. Natural settings are proposed to be especially rich in these qualities.",
+  "value": "Four restorative qualities: being away, fascination (soft), extent, compatibility",
+  "unit": "theory",
+  "source": "Kaplan, R., & Kaplan, S. (1989). The Experience of Nature: A Psychological Perspective. Cambridge University Press; Kaplan, S. (1995). The restorative benefits of nature: Toward an integrative framework. Journal of Environmental Psychology, 15, 169-182.",
+  "doi_or_url": "https://doi.org/10.1016/0272-4944(95)90001-2",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Theory statement verified against Kaplan (1995) (University of Michigan Deep Blue record; journal 15:169-182). Tests of the theory are mixed: meta-analyses (Ohly et al., 2016; Stevenson et al., 2018) find the clearest benefits on demanding working-memory tasks, with small samples and heterogeneous outcomes."
+ },
+ {
+  "id": "F-SRT",
+  "claim": "Stress Recovery Theory (SRT, also psycho-evolutionary theory): unthreatening natural scenes evoke fast, largely automatic positive affect that reduces physiological stress arousal; in a laboratory study, people who watched nature videos after a stressful film recovered faster and more completely (self-report and physiology) than those who watched urban videos.",
+  "value": "Recovery faster and more complete after natural than urban video exposure (self-report + physiological measures)",
+  "unit": "finding",
+  "source": "Ulrich, R. S. (1983). Aesthetic and affective response to natural environment. In I. Altman & J. F. Wohlwill (Eds.), Behavior and the Natural Environment (pp. 85-125). Plenum; Ulrich, R. S., Simons, R. F., Losito, B. D., Fiorito, E., Miles, M. A., & Zelson, M. (1991). Stress recovery during exposure to natural and urban environments. Journal of Environmental Psychology, 11, 201-230.",
+  "doi_or_url": "https://psych.utah.edu/_resources/documents/psych4130/Ulrich%20et%20al_1991.pdf",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Design and direction confirmed from the 1991 article text and secondary summaries (Hartig et al., 2003). A later multi-site project noted the 1991 study had never been systematically replicated; treat effect size as uncertain. Volume/page from citation records."
+ },
+ {
+  "id": "F-BERMAN08",
+  "claim": "Berman, Jonides & Kaplan (2008): in two experiments, a walk in an arboretum (vs. a walk along city streets) and, separately, viewing nature pictures (vs. urban pictures) improved directed-attention performance, measured with backwards digit span (and the Attention Network Task executive component in Study 2).",
+  "value": "Nature > urban on backwards digit span after a walk (Study 1) and after picture viewing (Study 2); small samples",
+  "unit": "finding",
+  "source": "Berman, M. G., Jonides, J., & Kaplan, S. (2008). The cognitive benefits of interacting with nature. Psychological Science, 19(12), 1207-1212.",
+  "doi_or_url": "https://doi.org/10.1111/j.1467-9280.2008.02225.x",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Citation verified via PubMed 19121124. Replication status: meta-analyses (Ohly et al., 2016, J Toxicol Environ Health B; Stevenson et al., 2018) report positive pooled effects for digit span backwards but note small studies, heterogeneity and possible bias; single-study results do not always replicate. A frequently quoted \"20%\" figure comes from a press release, not this file - do not quote it."
+ },
+ {
+  "id": "F-AAI",
+  "claim": "Animal-assisted interventions (AAI: animal-assisted therapy, education and activities) show some promising short-term effects (e.g., on mood, anxiety or stress in some groups), but systematic reviews repeatedly describe the evidence as limited and mixed: small, often uncontrolled or self-selected samples, inconsistent terminology and reporting, and few large randomised trials.",
+  "value": "Evidence mixed / low-to-moderate quality",
+  "unit": "evidence grade",
+  "source": "Santaniello, A., et al. (2020). Methodological and terminological issues in animal-assisted interventions: An umbrella review of systematic reviews. Animals, 10(5), 759; Stern, C., & Chur-Hansen, A. (2013). Methodological considerations in designing and evaluating animal-assisted interventions. Animals, 3(1), 127-141.",
+  "doi_or_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7277107/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Grade summarises several reviews (umbrella review 2020; dog-assisted intervention reviews 2022-2025). AAI is an adjunct, not a replacement for evidence-based treatment; animal welfare (IAHAIO guidance) is part of good practice. Author list of the 2020 umbrella review: verify before citing in print."
+ },
+ {
+  "id": "F-MINDFUL",
+  "claim": "Meta-analysis of randomised trials of meditation programmes (mainly mindfulness): moderate-strength evidence of small improvements in anxiety, depression and pain; low-strength evidence for stress/distress and mental-health quality of life; no evidence that meditation was better than active comparison treatments such as exercise or therapy.",
+  "value": "Small effects: anxiety ES 0.38, depression ES 0.30 (8 weeks), pain ES 0.33; 47 trials, 3,515 participants",
+  "unit": "effect size (vs. nonspecific active control)",
+  "source": "Goyal, M., et al. (2014). Meditation programs for psychological stress and well-being: A systematic review and meta-analysis. JAMA Internal Medicine, 174(3), 357-368.",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/24395196/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "robust",
+  "caveat": "Numbers from the PubMed abstract. \"Robust\" here means small effects seen consistently across trials, not large or curative effects; few trials blinded outcome assessors. Mindfulness is not a substitute for clinical care."
+ },
+ {
+  "id": "F-ARTTHERAPY",
+  "claim": "WHO scoping review of over 3,000 studies: engagement with the arts (visual art, music, dance, drama, literature, crafts) is associated with better mental health and wellbeing and with prevention and management of some conditions, but the evidence ranges from small uncontrolled pilots to large cohorts and RCTs, so strength differs by outcome.",
+  "value": "Over 3,000 studies reviewed; evidence quality varies by outcome",
+  "unit": "evidence grade",
+  "source": "Fancourt, D., & Finn, S. (2019). What is the evidence on the role of the arts in improving health and well-being? A scoping review. WHO Regional Office for Europe, Health Evidence Network synthesis report 67.",
+  "doi_or_url": "https://www.who.int/europe/publications/i/item/9789289054553",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Scoping review: maps evidence, does not pool effect sizes. Many arts studies are correlational (people who do arts may differ in other ways). Art therapy delivered by a qualified therapist is different from casual painting."
+ },
+ {
+  "id": "F-MUSICWB",
+  "claim": "Meta-analyses of 104 randomised trials found that music interventions reduce stress-related outcomes, both physiological (e.g., heart rate) and psychological (self-reported stress/anxiety).",
+  "value": "Physiological d = 0.38; psychological d = 0.55; 104 RCTs, 9,617 participants",
+  "unit": "Cohen's d",
+  "source": "de Witte, M., Spruit, A., van Hooren, S., Moonen, X., & Stams, G.-J. (2020). Effects of music interventions on stress-related outcomes: A systematic review and two meta-analyses. Health Psychology Review, 14(2), 294-324.",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/31167611/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "robust",
+  "caveat": "Values from the PubMed abstract (d = .380 physiological, .545 psychological). Interventions and populations differ widely; effects are short-term stress reduction, not treatment of mental disorders."
+ },
+ {
+  "id": "F-GARDEN",
+  "claim": "Meta-analysis of 22 case studies (published after 2001): gardening, including horticultural therapy, was associated with a range of health benefits such as lower depression and anxiety and higher life satisfaction and quality of life; the pooled positive effect remained after correcting for publication bias.",
+  "value": "22 studies; significant pooled positive effect (publication bias detected, effect remained after trim-and-fill)",
+  "unit": "evidence grade",
+  "source": "Soga, M., Gaston, K. J., & Yamaura, Y. (2017). Gardening is beneficial for health: A meta-analysis. Preventive Medicine Reports, 5, 92-99.",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/27981022/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Many included studies were small and not randomised; publication bias was detected. Gardening also adds exercise, sunlight and social contact, so the active ingredient is unclear."
  }
 ]

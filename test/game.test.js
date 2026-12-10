@@ -50,11 +50,12 @@ test('missionProgress replays an event log (M01)', () => {
   assert.equal(L.missionProgress(m01, log.slice(0, 4)).done, false);
 });
 
-test('all 44 missions use catalogued events with valid counts', () => {
-  assert.equal(missions.length, 44);
+test('all 44 V1 + 6 V2 missions use catalogued events with valid counts', () => {
+  assert.equal(missions.length, 50);
   assert.deepEqual(L.validateMissions(missions), []);
   assert.equal(missions.filter(L.isCore).length, 16);
-  assert.ok(missions.filter((m) => !L.isCore(m)).every((m) => m.unlockAfterWeek === 16));
+  assert.ok(missions.filter((m) => !L.isCore(m) && m.track !== 'v2').every((m) => m.unlockAfterWeek === 16));
+  assert.ok(missions.filter((m) => m.track === 'v2').every((m) => L.isUnlocked(m, {}, missions)), 'V2 world missions are open from the start');
 });
 
 test('every mission is completable by synthesising its objective events', () => {

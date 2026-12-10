@@ -10,4 +10,5 @@ module.exports = [
   load(() => require('./practice_a.js'), 'practice_a'),     // social, io, psychopathology
   load(() => require('./practice_b.js'), 'practice_b'),     // therapy, crosscultural, positive, replication
   load(() => require('./system.js'), 'system'),             // builder, export, report, cases, missions, quiz, aiethics, present, settings
+  load(() => require('./v2.js'), 'v2'),                     // B12: restorative, animals, wellbeing
 ];

@@ -87,6 +87,8 @@
     "title": "Stress and Health",
     "text": "When a situation is appraised as threatening, the HPA axis and the sympathetic nervous system prepare the body to respond. Short-term activation can help, but long-lasting stress is linked to poorer health. Coping, social support and sleep all shape how stress affects us." },
 
+  {"id":"T34","week":12,"zone":"grove","view":"aerial","panel":"restorative","title":"The Forest Garden","text":"Trees, a lake, a waterfall and soft sounds: the Grove is built to test two theories. Attention Restoration Theory says gentle fascination lets tired directed attention recover; Stress Recovery Theory says calm nature lowers stress quickly. The evidence is mixed — run the nature restoration experiment and judge for yourself."},
+  {"id":"T35","week":12,"zone":"district","view":"front","panel":"animals","title":"The Commercial Road","text":"Horns, signs and crowds demand effortful attention. In the nature restoration study this road is the comparison walk. Nearby in the Grove, the mini zoo lets you study human–animal interaction — gently, with the animals free to walk away."},
   { "id": "T25", "week": 13, "zone": "library", "view": "inside", "panel": "personality",
     "title": "The Test-Construction Studio",
     "text": "Trait models describe personality along broad dimensions such as the Big Five. ZEHN uses public-domain IPIP items, and your results are for learning only, not a diagnosis. Compare your profile with the simulated class distribution." },
@@ -108,6 +110,8 @@
     "title": "The First Session",
     "text": "A first session covers consent, confidentiality and its limits before any problem is explored. Skills such as open questions, affirmations, reflections and summaries help clients feel heard. Culture shapes how people describe distress and what help they seek." },
 
+  {"id":"T36","week":15,"zone":"cafe","view":"inside","panel":"wellbeing","title":"The Chai Café","text":"Hold a warm cup and take a 60-second mindful tea moment. Mindfulness research shows small but consistent benefits; the Wellbeing Activities panel grades each activity by its evidence."},
+  {"id":"T37","week":15,"zone":"pavilion","view":"inside","panel":"wellbeing","title":"The Wellbeing Pavilion","text":"Painting, chess, yoga and a gardening plot. People here are doing ordinary, enjoyable activities — not receiving treatment. Ask which ingredient of each activity might help: rest, absorption, movement, or company."},
   { "id": "T31", "week": 16, "zone": "library", "view": "exhibit", "panel": "replication",
     "title": "Replication and Open Science",
     "text": "Large replication projects have found that some published effects are smaller than first reported or do not repeat. Preregistration, open data and larger samples help make findings more trustworthy. Every replication you run here reports an honest outcome." },
@@ -115,6 +119,7 @@
     "title": "The Poster Hall",
     "text": "Science is not finished until it is communicated. Turn your analysis into an APA-style results paragraph and a poster. Then defend it, including the limitations." },
 
+  {"id":"T38","week":16,"zone":"gatehouse","view":"front","panel":"settings","title":"The Main Gate","text":"Every visit begins and ends here: check in at reception and check out when you leave. The exit reminds you to save — ZEHN never saves for you."},
   { "id": "T33", "week": 16, "zone": "courtyard", "view": "aerial", "panel": "present",
     "title": "Graduation in the Courtyard",
     "text": "You have walked from the history of psychology to running your own replications. Every building you visited holds a lab you can return to and a mission you can extend. Elective tracks in clinical, cognitive neuroscience, developmental, educational, forensic, health and I-O psychology are now open." }

@@ -17,11 +17,11 @@ Default plan (§6.1). Override by supplying reference/COURSE_OUTLINE.txt and run
 | 9 | Memory (Ch. 8 Memory) | Memory Lab, Eyewitness Room | Memory palace; eyewitness street (`library`) | M09 "Palace of Loci" | Q09 (21) | T17, T18 | `serial_position`, `brown_peterson`, `levels_processing`, `drm`, `misinformation`, `nback`, `memory_palace` | 2.1, 1.4 | Cog | S3 Cognitive Psychology |
 | 10 | Thinking, language, intelligence (Ch. 7 Thinking and Intelligence) | Cognition & Language, Intelligence & Testing | 3D mental-rotation bench; Tower of Hanoi (`explab`) | M10 "Rotate & Reason" | Q10 (21) | T19, T20 | `mental_rotation`, `hanoi`, `wason`, `framing`, `anchoring` | 2.1 | Cog/IndDiff | S3 Cognitive Psychology |
 | 11 | Lifespan development (Ch. 9 Lifespan Development) | Development | One-way-mirror suite (`childdev`) | M11 "Code the Strange Situation" | Q11 (21) | T21, T22 | `conservation`, `false_belief` | 1.2 | Dev | S4 Developmental Psychology |
-| 12 | Motivation, emotion, stress & health (Ch. 10 Motivation and Emotion; Ch. 14 Stress, Lifestyle, and Health) | Motivation & Emotion, Health & Stress | FACS face lab; HPA-axis simulator (`clinic`) | M12 "Read the Face" | Q12 (21) | T23, T24 | `face_recognition` | 1.1, 3.3 | Bio/Social | S6 Positive Psychology |
+| 12 | Motivation, emotion, stress & health (Ch. 10 Motivation and Emotion; Ch. 14 Stress, Lifestyle, and Health) | Motivation & Emotion, Health & Stress, Restorative Environments & Nature, Human–Animal Interaction | FACS face lab; HPA-axis simulator; Grove nature walk & mini-zoo (V2) (`clinic`) | M12 "Read the Face" | Q12 (36) | T23, T24, T34, T35 | `face_recognition`, `nature_restoration`, `mood_after_animal_contact` | 1.1, 3.3 | Bio/Social | S6 Positive Psychology; S4 Environmental Psychology; S5 Health and Sports Psychology |
 | 13 | Personality & testing (Ch. 11 Personality) | Personality, Psychometrics | Test-construction studio (`library`) | M13 "Build a Reliable Scale" | Q13 (21) | T25, T26 | `ipip_big5` | 2.4, 1.2 | IndDiff | S2 Theories of Personality; S4 Psychological Testing |
 | 14 | Social & I-O psychology (Ch. 12 Social Psychology; Ch. 13 Industrial-Organizational Psychology) | Social Psychology, I-O Psychology | Mohalla crowd simulation; Asch room (`mohalla`) | M14 "The Silent Crowd" | Q14 (21) | T27, T28 | `asch`, `prisoners_dilemma` | 1.1, 3.2 | Social | S3 Social Psychology; S3 I-O Psychology |
-| 15 | Disorders, therapy, counselling, culture (Ch. 15 Psychological Disorders; Ch. 16 Therapy and Treatment) | Psychopathology (Simulated), Therapies & Counselling, Cross-Cultural & Indigenous, Positive Psychology | Clinic sessions with simulated clients (`clinic`) | M15 "First Session" | Q15 (21) | T29, T30 | — (clinic sessions) | 4.1, 3.2 | IndDiff/Applied | S4 Psychopathology; S5 Clinical Psychology; S6 Counseling Psychology; S5 Cross-Cultural Psychology |
-| 16 | Inferential statistics, replication, open science, capstone (Ch. 2 Psychological Research) | Statistics Workbench, Replication & Open Science, APA Report Generator, AI in Psychology & Ethics, Present & Report | Poster hall defence (`library`) | M16 "Replicate or Retract" | Q16 (21) | T31, T32 | `stroop`, `misinformation` | 2.2, 4.2, 5.2 | Methods | S5 Data Analysis; S8 Psychology & Emerging Technologies; S8 Capstone |
+| 15 | Disorders, therapy, counselling, culture (Ch. 15 Psychological Disorders; Ch. 16 Therapy and Treatment) | Psychopathology (Simulated), Therapies & Counselling, Cross-Cultural & Indigenous, Positive Psychology, Wellbeing Activities | Clinic sessions with simulated clients; café mindful tea & wellbeing pavilion (V2) (`clinic`) | M15 "First Session" | Q15 (31) | T29, T30, T36, T37 | — (clinic sessions) | 4.1, 3.2 | IndDiff/Applied | S4 Psychopathology; S5 Clinical Psychology; S6 Counseling Psychology; S5 Cross-Cultural Psychology |
+| 16 | Inferential statistics, replication, open science, capstone (Ch. 2 Psychological Research) | Statistics Workbench, Replication & Open Science, APA Report Generator, AI in Psychology & Ethics, Present & Report | Poster hall defence (`library`) | M16 "Replicate or Retract" | Q16 (26) | T31, T32, T38 | `stroop`, `misinformation` | 2.2, 4.2, 5.2 | Methods | S5 Data Analysis; S8 Psychology & Emerging Technologies; S8 Capstone |
 
 ## Whole-degree module map (HEC 2025 model scheme)
 
@@ -81,6 +81,9 @@ Specialisation elective tracks (4 missions each, unlocked after week 16): Clinic
 | 37 | AI in Psychology & Ethics | 16 | 3.1 | CHI | S8 Psychology & Emerging Technologies | system |
 | 38 | Present & Report | 16 | 4.2 | — | S8 Capstone | system |
 | 39 | Session, Safety & Settings | — | 5.1 | — | S3 Ethics in Psychology | system |
+| 40 | Restorative Environments & Nature | 12 | 1.4 | Cog/Applied | S4 Environmental Psychology | lifespan |
+| 41 | Human–Animal Interaction | 12 | 2.1 | Applied | S5 Health and Sports Psychology | lifespan |
+| 42 | Wellbeing Activities | 15 | 1.4 | Applied | S6 Positive Psychology | practice |
 
 ## APA 3.0 outcome coverage
 
@@ -89,17 +92,17 @@ Specialisation elective tracks (4 missions each, unlocked after week 16): Clinic
 | 1.1 Describe key concepts, principles and overarching themes | Biopsychology, Brain & Cases, Consciousness & Sleep, Perception & Illusions, Learning Lab, Motivation & Emotion, Social Psychology | 89 |
 | 1.2 Develop a working knowledge of psychology content domains | Course Map, Intelligence & Testing, Development, Personality | 32 |
 | 1.3 Describe applications that employ discipline-based problem solving | History & Schools | 10 |
-| 1.4 Apply psychological content to everyday life | Eyewitness Room, I-O Psychology, Psychopathology (Simulated), Case Studies | 15 |
+| 1.4 Apply psychological content to everyday life | Eyewitness Room, I-O Psychology, Psychopathology (Simulated), Case Studies, Restorative Environments & Nature, Wellbeing Activities | 30 |
 | 1.5 Apply psychological perspectives | Perspectives Lens | 11 |
-| 2.1 Use scientific reasoning to interpret behaviour | Sensation & Psychophysics, Attention Lab, Memory Lab, Cognition & Language, Assessment & Quiz | 66 |
+| 2.1 Use scientific reasoning to interpret behaviour | Sensation & Psychophysics, Attention Lab, Memory Lab, Cognition & Language, Assessment & Quiz, Human–Animal Interaction | 67 |
 | 2.2 Demonstrate psychology information literacy / research design | Research Methods Lab, Replication & Open Science, Experiment Builder | 21 |
 | 2.3 Engage in innovative and integrative thinking and problem solving | — | 0 |
-| 2.4 Interpret, design and evaluate psychological research (incl. statistics) | Statistics Workbench, Signal Detection, Psychometrics | 57 |
-| 3.1 Apply ethical standards to evaluate psychological science and practice | Ethics Board (IRB), AI in Psychology & Ethics | 10 |
+| 2.4 Interpret, design and evaluate psychological research (incl. statistics) | Statistics Workbench, Signal Detection, Psychometrics | 69 |
+| 3.1 Apply ethical standards to evaluate psychological science and practice | Ethics Board (IRB), AI in Psychology & Ethics | 11 |
 | 3.2 Build and enhance interpersonal relationships / diversity | Cross-Cultural & Indigenous | 5 |
 | 3.3 Adopt values that build community at local, national and global levels | Health & Stress, Positive Psychology | 10 |
 | 4.1 Demonstrate effective writing / interpersonal communication | Therapies & Counselling | 9 |
-| 4.2 Exhibit effective presentation skills | APA Report Generator, Present & Report | 1 |
+| 4.2 Exhibit effective presentation skills | APA Report Generator, Present & Report | 2 |
 | 4.3 Interact effectively with others | — | 0 |
 | 4.4 Use technology effectively | Data Export | 0 |
 | 5.1 Apply psychological content and skills to career goals | Session, Safety & Settings | 0 |

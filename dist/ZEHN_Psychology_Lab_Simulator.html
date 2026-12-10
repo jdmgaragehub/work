@@ -65932,16 +65932,20 @@ module.exports = {
    ],
    "panels": [
     "emotion",
-    "health"
+    "health",
+    "restorative",
+    "animals"
    ],
-   "mechanic": "FACS face lab; HPA-axis simulator",
+   "mechanic": "FACS face lab; HPA-axis simulator; Grove nature walk & mini-zoo (V2)",
    "zone": "clinic",
    "mission": "M12",
    "missionTitle": "Read the Face",
    "quizSet": "Q12",
    "tourBeats": [
     "T23",
-    "T24"
+    "T24",
+    "T34",
+    "T35"
    ],
    "apa": [
     "1.1",
@@ -65949,10 +65953,14 @@ module.exports = {
    ],
    "domain": "Bio/Social",
    "hec": [
-    "S6 Positive Psychology"
+    "S6 Positive Psychology",
+    "S4 Environmental Psychology",
+    "S5 Health and Sports Psychology"
    ],
    "paradigms": [
-    "face_recognition"
+    "face_recognition",
+    "nature_restoration",
+    "mood_after_animal_contact"
    ]
   },
   {
@@ -66032,16 +66040,19 @@ module.exports = {
     "psychopathology",
     "therapy",
     "crosscultural",
-    "positive"
+    "positive",
+    "wellbeing"
    ],
-   "mechanic": "Clinic sessions with simulated clients",
+   "mechanic": "Clinic sessions with simulated clients; café mindful tea & wellbeing pavilion (V2)",
    "zone": "clinic",
    "mission": "M15",
    "missionTitle": "First Session",
    "quizSet": "Q15",
    "tourBeats": [
     "T29",
-    "T30"
+    "T30",
+    "T36",
+    "T37"
    ],
    "apa": [
     "4.1",
@@ -66076,7 +66087,8 @@ module.exports = {
    "quizSet": "Q16",
    "tourBeats": [
     "T31",
-    "T32"
+    "T32",
+    "T38"
    ],
    "apa": [
     "2.2",
@@ -70009,6 +70021,102 @@ module.exports = [
   "confidence": "must-verify",
   "replication": "n/a",
   "caveat": "claude-opus-5-5 matches the model ID of the agent session that wrote this file; sonnet/haiku IDs NOT confirmed (docs not reachable). A7 must keep the model field user-editable."
+ },
+ {
+  "id": "F-ART",
+  "claim": "Attention Restoration Theory (ART): directed attention is a limited resource that tires with effortful use; settings that offer being away, soft fascination, extent and compatibility let it recover. Natural settings are proposed to be especially rich in these qualities.",
+  "value": "Four restorative qualities: being away, fascination (soft), extent, compatibility",
+  "unit": "theory",
+  "source": "Kaplan, R., & Kaplan, S. (1989). The Experience of Nature: A Psychological Perspective. Cambridge University Press; Kaplan, S. (1995). The restorative benefits of nature: Toward an integrative framework. Journal of Environmental Psychology, 15, 169-182.",
+  "doi_or_url": "https://doi.org/10.1016/0272-4944(95)90001-2",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Theory statement verified against Kaplan (1995) (University of Michigan Deep Blue record; journal 15:169-182). Tests of the theory are mixed: meta-analyses (Ohly et al., 2016; Stevenson et al., 2018) find the clearest benefits on demanding working-memory tasks, with small samples and heterogeneous outcomes."
+ },
+ {
+  "id": "F-SRT",
+  "claim": "Stress Recovery Theory (SRT, also psycho-evolutionary theory): unthreatening natural scenes evoke fast, largely automatic positive affect that reduces physiological stress arousal; in a laboratory study, people who watched nature videos after a stressful film recovered faster and more completely (self-report and physiology) than those who watched urban videos.",
+  "value": "Recovery faster and more complete after natural than urban video exposure (self-report + physiological measures)",
+  "unit": "finding",
+  "source": "Ulrich, R. S. (1983). Aesthetic and affective response to natural environment. In I. Altman & J. F. Wohlwill (Eds.), Behavior and the Natural Environment (pp. 85-125). Plenum; Ulrich, R. S., Simons, R. F., Losito, B. D., Fiorito, E., Miles, M. A., & Zelson, M. (1991). Stress recovery during exposure to natural and urban environments. Journal of Environmental Psychology, 11, 201-230.",
+  "doi_or_url": "https://psych.utah.edu/_resources/documents/psych4130/Ulrich%20et%20al_1991.pdf",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Design and direction confirmed from the 1991 article text and secondary summaries (Hartig et al., 2003). A later multi-site project noted the 1991 study had never been systematically replicated; treat effect size as uncertain. Volume/page from citation records."
+ },
+ {
+  "id": "F-BERMAN08",
+  "claim": "Berman, Jonides & Kaplan (2008): in two experiments, a walk in an arboretum (vs. a walk along city streets) and, separately, viewing nature pictures (vs. urban pictures) improved directed-attention performance, measured with backwards digit span (and the Attention Network Task executive component in Study 2).",
+  "value": "Nature > urban on backwards digit span after a walk (Study 1) and after picture viewing (Study 2); small samples",
+  "unit": "finding",
+  "source": "Berman, M. G., Jonides, J., & Kaplan, S. (2008). The cognitive benefits of interacting with nature. Psychological Science, 19(12), 1207-1212.",
+  "doi_or_url": "https://doi.org/10.1111/j.1467-9280.2008.02225.x",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Citation verified via PubMed 19121124. Replication status: meta-analyses (Ohly et al., 2016, J Toxicol Environ Health B; Stevenson et al., 2018) report positive pooled effects for digit span backwards but note small studies, heterogeneity and possible bias; single-study results do not always replicate. A frequently quoted \"20%\" figure comes from a press release, not this file - do not quote it."
+ },
+ {
+  "id": "F-AAI",
+  "claim": "Animal-assisted interventions (AAI: animal-assisted therapy, education and activities) show some promising short-term effects (e.g., on mood, anxiety or stress in some groups), but systematic reviews repeatedly describe the evidence as limited and mixed: small, often uncontrolled or self-selected samples, inconsistent terminology and reporting, and few large randomised trials.",
+  "value": "Evidence mixed / low-to-moderate quality",
+  "unit": "evidence grade",
+  "source": "Santaniello, A., et al. (2020). Methodological and terminological issues in animal-assisted interventions: An umbrella review of systematic reviews. Animals, 10(5), 759; Stern, C., & Chur-Hansen, A. (2013). Methodological considerations in designing and evaluating animal-assisted interventions. Animals, 3(1), 127-141.",
+  "doi_or_url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7277107/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Grade summarises several reviews (umbrella review 2020; dog-assisted intervention reviews 2022-2025). AAI is an adjunct, not a replacement for evidence-based treatment; animal welfare (IAHAIO guidance) is part of good practice. Author list of the 2020 umbrella review: verify before citing in print."
+ },
+ {
+  "id": "F-MINDFUL",
+  "claim": "Meta-analysis of randomised trials of meditation programmes (mainly mindfulness): moderate-strength evidence of small improvements in anxiety, depression and pain; low-strength evidence for stress/distress and mental-health quality of life; no evidence that meditation was better than active comparison treatments such as exercise or therapy.",
+  "value": "Small effects: anxiety ES 0.38, depression ES 0.30 (8 weeks), pain ES 0.33; 47 trials, 3,515 participants",
+  "unit": "effect size (vs. nonspecific active control)",
+  "source": "Goyal, M., et al. (2014). Meditation programs for psychological stress and well-being: A systematic review and meta-analysis. JAMA Internal Medicine, 174(3), 357-368.",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/24395196/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "robust",
+  "caveat": "Numbers from the PubMed abstract. \"Robust\" here means small effects seen consistently across trials, not large or curative effects; few trials blinded outcome assessors. Mindfulness is not a substitute for clinical care."
+ },
+ {
+  "id": "F-ARTTHERAPY",
+  "claim": "WHO scoping review of over 3,000 studies: engagement with the arts (visual art, music, dance, drama, literature, crafts) is associated with better mental health and wellbeing and with prevention and management of some conditions, but the evidence ranges from small uncontrolled pilots to large cohorts and RCTs, so strength differs by outcome.",
+  "value": "Over 3,000 studies reviewed; evidence quality varies by outcome",
+  "unit": "evidence grade",
+  "source": "Fancourt, D., & Finn, S. (2019). What is the evidence on the role of the arts in improving health and well-being? A scoping review. WHO Regional Office for Europe, Health Evidence Network synthesis report 67.",
+  "doi_or_url": "https://www.who.int/europe/publications/i/item/9789289054553",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Scoping review: maps evidence, does not pool effect sizes. Many arts studies are correlational (people who do arts may differ in other ways). Art therapy delivered by a qualified therapist is different from casual painting."
+ },
+ {
+  "id": "F-MUSICWB",
+  "claim": "Meta-analyses of 104 randomised trials found that music interventions reduce stress-related outcomes, both physiological (e.g., heart rate) and psychological (self-reported stress/anxiety).",
+  "value": "Physiological d = 0.38; psychological d = 0.55; 104 RCTs, 9,617 participants",
+  "unit": "Cohen's d",
+  "source": "de Witte, M., Spruit, A., van Hooren, S., Moonen, X., & Stams, G.-J. (2020). Effects of music interventions on stress-related outcomes: A systematic review and two meta-analyses. Health Psychology Review, 14(2), 294-324.",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/31167611/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "robust",
+  "caveat": "Values from the PubMed abstract (d = .380 physiological, .545 psychological). Interventions and populations differ widely; effects are short-term stress reduction, not treatment of mental disorders."
+ },
+ {
+  "id": "F-GARDEN",
+  "claim": "Meta-analysis of 22 case studies (published after 2001): gardening, including horticultural therapy, was associated with a range of health benefits such as lower depression and anxiety and higher life satisfaction and quality of life; the pooled positive effect remained after correcting for publication bias.",
+  "value": "22 studies; significant pooled positive effect (publication bias detected, effect remained after trim-and-fill)",
+  "unit": "evidence grade",
+  "source": "Soga, M., Gaston, K. J., & Yamaura, Y. (2017). Gardening is beneficial for health: A meta-analysis. Preventive Medicine Reports, 5, 92-99.",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/27981022/",
+  "retrieved": "2026-12-10",
+  "confidence": "verified",
+  "replication": "mixed",
+  "caveat": "Many included studies were small and not randomised; publication bias was detected. Gardening also adds exercise, sunlight and social contact, so the active ingredient is unclear."
  }
 ];
 });
@@ -75372,6 +75480,213 @@ module.exports = [
   "week": 16,
   "domain": "Methods",
   "ur": "انٹرویو"
+ },
+ {
+  "term": "Attention Restoration Theory",
+  "def": "The Kaplans' theory that effortful directed attention tires with use and recovers in settings offering being away, soft fascination, extent and compatibility — often natural settings.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Directed attention",
+  "def": "Effortful, voluntary focus that suppresses distractions; the resource ART says becomes fatigued.",
+  "week": 12,
+  "domain": "Cog",
+  "ur": "مرکوز توجہ"
+ },
+ {
+  "term": "Directed attention fatigue",
+  "def": "The tired state after prolonged effortful focus, marked by distractibility, irritability and more errors.",
+  "week": 12,
+  "domain": "Cog"
+ },
+ {
+  "term": "Soft fascination",
+  "def": "Gentle, effortless interest (moving leaves, clouds, water) that holds attention while leaving room for reflection.",
+  "week": 12,
+  "domain": "Cog"
+ },
+ {
+  "term": "Being away",
+  "def": "An ART quality: a sense of psychological distance from everyday demands, not necessarily physical distance.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Extent (ART)",
+  "def": "An ART quality: a setting feels like a coherent \"whole other world\" rich enough to occupy the mind.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Compatibility (ART)",
+  "def": "An ART quality: the fit between what a setting offers and what the person wants or needs to do there.",
+  "week": 12,
+  "domain": "Cog/Applied"
+ },
+ {
+  "term": "Stress Recovery Theory",
+  "def": "Ulrich's theory that unthreatening natural scenes evoke fast positive feelings and reduce physiological stress arousal.",
+  "week": 12,
+  "domain": "Bio/Applied"
+ },
+ {
+  "term": "Restorative environment",
+  "def": "A setting that helps people recover depleted attention or reduce stress.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Environmental psychology",
+  "def": "The study of how physical settings — natural and built — and people influence each other.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "ماحولیاتی نفسیات"
+ },
+ {
+  "term": "Biophilia hypothesis",
+  "def": "The proposal that humans have an evolved tendency to seek connection with nature and other living things.",
+  "week": 12,
+  "domain": "Bio/Applied"
+ },
+ {
+  "term": "Green exercise",
+  "def": "Physical activity carried out in natural settings, such as walking in a park or gardening.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Sustained Attention to Response Task",
+  "def": "SART: a go/no-go task where people respond to frequent digits and withhold for a rare target digit; errors index lapses of sustained attention.",
+  "week": 12,
+  "domain": "Cog/Methods"
+ },
+ {
+  "term": "Commission error",
+  "def": "Responding when you should have withheld (e.g., pressing on the no-go digit in the SART).",
+  "week": 12,
+  "domain": "Cog/Methods"
+ },
+ {
+  "term": "Change score",
+  "def": "A participant's post-test score minus their pre-test score; used to compare improvement between groups.",
+  "week": 12,
+  "domain": "Methods"
+ },
+ {
+  "term": "Human–animal interaction",
+  "def": "The study of relationships between people and animals and their effects on both.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "انسان اور جانور کا تعلق"
+ },
+ {
+  "term": "Animal-assisted intervention",
+  "def": "Any planned use of animals in health, education or social care; includes therapy, education and activities.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Animal-assisted therapy",
+  "def": "A goal-directed intervention led by a trained professional in which an animal is part of the treatment plan.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Animal-assisted activity",
+  "def": "Informal, recreational visits with animals (e.g., a therapy-dog drop-in) without specific treatment goals.",
+  "week": 12,
+  "domain": "Applied"
+ },
+ {
+  "term": "Animal-assisted education",
+  "def": "Planned use of animals to support learning goals, such as children reading aloud to a calm dog.",
+  "week": 12,
+  "domain": "Applied/Dev"
+ },
+ {
+  "term": "Animal welfare",
+  "def": "The physical and mental state of an animal; good welfare means health, appropriate food, comfort, natural behaviour and freedom from fear or distress.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "جانوروں کی فلاح"
+ },
+ {
+  "term": "Satiety",
+  "def": "The feeling of fullness after eating that reduces the motivation to eat more.",
+  "week": 12,
+  "domain": "Bio",
+  "ur": "سیری"
+ },
+ {
+  "term": "Overfeeding",
+  "def": "Giving an animal more food than it needs; harmful to health, which is why ZEHN's full animals refuse food.",
+  "week": 12,
+  "domain": "Applied",
+  "ur": "حد سے زیادہ کھلانا"
+ },
+ {
+  "term": "One-group pretest–posttest design",
+  "def": "A design that measures one group before and after a treatment with no control group; changes may be due to expectancy, time or regression to the mean.",
+  "week": 12,
+  "domain": "Methods"
+ },
+ {
+  "term": "Mindfulness",
+  "def": "Paying attention on purpose to present-moment experience, without judgement.",
+  "week": 15,
+  "domain": "Applied",
+  "ur": "ذہن آگاہی"
+ },
+ {
+  "term": "Wellbeing",
+  "def": "A broad state of feeling good and functioning well, including positive emotions, life satisfaction, meaning and good relationships.",
+  "week": 15,
+  "domain": "Applied",
+  "ur": "فلاح و بہبود"
+ },
+ {
+  "term": "Savouring",
+  "def": "Deliberately noticing and prolonging positive experiences.",
+  "week": 15,
+  "domain": "Applied"
+ },
+ {
+  "term": "Paced breathing",
+  "def": "Slowing the breath to a steady rhythm (often with a visual guide) to reduce arousal.",
+  "week": 15,
+  "domain": "Bio/Applied"
+ },
+ {
+  "term": "Horticultural therapy",
+  "def": "Use of gardening and plant-based activities, guided by a trained practitioner, to reach therapeutic goals.",
+  "week": 15,
+  "domain": "Applied",
+  "ur": "باغبانی کے ذریعے علاج"
+ },
+ {
+  "term": "Art therapy",
+  "def": "A form of psychotherapy in which a qualified art therapist uses art-making to help clients reach therapeutic goals.",
+  "week": 15,
+  "domain": "Applied"
+ },
+ {
+  "term": "Music intervention",
+  "def": "Any planned use of music listening or music-making to influence health or wellbeing; music therapy is delivered by a qualified music therapist.",
+  "week": 15,
+  "domain": "Applied"
+ },
+ {
+  "term": "Evidence grade",
+  "def": "A summary of how strong and consistent the research behind a claim is (e.g., consistent, mixed, under verification).",
+  "week": 16,
+  "domain": "Methods"
+ },
+ {
+  "term": "Winner's curse",
+  "def": "The tendency for the first published estimate of an effect, especially from a small study, to be larger than the true effect.",
+  "week": 16,
+  "domain": "Methods"
  }
 ];
 });
@@ -81247,6 +81562,174 @@ module.exports = [
       { "text": "Judge 3 IRB proposals", "event": "irb:decision", "count": 3 }
     ],
     "xp": 350, "badge": "preregistered", "apa": "2.2"
+  },
+  {
+    "id": "V2-01",
+    "week": null,
+    "track": "v2",
+    "title": "Check in and out",
+    "brief": "Arrive properly: sign in at the Main Gate reception, then, when you are ready to leave, check out at the gate. The exit flow reminds you to save — it never saves for you.",
+    "objectives": [
+      {
+        "text": "Check in at the Main Gate",
+        "event": "gate:checkin",
+        "count": 1
+      },
+      {
+        "text": "Check out at the gate",
+        "event": "gate:checkout",
+        "count": 1
+      }
+    ],
+    "xp": 100,
+    "apa": "5.2"
+  },
+  {
+    "id": "V2-02",
+    "week": null,
+    "track": "v2",
+    "title": "Gentle hands",
+    "brief": "Visit the Grove & Mini Zoo. Offer species-appropriate food to animals five times — a full animal will politely refuse, and respecting that refusal is part of the mission. Pet an animal calmly, then rate your mood before and after.",
+    "objectives": [
+      {
+        "text": "Feed animals (only when they are hungry) ×5",
+        "event": "animal:fed",
+        "count": 5
+      },
+      {
+        "text": "Pet an animal gently",
+        "event": "animal:petted",
+        "count": 1
+      },
+      {
+        "text": "Complete the mood before/after animal contact paradigm",
+        "event": "exp:complete",
+        "where": {
+          "paradigm": "mood_after_animal_contact"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 150,
+    "badge": "gentle_hands",
+    "apa": "3.1"
+  },
+  {
+    "id": "V2-03",
+    "week": null,
+    "track": "v2",
+    "title": "Dawn chorus",
+    "brief": "Set the weather to dawn and walk into the Grove to hear the birds wake up. Notice which sounds hold your attention without effort — that is what ART calls soft fascination.",
+    "objectives": [
+      {
+        "text": "Set the weather to dawn",
+        "event": "weather:change",
+        "where": {
+          "id": "dawn"
+        },
+        "count": 1
+      },
+      {
+        "text": "Enter the Grove",
+        "event": "zone:enter",
+        "where": {
+          "zone": "grove"
+        },
+        "count": 1
+      },
+      {
+        "text": "Open the Restorative Environments panel",
+        "event": "panel:open",
+        "where": {
+          "id": "restorative"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "apa": "1.4"
+  },
+  {
+    "id": "V2-04",
+    "week": null,
+    "track": "v2",
+    "title": "Mindful tea",
+    "brief": "At the Chai Café, take the 60-second mindful tea moment: notice the warmth, the aroma and the first sip. Then read the evidence grades in the Wellbeing Activities panel.",
+    "objectives": [
+      {
+        "text": "Complete the mindful tea moment",
+        "event": "activity:done",
+        "where": {
+          "id": "cafe:mindful"
+        },
+        "count": 1
+      },
+      {
+        "text": "Open the Wellbeing Activities panel",
+        "event": "panel:open",
+        "where": {
+          "id": "wellbeing"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 100,
+    "apa": "1.4"
+  },
+  {
+    "id": "V2-05",
+    "week": null,
+    "track": "v2",
+    "title": "Sunset from the drone",
+    "brief": "Set the weather to golden hour, take off with the drone and fly over the campus as the light turns warm. Keep a safe height over animals.",
+    "objectives": [
+      {
+        "text": "Set the weather to golden hour",
+        "event": "weather:change",
+        "where": {
+          "id": "golden_hour"
+        },
+        "count": 1
+      },
+      {
+        "text": "Fly the drone",
+        "event": "drone:state",
+        "where": {
+          "phase": "fly"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "apa": "4.4"
+  },
+  {
+    "id": "V2-06",
+    "week": null,
+    "track": "v2",
+    "title": "Restorative walk",
+    "brief": "Test Attention Restoration Theory yourself: run the nature restoration experiment (SART before and after a walk) and compare Grove and road walkers.",
+    "objectives": [
+      {
+        "text": "Open the Restorative Environments panel",
+        "event": "panel:open",
+        "where": {
+          "id": "restorative"
+        },
+        "count": 1
+      },
+      {
+        "text": "Complete the nature restoration paradigm",
+        "event": "exp:complete",
+        "where": {
+          "paradigm": "nature_restoration"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 150,
+    "badge": "restored",
+    "apa": "2.4"
   }
 ];
 });
@@ -87317,6 +87800,565 @@ module.exports = [
   "apa": "3.1",
   "domain": "CHI",
   "hec": "S8 Psychology & Emerging Technologies"
+ },
+ {
+  "id": "Q12-V01",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "remember",
+  "q": "According to Attention Restoration Theory, which mental resource becomes tired after long effortful work and can recover in suitable places?",
+  "options": [
+   "Long-term memory storage",
+   "Directed attention",
+   "Reflexes",
+   "Colour vision"
+  ],
+  "answer": 1,
+  "explain": "ART is about directed (voluntary, effortful) attention, which tires with use and recovers when a setting lets it rest.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-ART"
+ },
+ {
+  "id": "Q12-V02",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "understand",
+  "q": "Which experience is the best example of \"soft fascination\"?",
+  "options": [
+   "Watching leaves move and light ripple on a lake",
+   "Checking a contract for errors",
+   "Dodging traffic on a busy road",
+   "Solving an exam problem under time pressure"
+  ],
+  "answer": 0,
+  "explain": "Soft fascination holds attention gently and without effort, leaving room for reflection; the other options demand effortful focus.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-ART"
+ },
+ {
+  "id": "Q12-V03",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "apply",
+  "q": "After three hours of revision, Hina feels scattered and irritable. Based on ART, which 15-minute break is most likely to restore her directed attention?",
+  "options": [
+   "Scrolling a busy social-media feed",
+   "A quiet walk along the tree-lined lake path",
+   "Squeezing through a crowded market",
+   "Starting the next chapter straight away"
+  ],
+  "answer": 1,
+  "explain": "A natural setting offering being away, soft fascination, extent and compatibility fits ART best; feeds, crowds and more study keep demanding directed attention.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-ART"
+ },
+ {
+  "id": "Q12-V04",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "understand",
+  "q": "How does Stress Recovery Theory differ from Attention Restoration Theory?",
+  "options": [
+   "SRT says cities are more relaxing than nature",
+   "SRT focuses on fast emotional and physiological recovery from stress; ART focuses on recovery of tired directed attention",
+   "SRT applies only to animals",
+   "SRT and ART make identical claims"
+  ],
+  "answer": 1,
+  "explain": "Ulrich's SRT stresses quick affective and physiological responses to unthreatening nature; the Kaplans' ART stresses cognitive (attentional) fatigue and recovery.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-SRT"
+ },
+ {
+  "id": "Q12-V05",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "analyse",
+  "q": "A student project finds that people who walked in a park scored higher on backwards digit span than people who walked downtown. Participants chose their own route. What is the main threat to concluding that the park caused the difference?",
+  "options": [
+   "The digit-span task is too easy",
+   "Self-selection: people who choose parks may already differ (mood, fitness, alertness)",
+   "Digit span cannot be measured twice",
+   "The sample was too diverse"
+  ],
+  "answer": 1,
+  "explain": "Without random assignment, pre-existing differences between people who choose each route can explain the result. Random assignment (as in the original experiments) addresses this.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q12-V06",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "evaluate",
+  "q": "Which statement best describes the current evidence that short nature exposure improves attention?",
+  "options": [
+   "Proven beyond doubt for every attention task",
+   "Completely debunked",
+   "Promising but mixed: clearest on demanding working-memory tasks, with small and varied studies",
+   "Only found in animals"
+  ],
+  "answer": 2,
+  "explain": "Reviews find some positive pooled effects (especially for demanding working-memory tasks such as backwards digit span) but note small samples and heterogeneity, so the badge is \"mixed\".",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q12-V07",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "apply",
+  "q": "In ZEHN's nature_restoration experiment, why is each run assigned to the Grove or the road by the seed rather than by the player's choice?",
+  "options": [
+   "To make the experiment shorter",
+   "So that the groups differ only by chance, supporting a causal comparison",
+   "Because the road is closed at night",
+   "To guarantee that the Grove group wins"
+  ],
+  "answer": 1,
+  "explain": "Assignment by a random seed is random assignment: it spreads pre-existing differences evenly across conditions on average.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V08",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "analyse",
+  "q": "Your SART errors fell from the first block to the second after a Grove walk. Why does this single run not show that nature restored your attention?",
+  "options": [
+   "SART cannot measure attention",
+   "Errors could fall from practice or a rest of any kind; you need a comparison group who walked the road",
+   "Because errors should always rise",
+   "Because only reaction time matters"
+  ],
+  "answer": 1,
+  "explain": "Practice effects and any break could lower errors. The between-subjects comparison with road walkers controls for these.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V09",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "apply",
+  "q": "A researcher wants an outcome that taps directed attention for an ART study. Which is the most suitable?",
+  "options": [
+   "Backwards digit span",
+   "Shoe size",
+   "Favourite colour",
+   "Number of siblings"
+  ],
+  "answer": 0,
+  "explain": "Backwards digit span requires holding and manipulating information under effortful control — a common directed-attention/working-memory measure in ART studies.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q12-V10",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "remember",
+  "q": "Which description fits animal-assisted therapy (as opposed to an informal animal visit)?",
+  "options": [
+   "Any time someone owns a pet",
+   "A goal-directed intervention delivered by a trained professional, with the animal as part of the treatment plan",
+   "Watching animal videos online",
+   "Feeding ducks in a park"
+  ],
+  "answer": 1,
+  "explain": "Animal-assisted therapy is planned, goal-directed and led by a qualified professional; informal visits are animal-assisted activities.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q12-V11",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "evaluate",
+  "q": "Which summary of research on animal-assisted interventions is most accurate?",
+  "options": [
+   "They are proven cures for anxiety disorders",
+   "They have no effects at all",
+   "Some promising short-term effects, but evidence is mixed with many small or uncontrolled studies",
+   "Only dogs have ever been studied"
+  ],
+  "answer": 2,
+  "explain": "Systematic reviews repeatedly describe the evidence as limited and mixed because of small samples, weak designs and inconsistent reporting.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q12-V12",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "analyse",
+  "q": "A one-group study measures students' mood before and after a therapy-dog session and finds an increase. Which alternative explanation is the strongest?",
+  "options": [
+   "The dog was the wrong breed",
+   "Expectations and simply having a break from study could raise mood without the dog",
+   "Mood cannot be measured",
+   "Students lied on purpose"
+  ],
+  "answer": 1,
+  "explain": "With no control group, expectancy effects, a pleasant break and regression to the mean can all produce the rise.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q12-V13",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "apply",
+  "q": "In the Grove a goat turns away from the food you offer and walks off. What is the most appropriate response?",
+  "options": [
+   "Follow it and keep offering food",
+   "Respect the refusal — it may be full — and let it rest",
+   "Offer a sweeter food instead",
+   "Call it back loudly"
+  ],
+  "answer": 1,
+  "explain": "Good welfare practice respects an animal's choice to disengage; overfeeding harms animals, so a full animal's refusal should be accepted.",
+  "apa": "3.1",
+  "domain": "Applied",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V14",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "apply",
+  "q": "You want to test whether visiting a therapy dog reduces exam stress. Which design is strongest?",
+  "options": [
+   "Survey students who chose to visit the dog",
+   "Randomly assign volunteers to a dog session or a matched control session, measure stress before and after, with the assessor unaware of group",
+   "Ask the dog handler how students felt",
+   "Compare students who own pets with those who do not"
+  ],
+  "answer": 1,
+  "explain": "Random assignment plus an active control and blind assessment address self-selection, expectancy and assessor bias.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V15",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "understand",
+  "q": "What does the biophilia hypothesis propose?",
+  "options": [
+   "Humans have an evolved tendency to affiliate with nature and other living things",
+   "Animals prefer urban environments",
+   "People dislike plants",
+   "Biology plays no role in behaviour"
+  ],
+  "answer": 0,
+  "explain": "The biophilia hypothesis proposes an innate affinity for living systems, offered as one background explanation for nature preferences.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology"
+ },
+ {
+  "id": "Q15-V01",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "understand",
+  "q": "Which description best fits mindfulness as used in psychology?",
+  "options": [
+   "Emptying the mind of all thoughts",
+   "Paying attention on purpose to present-moment experience, without judgement",
+   "Thinking positively about the future",
+   "Concentrating hard on a single problem until solved"
+  ],
+  "answer": 1,
+  "explain": "Mindfulness is non-judgemental, intentional attention to the present moment; it does not require stopping thoughts.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q15-V02",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "evaluate",
+  "q": "Which conclusion about meditation programmes is best supported by meta-analysis of randomised trials?",
+  "options": [
+   "They cure depression in all cases",
+   "Small improvements in anxiety, depression and pain, with no evidence they beat other active treatments",
+   "They harm most people",
+   "They work only for experienced monks"
+  ],
+  "answer": 1,
+  "explain": "The pooled effects were small and comparable to other active treatments such as exercise or therapy.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-MINDFUL"
+ },
+ {
+  "id": "Q15-V03",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "apply",
+  "q": "During the café's mindful tea moment, which instruction is a mindfulness practice?",
+  "options": [
+   "Plan tomorrow's schedule while drinking",
+   "Notice the warmth of the cup and the aroma, and gently return attention when it wanders",
+   "Drink as fast as possible",
+   "Rate whether the tea is better than yesterday's"
+  ],
+  "answer": 1,
+  "explain": "Noticing present sensations and returning attention without judgement is the core of mindfulness.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q15-V04",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "evaluate",
+  "q": "A WHO scoping review mapped a large body of research on the arts and health. Why should we still be careful about claims for any single arts activity?",
+  "options": [
+   "Scoping reviews always find no effects",
+   "The studies range from small uncontrolled pilots to randomised trials, so strength of evidence varies by outcome",
+   "Arts cannot be studied scientifically",
+   "The review only studied music"
+  ],
+  "answer": 1,
+  "explain": "A scoping review maps the evidence; it does not pool effect sizes, and study quality varies widely.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-ARTTHERAPY"
+ },
+ {
+  "id": "Q15-V05",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "analyse",
+  "q": "A survey finds that people who paint every week report higher wellbeing. Why can't we conclude that painting causes wellbeing?",
+  "options": [
+   "Surveys are always false",
+   "The data are correlational: free time, income or good health might lead to both painting and wellbeing, or happier people may paint more",
+   "Painting is not an activity",
+   "The sample must have been too large"
+  ],
+  "answer": 1,
+  "explain": "Correlation does not establish causation; third variables and reverse causation remain possible.",
+  "apa": "2.1",
+  "domain": "Applied/Methods",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-ARTTHERAPY"
+ },
+ {
+  "id": "Q15-V06",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "understand",
+  "q": "What did meta-analyses of randomised trials of music interventions find about stress?",
+  "options": [
+   "Music increased stress",
+   "Music interventions reduced both physiological and psychological stress outcomes",
+   "No study has measured stress",
+   "Only professional musicians benefited"
+  ],
+  "answer": 1,
+  "explain": "Pooled results showed reductions in physiological (e.g., heart rate) and psychological stress outcomes.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-MUSICWB"
+ },
+ {
+  "id": "Q15-V07",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "analyse",
+  "q": "A meta-analysis of gardening and health detected publication bias. What does this imply?",
+  "options": [
+   "Gardening is harmful",
+   "Studies with small or null effects may be missing from the literature, so the pooled benefit may be overestimated",
+   "The authors made up their data",
+   "Publication bias makes effects smaller"
+  ],
+  "answer": 1,
+  "explain": "Publication bias usually inflates pooled estimates; the gardening review corrected for it and still found a positive effect, but caution is warranted.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-GARDEN"
+ },
+ {
+  "id": "Q15-V08",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "apply",
+  "q": "What is the main difference between art therapy and painting in the Pavilion art studio?",
+  "options": [
+   "There is no difference",
+   "Art therapy is delivered by a qualified art therapist with therapeutic goals; the studio is an enjoyable leisure activity",
+   "Art therapy uses only pencils",
+   "Painting in a studio is always more effective"
+  ],
+  "answer": 1,
+  "explain": "Therapy involves a trained professional, assessment and goals; leisure art may support wellbeing but is not treatment.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q15-V09",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "apply",
+  "q": "A friend says, \"Gardening cures depression, so you don't need to see anyone.\" What is the most evidence-based reply?",
+  "options": [
+   "Agree completely",
+   "Gardening is linked to better wellbeing and may help, but it is not a replacement for professional care when someone is struggling",
+   "Gardening makes depression worse",
+   "Only medication works"
+  ],
+  "answer": 1,
+  "explain": "Reviews show benefits but with mixed-quality evidence; wellbeing activities complement, not replace, professional help.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-GARDEN"
+ },
+ {
+  "id": "Q15-V10",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "remember",
+  "q": "In positive psychology, what is \"savouring\"?",
+  "options": [
+   "Saving money for later",
+   "Deliberately noticing and prolonging positive experiences",
+   "Avoiding all negative emotions",
+   "Eating quickly"
+  ],
+  "answer": 1,
+  "explain": "Savouring means attending to and extending enjoyment of positive moments — for example, the first sip of tea.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q16-V01",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "analyse",
+  "q": "Ten classmates each run nature_restoration once: five were assigned the Grove walk and five the road walk. Which test compares their change scores?",
+  "options": [
+   "Paired-samples t-test",
+   "Independent-samples t-test",
+   "Chi-square goodness of fit",
+   "Correlation between walk and shoe size"
+  ],
+  "answer": 1,
+  "explain": "Different people are in each condition (between-subjects), so an independent-samples t-test on change scores is appropriate.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods"
+ },
+ {
+  "id": "Q16-V02",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "apply",
+  "q": "In mood_after_animal_contact, the same people rate mood before and after the interaction. Which test fits?",
+  "options": [
+   "Independent-samples t-test",
+   "Paired-samples t-test",
+   "One-way ANOVA with five groups",
+   "Chi-square test of independence"
+  ],
+  "answer": 1,
+  "explain": "Two measurements from the same participants call for a paired (repeated-measures) t-test.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods"
+ },
+ {
+  "id": "Q16-V03",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "evaluate",
+  "q": "A headline claims \"Ten minutes with a puppy boosts exam grades!\" based on one small study. What is the best next step?",
+  "options": [
+   "Share it immediately",
+   "Look for replications or a meta-analysis and check the design before believing it",
+   "Assume it is false because it is about animals",
+   "Buy a puppy"
+  ],
+  "answer": 1,
+  "explain": "Single small studies are fragile; replications and systematic reviews give a more reliable picture.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q16-V04",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "analyse",
+  "q": "Why do early small studies often report larger effects than later large replications (the \"winner's curse\")?",
+  "options": [
+   "Large studies are always badly run",
+   "Small studies give noisy estimates, and the most striking ones are more likely to be published",
+   "Effects grow over time",
+   "Participants get smarter"
+  ],
+  "answer": 1,
+  "explain": "Selection of significant results from noisy small samples inflates published estimates; larger replications regress toward the true size.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q16-V05",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "apply",
+  "q": "A ZEHN fact card shows a replication badge of \"mixed\". How should you describe it in your presentation?",
+  "options": [
+   "As established fact",
+   "As promising but not settled — some studies support it and others do not",
+   "As disproved",
+   "Do not mention the evidence at all"
+  ],
+  "answer": 1,
+  "explain": "\"Mixed\" signals inconsistent findings; honest reporting conveys that uncertainty.",
+  "apa": "4.2",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods",
+  "factRef": "F-ART"
  }
 ];
 });
@@ -87411,6 +88453,8 @@ module.exports = [
     "title": "Stress and Health",
     "text": "When a situation is appraised as threatening, the HPA axis and the sympathetic nervous system prepare the body to respond. Short-term activation can help, but long-lasting stress is linked to poorer health. Coping, social support and sleep all shape how stress affects us." },
 
+  {"id":"T34","week":12,"zone":"grove","view":"aerial","panel":"restorative","title":"The Forest Garden","text":"Trees, a lake, a waterfall and soft sounds: the Grove is built to test two theories. Attention Restoration Theory says gentle fascination lets tired directed attention recover; Stress Recovery Theory says calm nature lowers stress quickly. The evidence is mixed — run the nature restoration experiment and judge for yourself."},
+  {"id":"T35","week":12,"zone":"district","view":"front","panel":"animals","title":"The Commercial Road","text":"Horns, signs and crowds demand effortful attention. In the nature restoration study this road is the comparison walk. Nearby in the Grove, the mini zoo lets you study human–animal interaction — gently, with the animals free to walk away."},
   { "id": "T25", "week": 13, "zone": "library", "view": "inside", "panel": "personality",
     "title": "The Test-Construction Studio",
     "text": "Trait models describe personality along broad dimensions such as the Big Five. ZEHN uses public-domain IPIP items, and your results are for learning only, not a diagnosis. Compare your profile with the simulated class distribution." },
@@ -87432,6 +88476,8 @@ module.exports = [
     "title": "The First Session",
     "text": "A first session covers consent, confidentiality and its limits before any problem is explored. Skills such as open questions, affirmations, reflections and summaries help clients feel heard. Culture shapes how people describe distress and what help they seek." },
 
+  {"id":"T36","week":15,"zone":"cafe","view":"inside","panel":"wellbeing","title":"The Chai Café","text":"Hold a warm cup and take a 60-second mindful tea moment. Mindfulness research shows small but consistent benefits; the Wellbeing Activities panel grades each activity by its evidence."},
+  {"id":"T37","week":15,"zone":"pavilion","view":"inside","panel":"wellbeing","title":"The Wellbeing Pavilion","text":"Painting, chess, yoga and a gardening plot. People here are doing ordinary, enjoyable activities — not receiving treatment. Ask which ingredient of each activity might help: rest, absorption, movement, or company."},
   { "id": "T31", "week": 16, "zone": "library", "view": "exhibit", "panel": "replication",
     "title": "Replication and Open Science",
     "text": "Large replication projects have found that some published effects are smaller than first reported or do not repeat. Preregistration, open data and larger samples help make findings more trustworthy. Every replication you run here reports an honest outcome." },
@@ -87439,6 +88485,7 @@ module.exports = [
     "title": "The Poster Hall",
     "text": "Science is not finished until it is communicated. Turn your analysis into an APA-style results paragraph and a poster. Then defend it, including the limitations." },
 
+  {"id":"T38","week":16,"zone":"gatehouse","view":"front","panel":"settings","title":"The Main Gate","text":"Every visit begins and ends here: check in at reception and check out when you leave. The exit reminds you to save — ZEHN never saves for you."},
   { "id": "T33", "week": 16, "zone": "courtyard", "view": "aerial", "panel": "present",
     "title": "Graduation in the Courtyard",
     "text": "You have walked from the history of psychology to running your own replications. Every building you visited holds a lab you can return to and a mission you can extend. Elective tracks in clinical, cognitive neuroscience, developmental, educational, forensic, health and I-O psychology are now open." }
@@ -94901,6 +95948,228 @@ const faceRecognition = {
 module.exports = [conservation, falseBelief, asch, prisonersDilemma, ipipBig5, faceRecognition];
 
 });
+/* ===== src/exp/paradigms/v2.js ===== */
+__def("src/exp/paradigms/v2.js", function (module, exports, require) {
+'use strict';
+/**
+ * V2 paradigms (B12): nature_restoration (SART before/after a guided 3-minute walk, Grove vs commercial road,
+ * between-subjects by seed) and mood_after_animal_contact (self-report mood sliders before/after an animal
+ * interaction; for learning only, not a diagnosis). Contract: docs/EXPERIMENT_API.md. No DOM, no THREE.
+ * Simulated participants use "Simulated effect size" values invented here (not from any study); real-study
+ * results are only referenced through facts.json ids (F-ART, F-SRT, F-BERMAN08, F-AAI).
+ */
+const S = require('../../psych/stats.js');
+const { apa } = require('../../core/format.js');
+const { drawRT } = require('../../psych/participants.js');
+
+const text = (ctx, s, x, y, size = 28, color = '#111', weight = 600, align = 'center') => { ctx.fillStyle = color; ctx.font = `${weight} ${size}px system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
+const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
+/** Small seeded generator for the simulated class (independent of the run RNG). */
+function simRng(seed) {
+  let a = 0; const s = String(seed); for (let i = 0; i < s.length; i++) a = (Math.imul(a ^ s.charCodeAt(i), 2654435761) >>> 0);
+  const next = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const normal = (m, sd) => { let u = 0, v = 0; while (u === 0) u = next(); while (v === 0) v = next(); return m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  return { next, normal };
+}
+const groupBy = (rows, key) => { const m = new Map(); for (const r of rows) { const k = r[key]; if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+
+// ------------------------------------------------------------------ nature_restoration
+const WALK_MS = 180000; // the guided walk lasts 3 minutes of task time (shortened by the runner's time scale in quick mode)
+function sartBlock(rng, n, phase, walk, quick) {
+  const k = quick ? 4 : 9; // one no-go "3" in every k trials (SART convention: ~1 in 9)
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const nogo = i % k === k - 1;
+    const digit = nogo ? 3 : rng.pick([1, 2, 4, 5, 6, 7, 8, 9]);
+    out.push({ condition: `${walk}-${phase}`, phase, walk, digit, size: rng.pick([48, 64, 80, 96, 110]), nogo, stimulus: String(digit), correctResponse: nogo ? null : 'space', dur: 250, timeout: 1150, responseType: 'key', keys: ['space'] });
+  }
+  // shuffle within the block but keep no-go spread (swap neighbours only)
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.max(0, i - rng.int(0, 2)); const t = out[i]; out[i] = out[j]; out[j] = t; }
+  return out;
+}
+function drawScene(ctx, W, H, walk, elapsed) {
+  const t = elapsed / 1000;
+  const g = ctx.createLinearGradient(0, 0, 0, H * 0.6); g.addColorStop(0, walk === 'grove' ? '#9cc9e8' : '#b9c2cc'); g.addColorStop(1, walk === 'grove' ? '#e3f1f7' : '#dfe3e6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.6);
+  ctx.fillStyle = walk === 'grove' ? '#6f9a52' : '#8a8f94'; ctx.fillRect(0, H * 0.6, W, H * 0.4);
+  // path / road converging to the horizon
+  ctx.fillStyle = walk === 'grove' ? '#c9b48a' : '#4b4f55';
+  ctx.beginPath(); ctx.moveTo(W * 0.47, H * 0.6); ctx.lineTo(W * 0.53, H * 0.6); ctx.lineTo(W * 0.8, H); ctx.lineTo(W * 0.2, H); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 9; i++) {
+    const z = ((i / 9 + t * 0.08) % 1); const y = H * 0.6 + z * z * H * 0.4; const s = 0.15 + z * z * 1.6;
+    for (const side of [-1, 1]) {
+      const x = W / 2 + side * (W * 0.05 + z * z * W * 0.42);
+      if (walk === 'grove') {
+        ctx.fillStyle = '#5b4632'; ctx.fillRect(x - 4 * s, y - 60 * s, 8 * s, 60 * s);
+        ctx.fillStyle = i % 2 ? '#3f7d3a' : '#4f8f45'; ctx.beginPath(); ctx.arc(x, y - 70 * s, 34 * s, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = i % 3 === 0 ? '#a0522d' : i % 3 === 1 ? '#7d8a99' : '#b8a77a'; ctx.fillRect(x - 30 * s, y - 110 * s, 60 * s, 110 * s);
+        ctx.fillStyle = '#e8d98c'; ctx.fillRect(x - 24 * s, y - 100 * s, 48 * s, 12 * s);
+      }
+    }
+    if (walk === 'road' && i % 3 === 0) { ctx.fillStyle = i % 2 ? '#c0392b' : '#2e86c1'; const cx = W / 2 + (z - 0.5) * W * 0.3; ctx.fillRect(cx - 22 * s, y - 14 * s, 44 * s, 14 * s); }
+    if (walk === 'road') { ctx.fillStyle = '#f2f2f2'; ctx.fillRect(W / 2 - 2 * s, y - 2, 4 * s, 10 * s); }
+  }
+}
+
+const natureRestoration = {
+  id: 'nature_restoration', title: 'Nature restoration (SART before/after a walk)', week: 12, panel: 'restorative', zone: 'grove', apa: '2.4', domain: 'Cog/Applied', hec: 'S4 Environmental Psychology',
+  purpose: 'To test whether a short guided walk through the Grove, compared with a walk along the commercial road, changes sustained attention (SART errors) — a classroom version of an Attention Restoration Theory study.',
+  instructions: '<p><b>Part 1 — attention task (SART).</b> Digits appear one at a time. Press <kbd>Space</kbd> for every digit <b>except 3</b>. Do nothing when you see 3.</p>' +
+    '<p><b>Part 2 — a 3-minute guided walk.</b> The seed assigns you to walk through the <b>Grove</b> or along the <b>commercial road</b>. Follow the path on screen until the timer ends (you may continue early).</p>' +
+    '<p><b>Part 3 — the SART again.</b> We compare your errors before and after the walk. Between-subjects: each run gets one walk; compare classmates\' runs, or the labelled simulated class.</p>',
+  estimateMin: 7, practice: 4, fix: 200, iti: 250, timeout: 1150, dur: 250, background: '#202020',
+  response: { type: 'key', keys: ['space'], labels: { space: 'go' } },
+  factRefs: ['F-ART', 'F-SRT', 'F-BERMAN08'],
+  buildTrials(rng, opts) {
+    const walk = opts.walk || (rng.chance(0.5) ? 'grove' : 'road');
+    if (opts.practice) return sartBlock(rng, 6, 'practice', walk, true).map((t) => Object.assign(t, { condition: 'practice' }));
+    const n = Math.max(7, opts.trials || (opts.quick ? 19 : 91));
+    const nPre = Math.floor((n - 1) / 2), nPost = n - 1 - nPre;
+    const walkTrial = { condition: `${walk}-walk`, phase: 'walk', walk, stimulus: walk + ' walk', responseType: 'choice', choices: [{ value: 'done', label: 'Continue — walk finished' }], fix: 0, dur: null, timeout: WALK_MS, animated: true, background: '#9cc9e8', caption: walk === 'grove' ? 'Guided walk through the Grove: birdsong, leaves, water.' : 'Guided walk along the commercial road: traffic, shops, signs.' };
+    return sartBlock(rng, nPre, 'pre', walk, opts.quick).concat([walkTrial], sartBlock(rng.fork ? rng.fork('post') : rng, nPost, 'post', walk, opts.quick));
+  },
+  draw(ctx, t, W, H, elapsed) {
+    if (t.phase === 'walk') {
+      drawScene(ctx, W, H, t.walk, elapsed || 0);
+      const left = Math.max(0, WALK_MS - (elapsed || 0)) / 1000;
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(W / 2 - 260, 18, 520, 74);
+      text(ctx, t.walk === 'grove' ? 'Walk through the Grove' : 'Walk along the commercial road', W / 2, 40, 24, '#fff', 700);
+      text(ctx, `Follow the path — ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} remaining`, W / 2, 72, 18, '#fde68a', 600);
+      return;
+    }
+    text(ctx, String(t.digit), W / 2, H / 2, t.size || 80, '#f5f5f5', 800);
+  },
+  drawMask(ctx, t, W, H) {
+    if (t.phase === 'walk') return;
+    ctx.strokeStyle = '#bbb'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W / 2, H / 2, 40, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2 - 28, H / 2 - 28); ctx.lineTo(W / 2 + 28, H / 2 + 28); ctx.moveTo(W / 2 + 28, H / 2 - 28); ctx.lineTo(W / 2 - 28, H / 2 + 28); ctx.stroke();
+  },
+  score(t, r) { if (t.phase === 'walk') return null; return t.nogo ? r == null : r === 'space'; },
+  simulate(p, t, rng) {
+    if (t.phase === 'walk') return { response: 'done', rt: 1500 };
+    // Simulated effect size (invented for teaching): fewer no-go errors after the Grove walk, slightly more after the road.
+    const pErr = t.phase === 'post' ? (t.walk === 'grove' ? 0.22 : 0.4) : 0.34;
+    if (t.nogo) return rng.chance(pErr) ? { response: 'space', rt: drawRT(p, rng, { mu: 330 }).rt } : { response: null, rt: 1150 };
+    return rng.chance(0.03) ? { response: null, rt: 1150 } : { response: 'space', rt: drawRT(p, rng, { mu: 360 }).rt };
+  },
+  analyse(rows) {
+    const runs = [];
+    for (const [seed, rs] of groupBy(rows.filter((r) => r.condition && !/walk$/.test(r.condition) && r.condition !== 'practice'), 'seed')) {
+      const walk = String(rs[0].condition).split('-')[0];
+      const rate = (ph) => { const ng = rs.filter((r) => r.condition.endsWith('-' + ph) && r.stimulus === '3'); return ng.length ? 100 * ng.filter((r) => r.response === 'space').length / ng.length : NaN; };
+      const goRT = (ph) => { const v = rs.filter((r) => r.condition.endsWith('-' + ph) && r.stimulus !== '3' && r.rt_ms !== '' && r.response === 'space').map((r) => +r.rt_ms); return v.length ? S.mean(v) : NaN; };
+      const pre = rate('pre'), post = rate('post');
+      runs.push({ seed, walk, pre, post, change: post - pre, rtPre: goRT('pre'), rtPost: goRT('post') });
+    }
+    const lines = [];
+    if (!runs.length) return { lines: ['No SART trials recorded.'], stats: {} };
+    const me = runs[runs.length - 1];
+    lines.push(`Your walk: ${me.walk === 'grove' ? 'Grove (nature)' : 'commercial road (urban)'}; no-go errors (pressed on 3) before ${fmt(me.pre)}% → after ${fmt(me.post)}% (change ${fmt(me.change)} points; negative = better attention).`);
+    lines.push(`Mean go RT before ${fmt(me.rtPre, 0)} ms → after ${fmt(me.rtPost, 0)} ms.`);
+    const g = runs.filter((r) => r.walk === 'grove' && Number.isFinite(r.change)).map((r) => r.change), u = runs.filter((r) => r.walk === 'road' && Number.isFinite(r.change)).map((r) => r.change);
+    let grove = g, road = u, simulated = false;
+    if (g.length < 2 || u.length < 2) {
+      simulated = true;
+      const R = simRng('class:' + me.seed); // Simulated effect size: invented, not from any study
+      grove = Array.from({ length: 20 }, () => R.normal(-6, 12)); road = Array.from({ length: 20 }, () => R.normal(1, 12));
+      lines.push('Between-subjects comparison uses a Simulated data class (20 per walk; Simulated effect size, not a real result) because fewer than 2 runs exist per walk. Run it again with other seeds or pool classmates\' CSVs.');
+    } else lines.push(`Between-subjects comparison across your ${runs.length} runs (one walk per run).`);
+    const res = S.tIndependent(grove, road);
+    lines.push(`Change in no-go errors, Grove vs road: M = ${fmt(S.mean(grove))} vs ${fmt(S.mean(road))} points; ${apa.t(res)}${simulated ? ' (Simulated data)' : ''}.`);
+    lines.push('Interpretation: one short session cannot test the theory; the published literature is mixed — see the replication badge on fact F-BERMAN08 in the Restorative Environments panel.');
+    return { lines, stats: { walk: me.walk, pre: me.pre, post: me.post, change: me.change, t: res.t, p: res.p, d: res.d, simulated },
+      chart: (ch) => ch.bar([{ name: 'Grove change', value: S.mean(grove) || 0 }, { name: 'Road change', value: S.mean(road) || 0 }, { name: 'You', value: Number.isFinite(me.change) ? me.change : 0 }], { label: 'Change in SART no-go errors (post − pre)' + (simulated ? ' — Simulated data' : ''), yl: 'points' }) };
+  },
+};
+
+// ------------------------------------------------------------------ mood_after_animal_contact
+const ITEMS = [
+  { id: 'mood', prompt: 'How is your mood right now?', lo: 'very low', hi: 'very good' },
+  { id: 'calm', prompt: 'How calm or tense do you feel?', lo: 'very tense', hi: 'very calm' },
+  { id: 'energy', prompt: 'How energetic do you feel?', lo: 'drained', hi: 'full of energy' },
+];
+function drawAnimal(ctx, W, H, elapsed) {
+  const t = (elapsed || 0) / 1000;
+  ctx.fillStyle = '#cfe8c4'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+  const x = W / 2, y = H * 0.6, breathe = 1 + 0.02 * Math.sin(t * 1.6);
+  ctx.fillStyle = '#b07a46'; ctx.beginPath(); ctx.ellipse(x, y, 90 * breathe, 48 * breathe, 0, 0, Math.PI * 2); ctx.fill(); // body
+  ctx.beginPath(); ctx.arc(x + 95, y - 45, 36, 0, Math.PI * 2); ctx.fill(); // head
+  ctx.fillStyle = '#8a5a2e'; ctx.beginPath(); ctx.ellipse(x + 78, y - 72, 12, 24, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 116, y - 74, 12, 24, 0.4, 0, Math.PI * 2); ctx.fill(); // ears
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + 104, y - 50, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(x + 128, y - 40, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#8a5a2e'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  const wag = Math.sin(t * 2.4) * 0.5; ctx.beginPath(); ctx.moveTo(x - 85, y - 10); ctx.lineTo(x - 85 - 50 * Math.cos(wag + 0.8), y - 10 - 50 * Math.sin(wag + 0.8)); ctx.stroke(); // slow tail wag (< 1 Hz)
+  for (const dx of [-55, -25, 35, 65]) { ctx.beginPath(); ctx.moveTo(x + dx, y + 30); ctx.lineTo(x + dx, y + 70); ctx.stroke(); }
+}
+const moodAnimal = {
+  id: 'mood_after_animal_contact', title: 'Mood before and after animal contact', week: 12, panel: 'animals', zone: 'grove', apa: '2.4', domain: 'Applied/Methods', hec: 'S5 Health and Sports Psychology',
+  purpose: 'To rate your own mood, calm and energy before and after a short, gentle interaction with an animal, and to see why a one-group pre/post design cannot show what caused any change. For learning only, not a diagnosis.',
+  instructions: '<p>Rate three feelings with the slider (<kbd>←</kbd>/<kbd>→</kbd>, then <kbd>Enter</kbd>). Then spend about a minute with an animal: if you just fed or petted an animal in the Grove, think back to it; otherwise watch the calm dog on screen. Then rate the same feelings again.</p><p class="note">For learning only, not a diagnosis. Your ratings stay on this device. If you feel low for a long time, talk to someone you trust or use the help options in Settings.</p>',
+  estimateMin: 3, practice: 0, fix: 200, iti: 300, timeout: null, background: '#eef6ea',
+  response: { type: 'slider', slider: { min: 0, max: 100, step: 1, start: 50, label: 'Rating 0–100' } },
+  factRefs: ['F-AAI'],
+  buildTrials(rng, opts) {
+    const item = (phase, it) => ({ condition: phase, phase, item: it.id, stimulus: it.id, prompt: it.prompt, lo: it.lo, hi: it.hi, responseType: 'slider', slider: { min: 0, max: 100, step: 1, start: 50, label: `${it.prompt} (0 = ${it.lo}, 100 = ${it.hi})` } });
+    const contact = { condition: 'contact', phase: 'contact', stimulus: 'animal contact', responseType: 'choice', choices: [{ value: 'fed', label: 'I fed an animal (Grove)' }, { value: 'petted', label: 'I petted an animal (Grove)' }, { value: 'watched', label: 'I watched the dog on screen' }], timeout: 60000, animated: true, fix: 0 };
+    return ITEMS.map((it) => item('pre', it)).concat([contact], ITEMS.map((it) => item('post', it)));
+  },
+  draw(ctx, t, W, H, elapsed, state) {
+    if (t.phase === 'contact') {
+      drawAnimal(ctx, W, H, elapsed);
+      text(ctx, 'Spend about a minute with the animal. Notice its breathing and slow movements.', W / 2, 46, 20, '#1f2937', 600);
+      text(ctx, 'Then choose what you did.', W / 2, 76, 18, '#374151', 500);
+      return;
+    }
+    const v = state && Number.isFinite(state.sliderValue) ? state.sliderValue : 50;
+    text(ctx, t.phase === 'pre' ? 'Before the animal contact' : 'After the animal contact', W / 2, H * 0.22, 18, '#4b5563', 600);
+    text(ctx, t.prompt, W / 2, H * 0.34, 30, '#111', 700);
+    const x0 = W / 2 - 220, x1 = W / 2 + 220, y = H * 0.5;
+    ctx.fillStyle = '#d1d5db'; ctx.fillRect(x0, y - 4, x1 - x0, 8);
+    ctx.fillStyle = '#0f766e'; ctx.fillRect(x0, y - 4, (x1 - x0) * v / 100, 8);
+    ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * v / 100, y, 12, 0, Math.PI * 2); ctx.fill();
+    text(ctx, t.lo, x0, y + 32, 16, '#374151', 500, 'left'); text(ctx, t.hi, x1, y + 32, 16, '#374151', 500, 'right');
+    text(ctx, String(Math.round(v)), W / 2, y + 62, 26, '#0f766e', 800);
+    text(ctx, 'For learning only, not a diagnosis.', W / 2, H * 0.86, 14, '#6b7280', 500);
+  },
+  score() { return null; },
+  simulate(p, t, rng) {
+    if (t.phase === 'contact') return { response: rng.pick(['fed', 'petted', 'watched']), rt: 1800 };
+    const base = { mood: 55, calm: 50, energy: 48 }[t.item] || 50;
+    const effect = t.phase === 'post' ? ({ mood: 6, calm: 8, energy: 2 }[t.item] || 0) : 0; // Simulated effect size (invented)
+    const v = Math.max(0, Math.min(100, Math.round(rng.normal(base + effect, 10))));
+    return { response: v, rt: drawRT(p, rng, { mu: 1400 }).rt };
+  },
+  analyse(rows) {
+    const lines = ['For learning only, not a diagnosis.'];
+    const runs = [];
+    for (const [seed, rs] of groupBy(rows, 'seed')) {
+      const get = (ph, it) => { const r = rs.find((x) => x.condition === ph && x.stimulus === it && x.response !== ''); return r ? +r.response : NaN; };
+      const c = rs.find((x) => x.condition === 'contact');
+      runs.push({ seed, contact: c && c.response ? c.response : 'none', pre: ITEMS.map((it) => get('pre', it.id)), post: ITEMS.map((it) => get('post', it.id)) });
+    }
+    if (!runs.length) return { lines: lines.concat('No ratings recorded.'), stats: {} };
+    const me = runs[runs.length - 1];
+    ITEMS.forEach((it, i) => lines.push(`${it.id}: before ${fmt(me.pre[i], 0)} → after ${fmt(me.post[i], 0)} (change ${fmt(me.post[i] - me.pre[i], 0)})`));
+    lines.push(`Contact recorded: ${me.contact}.`);
+    let pre = runs.map((r) => r.pre[0]).filter(Number.isFinite), post = runs.map((r) => r.post[0]).filter(Number.isFinite), simulated = false;
+    if (pre.length < 3 || pre.length !== post.length) {
+      simulated = true;
+      const R = simRng('mood:' + me.seed); // Simulated effect size: invented, not from any study
+      pre = Array.from({ length: 24 }, () => Math.max(0, Math.min(100, R.normal(55, 12))));
+      post = pre.map((v) => Math.max(0, Math.min(100, v + R.normal(5, 9))));
+      lines.push('Group test uses a Simulated data class (n = 24; Simulated effect size, not a real result) because fewer than 3 of your runs exist.');
+    }
+    const res = S.tPaired(post, pre);
+    lines.push(`Mood after vs before (paired): ${apa.t(res)}${simulated ? ' (Simulated data)' : ''}.`);
+    lines.push('Design check: with no control group, a rise could come from expectations, a break from the task, or regression to the mean — not necessarily the animal. Real evidence on animal-assisted interventions is mixed (fact F-AAI).');
+    return { lines, stats: { change: me.post[0] - me.pre[0], t: res.t, p: res.p, simulated },
+      chart: (ch) => ch.bar(ITEMS.flatMap((it, i) => [{ name: it.id + ' before', value: Number.isFinite(me.pre[i]) ? me.pre[i] : 0 }, { name: it.id + ' after', value: Number.isFinite(me.post[i]) ? me.post[i] : 0 }]), { label: 'Your ratings before and after animal contact', yl: '0–100' }) };
+  },
+};
+
+module.exports = [natureRestoration, moodAnimal];
+
+});
 /* ===== src/exp/registry.js ===== */
 __def("src/exp/registry.js", function (module, exports, require) {
 'use strict';
@@ -94913,6 +96182,7 @@ const groups = [
   require('./paradigms/learning.js'),
   require('./paradigms/cognition.js'),
   require('./paradigms/social.js'),
+  require('./paradigms/v2.js'),          // B12: nature_restoration, mood_after_animal_contact
 ];
 function register(sim) { for (const g of groups) for (const spec of g) sim.registry.paradigms.set(spec.id, spec); return sim.registry.paradigms; }
 module.exports = { register, all: () => groups.flat() };
@@ -98882,6 +100152,8 @@ const EVENT_CATALOGUE = [
   'client:session:end', 'quiz:answer', 'tour:beat', 'journey:step', 'export:done', 'report:generated', 'replication:run',
   'builder:save', 'face:au', 'neuron:spike', 'glossary:lookup', 'crisis:detected', 'quality:change', 'mission:complete',
   'badge:earned', 'week:set',
+  // V2 (B12 missions): world events from docs/V2_CONTRACTS.md
+  'gate:checkin', 'gate:checkout', 'animal:fed', 'animal:petted', 'activity:done', 'weather:change', 'area:enter', 'camera:view', 'drone:state',
 ];
 /** Events the game itself emits; never fed back into mission/stat tallies (avoids loops). */
 const SELF_EVENTS = new Set(['mission:complete', 'mission:progress', 'badge:earned', 'xp:gain', 'level:up', 'scorecard:update', 'missions:unlocked', 'state:restored', 'leaderboard:submit']);
@@ -110198,6 +111470,7 @@ module.exports = [
   load(() => require('./practice_a.js'), 'practice_a'),     // social, io, psychopathology
   load(() => require('./practice_b.js'), 'practice_b'),     // therapy, crosscultural, positive, replication
   load(() => require('./system.js'), 'system'),             // builder, export, report, cases, missions, quiz, aiethics, present, settings
+  load(() => require('./v2.js'), 'v2'),                     // B12: restorative, animals, wellbeing
 ];
 
 });
@@ -110869,7 +112142,7 @@ module.exports = [development, emotion, health, personality, psychometrics];
 /* ===== src/ui/panels/meta.js ===== */
 __def("src/ui/panels/meta.js", function (module, exports, require) {
 'use strict';
-/** Panel metadata (39 panels, 6 rails) — generated from docs/ARCHITECTURE.md §2. Every panel header shows APA + domain + HEC tags (G2). */
+/** Panel metadata (42 panels, 6 rails; 40–42 added in V2 by B12) — generated from docs/ARCHITECTURE.md §2. Every panel header shows APA + domain + HEC tags (G2). */
 const PANELS = [
  {
   "n": 1,
@@ -111338,6 +112611,42 @@ const PANELS = [
   "icon": "⚙️",
   "hec": "S3 Ethics in Psychology",
   "ur": "ترتیبات"
+ },
+ {
+  "n": 40,
+  "id": "restorative",
+  "title": "Restorative Environments & Nature",
+  "week": "12",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "rail": "lifespan",
+  "icon": "🌳",
+  "hec": "S4 Environmental Psychology",
+  "ur": "فطرت اور سکون"
+ },
+ {
+  "n": 41,
+  "id": "animals",
+  "title": "Human–Animal Interaction",
+  "week": "12",
+  "apa": "2.1",
+  "domain": "Applied",
+  "rail": "lifespan",
+  "icon": "🐕",
+  "hec": "S5 Health and Sports Psychology",
+  "ur": "انسان اور جانور"
+ },
+ {
+  "n": 42,
+  "id": "wellbeing",
+  "title": "Wellbeing Activities",
+  "week": "15",
+  "apa": "1.4",
+  "domain": "Applied",
+  "rail": "practice",
+  "icon": "🍵",
+  "hec": "S6 Positive Psychology",
+  "ur": "فلاح و بہبود"
  }
 ];
 const RAILS = [{id:"foundations",title:"Foundations",weeks:"1–3"},{id:"brain",title:"Brain & Mind",weeks:"4–7"},{id:"thinking",title:"Learning & Thinking",weeks:"8–10"},{id:"lifespan",title:"Lifespan & Self",weeks:"11–13"},{id:"practice",title:"People & Practice",weeks:"14–16"},{id:"system",title:"System",weeks:""}];
@@ -112957,9 +114266,10 @@ function missions(body, api) {
   body.appendChild(grid);
   for (const t of tracks.filter((x) => x !== 'core')) {
     const ms = all.filter((m) => m.track === t);
-    const det = h('details', { open: electivesOpen && t === tracks.find((x) => x !== 'core') }, h('summary', null, `Elective track: ${t} (${ms.filter((m) => st(m.id).done).length}/${ms.length}) ${electivesOpen ? '' : '— locked until week 16 is complete'}`));
+    const free = ms.every((m) => !m.unlockAfterWeek); // V2 world missions (track 'v2') are open from the start
+    const det = h('details', { open: free || (electivesOpen && t === tracks.find((x) => x !== 'core' && x !== 'v2')) }, h('summary', null, free ? `Living-world missions (${ms.filter((m) => st(m.id).done).length}/${ms.length}) — open now` : `Elective track: ${t} (${ms.filter((m) => st(m.id).done).length}/${ms.length}) ${electivesOpen ? '' : '— locked until week 16 is complete'}`));
     const g = h('div', { class: 'grid2' });
-    for (const m of ms) g.appendChild(mcard(m, !electivesOpen));
+    for (const m of ms) g.appendChild(mcard(m, !free && !electivesOpen));
     det.appendChild(g);
     body.appendChild(det);
   }
@@ -114192,6 +115502,248 @@ module.exports = [learning, memory, eyewitness, cognition, intelligence];
 // Shared helpers reused by lifespan.js and practice_a.js (non-enumerable: index.js only iterates the panel array).
 Object.defineProperty(module.exports, 'kit', { value: kit });
 Object.defineProperty(module.exports, 'newRng', { value: newRng });
+
+});
+/* ===== src/ui/panels/v2.js ===== */
+__def("src/ui/panels/v2.js", function (module, exports, require) {
+'use strict';
+/**
+ * V2 panels (B12): restorative (Restorative Environments & Nature), animals (Human–Animal Interaction &
+ * Animal-Assisted Interventions), wellbeing (Wellbeing Activities). Contract: docs/PANEL_API.md.
+ * Study numbers appear only through api.factLine(id); anything generated here is labelled "Simulated data"
+ * or "Illustrative". Evidence grades are derived from facts.json confidence/replication, never typed.
+ */
+
+const paras = (api, list) => list.map((t) => api.h('p', { html: t }));
+const H3 = (api, t) => api.h('h3', null, t);
+
+function glossRow(api, terms) {
+  const out = api.h('p', { class: 'note', 'aria-live': 'polite' });
+  const row = api.h('div', { class: 'row', role: 'group', 'aria-label': 'Glossary terms' }, api.h('span', { class: 'note' }, 'Glossary:'));
+  for (const t of terms) {
+    const g = api.glossary(t);
+    if (!g) continue;
+    row.appendChild(api.btn(g.term, () => {
+      const ur = api.sim.settings.lang === 'ur' && g.ur ? ` <span lang="ur" dir="rtl">(${api.esc(g.ur)})</span>` : '';
+      out.innerHTML = `<b>${api.esc(g.term)}</b>${ur}: ${api.esc(g.def)}`;
+      api.emit('glossary:lookup', { term: g.term });
+    }, 'ghost'));
+  }
+  return api.h('div', null, row, out);
+}
+const factLines = (api, ids) => ids.filter((id) => api.fact(id)).map((id) => api.factLine(id));
+
+/** Evidence grade in words, derived only from a fact's confidence + replication fields. */
+function grade(f) {
+  if (!f) return 'not yet graded';
+  if (f.confidence !== 'verified') return 'figure under verification';
+  return { robust: 'Consistent, mostly small effects', mixed: 'Mixed / limited evidence', failed: 'Did not replicate', contested: 'Contested', 'n/a': 'Not applicable' }[f.replication] || f.replication;
+}
+function go(api, zone, msg) { api.goZone(zone); api.toast(msg); }
+/** Show the player's own runs of a paradigm via the paradigm's analyse(), if any exist. */
+function ownRuns(api, id) {
+  const rows = (api.sim.datasets[id] || []).filter((r) => r.block !== 'practice');
+  const spec = api.paradigm && api.paradigm(id);
+  const box = api.h('div');
+  if (!rows.length || !spec) { box.appendChild(api.h('p', { class: 'note' }, 'No runs yet. Run the experiment and your results (and a pooled analysis of all your runs) will appear here.')); return box; }
+  try {
+    const res = spec.analyse(rows, {});
+    box.appendChild(api.h('pre', { class: 'out' }, res.lines.join('\n')));
+    if (res.chart) box.appendChild(res.chart(api.charts));
+  } catch (e) { box.appendChild(api.h('p', { class: 'note' }, 'Analysis unavailable: ' + e.message)); }
+  return box;
+}
+
+// ------------------------------------------------------------------ restorative
+const SETTINGS = {
+  grove: { label: 'Grove lakeside path', v: [8, 8, 7, 7] },
+  readgarden: { label: 'Reading garden bench', v: [6, 6, 4, 8] },
+  cafe: { label: 'Café terrace at rush hour', v: [5, 4, 3, 5] },
+  road: { label: 'Commercial road footpath', v: [4, 2, 4, 3] },
+  exam: { label: 'Exam hall', v: [1, 1, 2, 3] },
+};
+const QUALITIES = ['Being away', 'Soft fascination', 'Extent', 'Compatibility'];
+const restorative = {
+  id: 'restorative',
+  render(body, api) {
+    const { h, btn } = api;
+    body.append(...paras(api, [
+      'Environmental psychology asks how places shape thinking, feeling and behaviour. Two theories explain why a walk among trees or a view of water can feel refreshing.',
+      '<b>Attention Restoration Theory (ART)</b> starts from <i>directed attention</i>: the effortful focus you use to ignore distractions while studying or driving. It tires with use, and a tired system makes you irritable and error-prone. ART proposes that some places let directed attention rest because they offer <i>being away</i> (a mental change of scene), <i>soft fascination</i> (gently interesting things such as leaves moving or clouds, which hold attention without effort), <i>extent</i> (a coherent world rich enough to explore) and <i>compatibility</i> (the place fits what you want to do).',
+      '<b>Stress Recovery Theory (SRT)</b> takes a faster, more emotional route: unthreatening natural scenes trigger quick positive feelings and lower physiological arousal, so the body recovers from stress. ART is mainly about <i>cognitive</i> fatigue; SRT is mainly about <i>stress and affect</i>. They are complementary, and both are tested by comparing natural and urban settings.',
+      'How strong is the evidence? Classic experiments found better attention after nature walks or nature pictures, but later reviews show benefits mostly on demanding working-memory tasks, with small samples and varied methods. Read the badges below: <b>mixed</b> means "promising but not settled". A good student treats a single study as a hypothesis to replicate, not a fact to post on social media.',
+    ]));
+    body.append(...factLines(api, ['F-ART', 'F-SRT', 'F-BERMAN08']));
+    body.appendChild(glossRow(api, ['Attention Restoration Theory', 'Directed attention', 'Soft fascination', 'Stress Recovery Theory', 'Restorative environment', 'Biophilia hypothesis', 'Directed attention fatigue']));
+
+    body.appendChild(H3(api, 'Restorativeness rater (illustrative)'));
+    body.appendChild(h('p', null, 'Choose a ZEHN place and rate it on the four ART qualities (0–10). Default values are illustrative guesses by the designers, not measurements — change them to match your own experience, then visit the place to check.'));
+    const st = { key: 'grove', v: SETTINGS.grove.v.slice() };
+    const sliders = h('div'), chart = h('div'), out = h('p', { 'aria-live': 'polite' });
+    const draw = () => {
+      chart.innerHTML = '';
+      chart.appendChild(api.charts.bar(QUALITIES.map((q, i) => ({ name: q, value: st.v[i] })), { label: `ART qualities: ${SETTINGS[st.key].label} (your ratings)`, yl: 'rating 0–10', yr: [0, 10] }));
+      const m = st.v.reduce((a, b) => a + b, 0) / 4;
+      out.innerHTML = `Mean restorativeness: <b>${m.toFixed(1)}</b> / 10 — ${m >= 6.5 ? 'likely to support recovery of directed attention' : m >= 4 ? 'partly restorative' : 'unlikely to rest directed attention'} (illustrative rule of thumb, not a validated cut-off).`;
+      api.emit('restoration:rate', { place: st.key, mean: m });
+    };
+    const build = () => {
+      sliders.innerHTML = '';
+      QUALITIES.forEach((q, i) => sliders.appendChild(api.slider(q, { min: 0, max: 10, step: 1, value: st.v[i], onInput: (v) => { st.v[i] = v; draw(); } })));
+      draw();
+    };
+    body.appendChild(api.select('Place', Object.keys(SETTINGS).map((k) => ({ value: k, label: SETTINGS[k].label })), st.key, (k) => { st.key = k; st.v = SETTINGS[k].v.slice(); build(); }));
+    body.append(sliders, chart, out);
+    build();
+
+    body.appendChild(H3(api, 'Run the experiment: nature restoration'));
+    body.append(...paras(api, [
+      'The <b>nature_restoration</b> paradigm measures sustained attention with the SART (press for every digit except 3) before and after a 3-minute guided walk. The seed assigns each run to the <b>Grove</b> or the <b>commercial road</b> (between-subjects). Your change scores are compared with a <i>t</i>-test; until you have several runs per walk, a clearly labelled simulated class is used.',
+      'Field version: run the SART, really walk your avatar through the Grove (or along the district road) for three minutes, then run it again — and compare with classmates who walked the other route.',
+    ]));
+    body.appendChild(h('div', { class: 'row' },
+      btn('Run nature restoration', () => api.runParadigm('nature_restoration'), 'primary'),
+      btn('Run a simulated participant (bot)', () => api.runParadigm('nature_restoration', { bot: true, quick: true })),
+      btn('Go to the Grove', () => go(api, 'grove', 'Heading to the Forest Garden — follow the lakeside path.'), 'teal'),
+      btn('Go to the commercial road', () => go(api, 'district', 'Heading out to the commercial district.'), 'teal'),
+      btn('Go to the Reading Garden', () => go(api, 'readgarden', 'Heading to the Reading Garden.'), 'teal')));
+    body.appendChild(h('p', null, 'Your results so far: ', api.simLabel('Simulated data where marked')));
+    body.appendChild(ownRuns(api, 'nature_restoration'));
+
+    body.appendChild(H3(api, 'Think like a reviewer'));
+    const crit = h('p', { 'aria-live': 'polite', class: 'note' });
+    const Qs = [
+      ['Why assign the walk by seed instead of letting people choose?', 'Random assignment stops people who already feel fresh (or who like nature) from picking the Grove, so group differences are more likely caused by the walk.'],
+      ['Why measure attention before the walk too?', 'The pre-test lets you analyse change scores, removing stable differences between people, and shows whether the groups started equal.'],
+      ['Why might a small study find a big effect that later shrinks?', 'Small samples produce noisy estimates; the most striking ones are the most likely to be published (the "winner\'s curse"). Replication with larger samples gives a truer size.'],
+    ];
+    body.appendChild(h('div', { class: 'row' }, Qs.map(([q, a]) => btn(q, () => { crit.innerHTML = `<b>${api.esc(q)}</b> ${api.esc(a)}`; api.emit('critique:shown', { panel: 'restorative' }); }, 'ghost'))));
+    body.appendChild(crit);
+  },
+};
+
+// ------------------------------------------------------------------ animals
+const animals = {
+  id: 'animals',
+  render(body, api) {
+    const { h, btn } = api;
+    body.append(...paras(api, [
+      '<b>Human–animal interaction (HAI)</b> research studies the relationships between people and animals — pets, working dogs, farm and zoo animals — and how they affect both sides. <b>Animal-assisted interventions (AAI)</b> deliberately include animals in health, education or social care: <i>animal-assisted therapy</i> (goal-directed, led by a trained professional), <i>animal-assisted education</i> (for example, children reading to a calm dog) and <i>animal-assisted activities</i> (informal visits).',
+      'Several mechanisms have been proposed: animals offer non-judgemental social contact, shift attention away from worries, prompt touch and play, and give people a reason to walk and talk with others. These are plausible, but plausible is not proven.',
+      'The honest summary is that the evidence is <b>mixed</b>. Many studies report people feeling calmer or happier after contact with an animal, but many are small, lack a control group, or let participants choose to take part — so expectations and novelty could explain the results. AAI may be a useful <i>addition</i> to care; it is not a replacement for evidence-based treatment.',
+      'Good HAI practice puts <b>animal welfare</b> first. In ZEHN the animals can always walk away, a full animal politely refuses food (overfeeding harms animals), only species-appropriate foods are offered, and there are no sudden loud sounds near animals. If animals are not right for you (phobia or allergy), switch on <i>Animal-free mode</i> in Settings.',
+    ]));
+    body.append(...factLines(api, ['F-AAI']));
+    body.appendChild(glossRow(api, ['Human–animal interaction', 'Animal-assisted intervention', 'Animal-assisted therapy', 'Animal welfare', 'Satiety', 'Demand characteristics', 'One-group pretest–posttest design']));
+
+    body.appendChild(H3(api, 'Why a control group matters (illustrative model)'));
+    body.appendChild(h('p', null, 'Imagine two groups rating their mood before and after a session: one meets a therapy dog, the other sits in the same room with a magazine. Set how much mood rises just from expecting to feel better (and having a break), and how much the animal itself adds. A one-group study sees only the first bar pair; the control group reveals the true animal effect.'));
+    const m = { expect: 6, animal: 3 };
+    const chart = h('div'), out = h('p', { 'aria-live': 'polite' });
+    const draw = () => {
+      chart.innerHTML = '';
+      const pre = 50;
+      chart.appendChild(api.charts.bar([
+        { name: 'Dog: before', value: pre }, { name: 'Dog: after', value: pre + m.expect + m.animal },
+        { name: 'Control: before', value: pre }, { name: 'Control: after', value: pre + m.expect },
+      ], { label: 'Illustrative mood ratings (0–100) — Simulated data', yl: 'mood', yr: [0, 100] }));
+      chart.appendChild(api.simLabel('Simulated data — illustrative model, not study results'));
+      out.innerHTML = `One-group study would credit the dog with <b>${m.expect + m.animal}</b> points; the controlled comparison shows the dog adds <b>${m.animal}</b>. ${m.animal === 0 ? 'Here the whole change is expectation and the break — the animal adds nothing.' : ''}`;
+      api.emit('design:explore', { panel: 'animals', expect: m.expect, animal: m.animal });
+    };
+    body.append(
+      api.slider('Rise from expectation and a break', { min: 0, max: 15, step: 1, value: m.expect, onInput: (v) => { m.expect = v; draw(); } }),
+      api.slider('Extra rise caused by the animal', { min: 0, max: 15, step: 1, value: m.animal, onInput: (v) => { m.animal = v; draw(); } }),
+      chart, out);
+    draw();
+
+    body.appendChild(H3(api, 'Spot the weakness'));
+    const claim = 'A university reports: "Students who chose to visit our therapy-dog room before exams said they felt much less stressed afterwards. Dogs cure exam anxiety!"';
+    body.appendChild(h('blockquote', null, claim));
+    const opts = [
+      ['selfsel', 'Self-selection: dog lovers chose to come', true],
+      ['control', 'No control group', true],
+      ['self', 'Only self-report, collected by the organisers (demand characteristics)', true],
+      ['overclaim', '"Cure" overstates a short-term feeling', true],
+      ['n', 'Dogs cannot feel stress', false],
+    ];
+    const picked = new Set();
+    const fb = h('p', { 'aria-live': 'polite' });
+    const row = h('div', { class: 'row', role: 'group', 'aria-label': 'Possible weaknesses' });
+    for (const [id, label] of opts) {
+      const b = btn(label, () => { if (picked.has(id)) picked.delete(id); else picked.add(id); b.setAttribute('aria-pressed', String(picked.has(id))); b.textContent = (picked.has(id) ? '✓ ' : '') + label; }, 'ghost', { 'aria-pressed': 'false' });
+      row.appendChild(b);
+    }
+    body.append(row, btn('Check my answer', () => {
+      const right = opts.filter((o) => o[2]).map((o) => o[0]);
+      const hits = right.filter((x) => picked.has(x)).length, wrong = [...picked].filter((x) => !right.includes(x)).length;
+      fb.innerHTML = `You found <b>${hits}</b> of ${right.length} real weaknesses${wrong ? ` and picked ${wrong} that is not a design flaw (animal stress is real and is a welfare issue, but it does not explain this result)` : ''}. A better study: randomly assign volunteers to dog or control sessions, measure stress before and after with the same questionnaire, and keep the person collecting data unaware of the condition.`;
+      api.emit('quiz:practice', { panel: 'animals', hits });
+    }, 'primary'), fb);
+
+    body.appendChild(H3(api, 'Your own pre/post ratings'));
+    body.appendChild(h('p', null, 'Feed or pet an animal gently in the Grove (respect a full animal\'s refusal), then rate your mood before and after with the ', h('b', null, 'mood_after_animal_contact'), ' paradigm. For learning only, not a diagnosis.'));
+    body.appendChild(h('div', { class: 'row' },
+      btn('Rate mood before/after animal contact', () => api.runParadigm('mood_after_animal_contact'), 'primary'),
+      btn('Run a simulated participant (bot)', () => api.runParadigm('mood_after_animal_contact', { bot: true, quick: true })),
+      btn('Go to the Grove & Mini Zoo', () => go(api, 'grove', 'Heading to the Grove — approach an animal slowly and press E.'), 'teal'),
+      btn('Animal-free mode (Settings)', () => api.openPanel('settings'))));
+    body.appendChild(ownRuns(api, 'mood_after_animal_contact'));
+  },
+};
+
+// ------------------------------------------------------------------ wellbeing
+const ACTS = [
+  { id: 'mindful', label: 'Mindful tea (café) / breathing (pavilion)', fact: 'F-MINDFUL', zone: 'cafe' },
+  { id: 'art', label: 'Painting in the art studio', fact: 'F-ARTTHERAPY', zone: 'pavilion' },
+  { id: 'music', label: 'Listening to or making music', fact: 'F-MUSICWB', zone: 'pavilion' },
+  { id: 'garden', label: 'Gardening plot', fact: 'F-GARDEN', zone: 'pavilion' },
+  { id: 'nature', label: 'Walk in the Grove', fact: 'F-ART', zone: 'grove' },
+  { id: 'animal', label: 'Time with an animal', fact: 'F-AAI', zone: 'grove' },
+];
+const wellbeing = {
+  id: 'wellbeing',
+  render(body, api) {
+    const { h, btn } = api;
+    body.append(...paras(api, [
+      'Positive psychology studies what helps people function well, not only what goes wrong. The Activity &amp; Wellbeing Pavilion and the Chai Café let you try everyday activities that research links to wellbeing: <b>mindful</b> breathing over a cup of tea, <b>painting</b>, <b>chess</b>, <b>yoga</b> and <b>gardening</b>; the Grove adds nature and animals.',
+      'Each activity carries an <b>evidence grade</b> taken from its fact card. Grades differ: brief mindfulness and music show consistent but mostly <i>small</i> effects across many trials; arts, gardening and animal-assisted activities have promising but more <i>mixed</i> evidence, often from small or uncontrolled studies. None of them replaces professional help for a mental-health condition.',
+      'Why might they help? Common ingredients include a break from demands, absorbing attention (flow), gentle physical activity, social contact and a sense of mastery. When a study finds a benefit, ask which ingredient did the work — and whether a comparison activity would have done just as well.',
+    ]));
+    const rows = ACTS.map((a) => { const f = api.fact(a.fact); return [api.esc(a.label), api.esc(grade(f)), f ? `${api.esc(f.confidence)} · ${api.esc(f.replication)}` : '—', `<code>${a.fact}</code>`]; });
+    body.appendChild(api.table(['Activity', 'Evidence grade (from facts.json)', 'Badge', 'Fact'], rows));
+    body.append(...factLines(api, ['F-MINDFUL', 'F-ARTTHERAPY', 'F-MUSICWB', 'F-GARDEN']));
+    body.appendChild(glossRow(api, ['Mindfulness', 'Wellbeing', 'Flow', 'Horticultural therapy', 'Art therapy', 'Music intervention', 'Savouring', 'Evidence grade']));
+
+    body.appendChild(H3(api, 'Plan a wellbeing week'));
+    body.appendChild(h('p', null, 'Set minutes per week for each activity. The chart shows your plan; the text reminds you which choices rest on stronger evidence. Variety and enjoyment matter: an activity you keep doing beats a "best" one you drop.'));
+    const plan = { mindful: 20, art: 30, music: 30, garden: 0, nature: 40, animal: 0 };
+    const chart = h('div'), out = h('p', { 'aria-live': 'polite' });
+    const draw = () => {
+      chart.innerHTML = '';
+      chart.appendChild(api.charts.bar(ACTS.map((a) => ({ name: a.id, value: plan[a.id] })), { label: 'Your planned minutes per week', yl: 'minutes', W: 560 }));
+      const total = Object.values(plan).reduce((s, v) => s + v, 0);
+      const strong = ACTS.filter((a) => plan[a.id] > 0 && api.fact(a.fact) && api.fact(a.fact).replication === 'robust').map((a) => a.label);
+      out.innerHTML = `Total: <b>${total}</b> minutes. ${strong.length ? 'Consistent-evidence choices in your plan: ' + api.esc(strong.join('; ')) + '.' : 'Your plan has no activity with consistent evidence yet — that is fine if you enjoy it, but know the evidence is mixed.'} This is a reflection tool, not advice or a prescription.`;
+      api.emit('wellbeing:plan', { total });
+    };
+    for (const a of ACTS) body.appendChild(api.slider(a.label, { min: 0, max: 120, step: 10, value: plan[a.id], onInput: (v) => { plan[a.id] = v; draw(); }, fmt: (v) => v + ' min' }));
+    body.append(chart, out);
+    draw();
+
+    body.appendChild(H3(api, 'Try them in the world'));
+    body.appendChild(h('div', { class: 'row' },
+      btn('Go to the Chai Café (mindful tea)', () => go(api, 'cafe', 'Heading to the Chai Café — use the counter for a 60-second mindful tea moment.'), 'teal'),
+      btn('Go to the Wellbeing Pavilion', () => go(api, 'pavilion', 'Heading to the Pavilion — art, chess, yoga and the gardening plot.'), 'teal'),
+      btn('Go to the Reading Garden', () => go(api, 'readgarden', 'Heading to the Reading Garden.'), 'teal'),
+      btn('Positive Psychology panel', () => api.openPanel('positive')),
+      btn('Restorative Environments panel', () => api.openPanel('restorative'))));
+    body.appendChild(h('p', { class: 'note' }, 'If you are struggling for more than a couple of weeks, please talk to someone you trust or a professional. The Settings panel lists help options.'));
+  },
+};
+
+module.exports = [restorative, animals, wellbeing];
+module.exports.helpers = { grade };
 
 });
 /* ===== src/ui/weatherwheel.js ===== */
@@ -126333,7 +127885,7 @@ module.exports = { id, build };
 
 });
 
-window.__ZEHN_BUILD__ = {"built":"2026-12-10T15:43:49.569Z","modules":154};
+window.__ZEHN_BUILD__ = {"built":"2026-12-10T15:53:47.826Z","modules":156};
 __require('', 'src/main.js');
 })();
 </script>

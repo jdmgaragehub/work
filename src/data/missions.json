@@ -506,5 +506,173 @@
       { "text": "Judge 3 IRB proposals", "event": "irb:decision", "count": 3 }
     ],
     "xp": 350, "badge": "preregistered", "apa": "2.2"
+  },
+  {
+    "id": "V2-01",
+    "week": null,
+    "track": "v2",
+    "title": "Check in and out",
+    "brief": "Arrive properly: sign in at the Main Gate reception, then, when you are ready to leave, check out at the gate. The exit flow reminds you to save — it never saves for you.",
+    "objectives": [
+      {
+        "text": "Check in at the Main Gate",
+        "event": "gate:checkin",
+        "count": 1
+      },
+      {
+        "text": "Check out at the gate",
+        "event": "gate:checkout",
+        "count": 1
+      }
+    ],
+    "xp": 100,
+    "apa": "5.2"
+  },
+  {
+    "id": "V2-02",
+    "week": null,
+    "track": "v2",
+    "title": "Gentle hands",
+    "brief": "Visit the Grove & Mini Zoo. Offer species-appropriate food to animals five times — a full animal will politely refuse, and respecting that refusal is part of the mission. Pet an animal calmly, then rate your mood before and after.",
+    "objectives": [
+      {
+        "text": "Feed animals (only when they are hungry) ×5",
+        "event": "animal:fed",
+        "count": 5
+      },
+      {
+        "text": "Pet an animal gently",
+        "event": "animal:petted",
+        "count": 1
+      },
+      {
+        "text": "Complete the mood before/after animal contact paradigm",
+        "event": "exp:complete",
+        "where": {
+          "paradigm": "mood_after_animal_contact"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 150,
+    "badge": "gentle_hands",
+    "apa": "3.1"
+  },
+  {
+    "id": "V2-03",
+    "week": null,
+    "track": "v2",
+    "title": "Dawn chorus",
+    "brief": "Set the weather to dawn and walk into the Grove to hear the birds wake up. Notice which sounds hold your attention without effort — that is what ART calls soft fascination.",
+    "objectives": [
+      {
+        "text": "Set the weather to dawn",
+        "event": "weather:change",
+        "where": {
+          "id": "dawn"
+        },
+        "count": 1
+      },
+      {
+        "text": "Enter the Grove",
+        "event": "zone:enter",
+        "where": {
+          "zone": "grove"
+        },
+        "count": 1
+      },
+      {
+        "text": "Open the Restorative Environments panel",
+        "event": "panel:open",
+        "where": {
+          "id": "restorative"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "apa": "1.4"
+  },
+  {
+    "id": "V2-04",
+    "week": null,
+    "track": "v2",
+    "title": "Mindful tea",
+    "brief": "At the Chai Café, take the 60-second mindful tea moment: notice the warmth, the aroma and the first sip. Then read the evidence grades in the Wellbeing Activities panel.",
+    "objectives": [
+      {
+        "text": "Complete the mindful tea moment",
+        "event": "activity:done",
+        "where": {
+          "id": "cafe:mindful"
+        },
+        "count": 1
+      },
+      {
+        "text": "Open the Wellbeing Activities panel",
+        "event": "panel:open",
+        "where": {
+          "id": "wellbeing"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 100,
+    "apa": "1.4"
+  },
+  {
+    "id": "V2-05",
+    "week": null,
+    "track": "v2",
+    "title": "Sunset from the drone",
+    "brief": "Set the weather to golden hour, take off with the drone and fly over the campus as the light turns warm. Keep a safe height over animals.",
+    "objectives": [
+      {
+        "text": "Set the weather to golden hour",
+        "event": "weather:change",
+        "where": {
+          "id": "golden_hour"
+        },
+        "count": 1
+      },
+      {
+        "text": "Fly the drone",
+        "event": "drone:state",
+        "where": {
+          "phase": "fly"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 120,
+    "apa": "4.4"
+  },
+  {
+    "id": "V2-06",
+    "week": null,
+    "track": "v2",
+    "title": "Restorative walk",
+    "brief": "Test Attention Restoration Theory yourself: run the nature restoration experiment (SART before and after a walk) and compare Grove and road walkers.",
+    "objectives": [
+      {
+        "text": "Open the Restorative Environments panel",
+        "event": "panel:open",
+        "where": {
+          "id": "restorative"
+        },
+        "count": 1
+      },
+      {
+        "text": "Complete the nature restoration paradigm",
+        "event": "exp:complete",
+        "where": {
+          "paradigm": "nature_restoration"
+        },
+        "count": 1
+      }
+    ],
+    "xp": 150,
+    "badge": "restored",
+    "apa": "2.4"
   }
 ]

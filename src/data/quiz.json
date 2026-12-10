@@ -6063,5 +6063,564 @@
   "apa": "3.1",
   "domain": "CHI",
   "hec": "S8 Psychology & Emerging Technologies"
+ },
+ {
+  "id": "Q12-V01",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "remember",
+  "q": "According to Attention Restoration Theory, which mental resource becomes tired after long effortful work and can recover in suitable places?",
+  "options": [
+   "Long-term memory storage",
+   "Directed attention",
+   "Reflexes",
+   "Colour vision"
+  ],
+  "answer": 1,
+  "explain": "ART is about directed (voluntary, effortful) attention, which tires with use and recovers when a setting lets it rest.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-ART"
+ },
+ {
+  "id": "Q12-V02",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "understand",
+  "q": "Which experience is the best example of \"soft fascination\"?",
+  "options": [
+   "Watching leaves move and light ripple on a lake",
+   "Checking a contract for errors",
+   "Dodging traffic on a busy road",
+   "Solving an exam problem under time pressure"
+  ],
+  "answer": 0,
+  "explain": "Soft fascination holds attention gently and without effort, leaving room for reflection; the other options demand effortful focus.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-ART"
+ },
+ {
+  "id": "Q12-V03",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "apply",
+  "q": "After three hours of revision, Hina feels scattered and irritable. Based on ART, which 15-minute break is most likely to restore her directed attention?",
+  "options": [
+   "Scrolling a busy social-media feed",
+   "A quiet walk along the tree-lined lake path",
+   "Squeezing through a crowded market",
+   "Starting the next chapter straight away"
+  ],
+  "answer": 1,
+  "explain": "A natural setting offering being away, soft fascination, extent and compatibility fits ART best; feeds, crowds and more study keep demanding directed attention.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-ART"
+ },
+ {
+  "id": "Q12-V04",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "understand",
+  "q": "How does Stress Recovery Theory differ from Attention Restoration Theory?",
+  "options": [
+   "SRT says cities are more relaxing than nature",
+   "SRT focuses on fast emotional and physiological recovery from stress; ART focuses on recovery of tired directed attention",
+   "SRT applies only to animals",
+   "SRT and ART make identical claims"
+  ],
+  "answer": 1,
+  "explain": "Ulrich's SRT stresses quick affective and physiological responses to unthreatening nature; the Kaplans' ART stresses cognitive (attentional) fatigue and recovery.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-SRT"
+ },
+ {
+  "id": "Q12-V05",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "analyse",
+  "q": "A student project finds that people who walked in a park scored higher on backwards digit span than people who walked downtown. Participants chose their own route. What is the main threat to concluding that the park caused the difference?",
+  "options": [
+   "The digit-span task is too easy",
+   "Self-selection: people who choose parks may already differ (mood, fitness, alertness)",
+   "Digit span cannot be measured twice",
+   "The sample was too diverse"
+  ],
+  "answer": 1,
+  "explain": "Without random assignment, pre-existing differences between people who choose each route can explain the result. Random assignment (as in the original experiments) addresses this.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q12-V06",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "evaluate",
+  "q": "Which statement best describes the current evidence that short nature exposure improves attention?",
+  "options": [
+   "Proven beyond doubt for every attention task",
+   "Completely debunked",
+   "Promising but mixed: clearest on demanding working-memory tasks, with small and varied studies",
+   "Only found in animals"
+  ],
+  "answer": 2,
+  "explain": "Reviews find some positive pooled effects (especially for demanding working-memory tasks such as backwards digit span) but note small samples and heterogeneity, so the badge is \"mixed\".",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q12-V07",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "apply",
+  "q": "In ZEHN's nature_restoration experiment, why is each run assigned to the Grove or the road by the seed rather than by the player's choice?",
+  "options": [
+   "To make the experiment shorter",
+   "So that the groups differ only by chance, supporting a causal comparison",
+   "Because the road is closed at night",
+   "To guarantee that the Grove group wins"
+  ],
+  "answer": 1,
+  "explain": "Assignment by a random seed is random assignment: it spreads pre-existing differences evenly across conditions on average.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V08",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "analyse",
+  "q": "Your SART errors fell from the first block to the second after a Grove walk. Why does this single run not show that nature restored your attention?",
+  "options": [
+   "SART cannot measure attention",
+   "Errors could fall from practice or a rest of any kind; you need a comparison group who walked the road",
+   "Because errors should always rise",
+   "Because only reaction time matters"
+  ],
+  "answer": 1,
+  "explain": "Practice effects and any break could lower errors. The between-subjects comparison with road walkers controls for these.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V09",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "apply",
+  "q": "A researcher wants an outcome that taps directed attention for an ART study. Which is the most suitable?",
+  "options": [
+   "Backwards digit span",
+   "Shoe size",
+   "Favourite colour",
+   "Number of siblings"
+  ],
+  "answer": 0,
+  "explain": "Backwards digit span requires holding and manipulating information under effortful control — a common directed-attention/working-memory measure in ART studies.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q12-V10",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "remember",
+  "q": "Which description fits animal-assisted therapy (as opposed to an informal animal visit)?",
+  "options": [
+   "Any time someone owns a pet",
+   "A goal-directed intervention delivered by a trained professional, with the animal as part of the treatment plan",
+   "Watching animal videos online",
+   "Feeding ducks in a park"
+  ],
+  "answer": 1,
+  "explain": "Animal-assisted therapy is planned, goal-directed and led by a qualified professional; informal visits are animal-assisted activities.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q12-V11",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "evaluate",
+  "q": "Which summary of research on animal-assisted interventions is most accurate?",
+  "options": [
+   "They are proven cures for anxiety disorders",
+   "They have no effects at all",
+   "Some promising short-term effects, but evidence is mixed with many small or uncontrolled studies",
+   "Only dogs have ever been studied"
+  ],
+  "answer": 2,
+  "explain": "Systematic reviews repeatedly describe the evidence as limited and mixed because of small samples, weak designs and inconsistent reporting.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q12-V12",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "analyse",
+  "q": "A one-group study measures students' mood before and after a therapy-dog session and finds an increase. Which alternative explanation is the strongest?",
+  "options": [
+   "The dog was the wrong breed",
+   "Expectations and simply having a break from study could raise mood without the dog",
+   "Mood cannot be measured",
+   "Students lied on purpose"
+  ],
+  "answer": 1,
+  "explain": "With no control group, expectancy effects, a pleasant break and regression to the mean can all produce the rise.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q12-V13",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "apply",
+  "q": "In the Grove a goat turns away from the food you offer and walks off. What is the most appropriate response?",
+  "options": [
+   "Follow it and keep offering food",
+   "Respect the refusal — it may be full — and let it rest",
+   "Offer a sweeter food instead",
+   "Call it back loudly"
+  ],
+  "answer": 1,
+  "explain": "Good welfare practice respects an animal's choice to disengage; overfeeding harms animals, so a full animal's refusal should be accepted.",
+  "apa": "3.1",
+  "domain": "Applied",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V14",
+  "week": 12,
+  "topic": "Human–animal interaction",
+  "bloom": "apply",
+  "q": "You want to test whether visiting a therapy dog reduces exam stress. Which design is strongest?",
+  "options": [
+   "Survey students who chose to visit the dog",
+   "Randomly assign volunteers to a dog session or a matched control session, measure stress before and after, with the assessor unaware of group",
+   "Ask the dog handler how students felt",
+   "Compare students who own pets with those who do not"
+  ],
+  "answer": 1,
+  "explain": "Random assignment plus an active control and blind assessment address self-selection, expectancy and assessor bias.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S5 Health and Sports Psychology"
+ },
+ {
+  "id": "Q12-V15",
+  "week": 12,
+  "topic": "Restorative environments",
+  "bloom": "understand",
+  "q": "What does the biophilia hypothesis propose?",
+  "options": [
+   "Humans have an evolved tendency to affiliate with nature and other living things",
+   "Animals prefer urban environments",
+   "People dislike plants",
+   "Biology plays no role in behaviour"
+  ],
+  "answer": 0,
+  "explain": "The biophilia hypothesis proposes an innate affinity for living systems, offered as one background explanation for nature preferences.",
+  "apa": "1.4",
+  "domain": "Cog/Applied",
+  "hec": "S4 Environmental Psychology"
+ },
+ {
+  "id": "Q15-V01",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "understand",
+  "q": "Which description best fits mindfulness as used in psychology?",
+  "options": [
+   "Emptying the mind of all thoughts",
+   "Paying attention on purpose to present-moment experience, without judgement",
+   "Thinking positively about the future",
+   "Concentrating hard on a single problem until solved"
+  ],
+  "answer": 1,
+  "explain": "Mindfulness is non-judgemental, intentional attention to the present moment; it does not require stopping thoughts.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q15-V02",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "evaluate",
+  "q": "Which conclusion about meditation programmes is best supported by meta-analysis of randomised trials?",
+  "options": [
+   "They cure depression in all cases",
+   "Small improvements in anxiety, depression and pain, with no evidence they beat other active treatments",
+   "They harm most people",
+   "They work only for experienced monks"
+  ],
+  "answer": 1,
+  "explain": "The pooled effects were small and comparable to other active treatments such as exercise or therapy.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-MINDFUL"
+ },
+ {
+  "id": "Q15-V03",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "apply",
+  "q": "During the café's mindful tea moment, which instruction is a mindfulness practice?",
+  "options": [
+   "Plan tomorrow's schedule while drinking",
+   "Notice the warmth of the cup and the aroma, and gently return attention when it wanders",
+   "Drink as fast as possible",
+   "Rate whether the tea is better than yesterday's"
+  ],
+  "answer": 1,
+  "explain": "Noticing present sensations and returning attention without judgement is the core of mindfulness.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q15-V04",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "evaluate",
+  "q": "A WHO scoping review mapped a large body of research on the arts and health. Why should we still be careful about claims for any single arts activity?",
+  "options": [
+   "Scoping reviews always find no effects",
+   "The studies range from small uncontrolled pilots to randomised trials, so strength of evidence varies by outcome",
+   "Arts cannot be studied scientifically",
+   "The review only studied music"
+  ],
+  "answer": 1,
+  "explain": "A scoping review maps the evidence; it does not pool effect sizes, and study quality varies widely.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-ARTTHERAPY"
+ },
+ {
+  "id": "Q15-V05",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "analyse",
+  "q": "A survey finds that people who paint every week report higher wellbeing. Why can't we conclude that painting causes wellbeing?",
+  "options": [
+   "Surveys are always false",
+   "The data are correlational: free time, income or good health might lead to both painting and wellbeing, or happier people may paint more",
+   "Painting is not an activity",
+   "The sample must have been too large"
+  ],
+  "answer": 1,
+  "explain": "Correlation does not establish causation; third variables and reverse causation remain possible.",
+  "apa": "2.1",
+  "domain": "Applied/Methods",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-ARTTHERAPY"
+ },
+ {
+  "id": "Q15-V06",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "understand",
+  "q": "What did meta-analyses of randomised trials of music interventions find about stress?",
+  "options": [
+   "Music increased stress",
+   "Music interventions reduced both physiological and psychological stress outcomes",
+   "No study has measured stress",
+   "Only professional musicians benefited"
+  ],
+  "answer": 1,
+  "explain": "Pooled results showed reductions in physiological (e.g., heart rate) and psychological stress outcomes.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-MUSICWB"
+ },
+ {
+  "id": "Q15-V07",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "analyse",
+  "q": "A meta-analysis of gardening and health detected publication bias. What does this imply?",
+  "options": [
+   "Gardening is harmful",
+   "Studies with small or null effects may be missing from the literature, so the pooled benefit may be overestimated",
+   "The authors made up their data",
+   "Publication bias makes effects smaller"
+  ],
+  "answer": 1,
+  "explain": "Publication bias usually inflates pooled estimates; the gardening review corrected for it and still found a positive effect, but caution is warranted.",
+  "apa": "2.4",
+  "domain": "Applied/Methods",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-GARDEN"
+ },
+ {
+  "id": "Q15-V08",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "apply",
+  "q": "What is the main difference between art therapy and painting in the Pavilion art studio?",
+  "options": [
+   "There is no difference",
+   "Art therapy is delivered by a qualified art therapist with therapeutic goals; the studio is an enjoyable leisure activity",
+   "Art therapy uses only pencils",
+   "Painting in a studio is always more effective"
+  ],
+  "answer": 1,
+  "explain": "Therapy involves a trained professional, assessment and goals; leisure art may support wellbeing but is not treatment.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q15-V09",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "apply",
+  "q": "A friend says, \"Gardening cures depression, so you don't need to see anyone.\" What is the most evidence-based reply?",
+  "options": [
+   "Agree completely",
+   "Gardening is linked to better wellbeing and may help, but it is not a replacement for professional care when someone is struggling",
+   "Gardening makes depression worse",
+   "Only medication works"
+  ],
+  "answer": 1,
+  "explain": "Reviews show benefits but with mixed-quality evidence; wellbeing activities complement, not replace, professional help.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology",
+  "factRef": "F-GARDEN"
+ },
+ {
+  "id": "Q15-V10",
+  "week": 15,
+  "topic": "Wellbeing activities",
+  "bloom": "remember",
+  "q": "In positive psychology, what is \"savouring\"?",
+  "options": [
+   "Saving money for later",
+   "Deliberately noticing and prolonging positive experiences",
+   "Avoiding all negative emotions",
+   "Eating quickly"
+  ],
+  "answer": 1,
+  "explain": "Savouring means attending to and extending enjoyment of positive moments — for example, the first sip of tea.",
+  "apa": "1.4",
+  "domain": "Applied",
+  "hec": "S6 Positive Psychology"
+ },
+ {
+  "id": "Q16-V01",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "analyse",
+  "q": "Ten classmates each run nature_restoration once: five were assigned the Grove walk and five the road walk. Which test compares their change scores?",
+  "options": [
+   "Paired-samples t-test",
+   "Independent-samples t-test",
+   "Chi-square goodness of fit",
+   "Correlation between walk and shoe size"
+  ],
+  "answer": 1,
+  "explain": "Different people are in each condition (between-subjects), so an independent-samples t-test on change scores is appropriate.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods"
+ },
+ {
+  "id": "Q16-V02",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "apply",
+  "q": "In mood_after_animal_contact, the same people rate mood before and after the interaction. Which test fits?",
+  "options": [
+   "Independent-samples t-test",
+   "Paired-samples t-test",
+   "One-way ANOVA with five groups",
+   "Chi-square test of independence"
+  ],
+  "answer": 1,
+  "explain": "Two measurements from the same participants call for a paired (repeated-measures) t-test.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods"
+ },
+ {
+  "id": "Q16-V03",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "evaluate",
+  "q": "A headline claims \"Ten minutes with a puppy boosts exam grades!\" based on one small study. What is the best next step?",
+  "options": [
+   "Share it immediately",
+   "Look for replications or a meta-analysis and check the design before believing it",
+   "Assume it is false because it is about animals",
+   "Buy a puppy"
+  ],
+  "answer": 1,
+  "explain": "Single small studies are fragile; replications and systematic reviews give a more reliable picture.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods",
+  "factRef": "F-AAI"
+ },
+ {
+  "id": "Q16-V04",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "analyse",
+  "q": "Why do early small studies often report larger effects than later large replications (the \"winner's curse\")?",
+  "options": [
+   "Large studies are always badly run",
+   "Small studies give noisy estimates, and the most striking ones are more likely to be published",
+   "Effects grow over time",
+   "Participants get smarter"
+  ],
+  "answer": 1,
+  "explain": "Selection of significant results from noisy small samples inflates published estimates; larger replications regress toward the true size.",
+  "apa": "2.4",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods",
+  "factRef": "F-BERMAN08"
+ },
+ {
+  "id": "Q16-V05",
+  "week": 16,
+  "topic": "Replication & evidence",
+  "bloom": "apply",
+  "q": "A ZEHN fact card shows a replication badge of \"mixed\". How should you describe it in your presentation?",
+  "options": [
+   "As established fact",
+   "As promising but not settled — some studies support it and others do not",
+   "As disproved",
+   "Do not mention the evidence at all"
+  ],
+  "answer": 1,
+  "explain": "\"Mixed\" signals inconsistent findings; honest reporting conveys that uncertainty.",
+  "apa": "4.2",
+  "domain": "Methods",
+  "hec": "S6 Academic Writing & Research Methods",
+  "factRef": "F-ART"
  }
 ]
