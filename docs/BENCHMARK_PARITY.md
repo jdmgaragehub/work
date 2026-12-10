@@ -40,3 +40,16 @@ Evidence types:
 | 29 | — | Facts with verification and replication badges (91 records) | file `src/data/facts.json`, `src/core/facts.js`; test `data.test.js › facts` |
 
 No benchmark feature regresses: each benchmark row is matched or exceeded. One known limit is performance (benchmark rows 5–6). The ZEHN post chain meets the benchmark in features, but the frame rate on real GPUs (G7) could not be measured here, because only a software rasteriser (SwiftShader) was available. See `docs/TEST_REPORT.md`.
+
+## V2 additions (beyond the benchmark)
+
+| # | Feature | Evidence |
+|---|---|---|
+| V2-1 | 11-preset weather with a physically based sky, clouds, moon, stars, rain, lightning and wetness; weather wheel and `G` / `[` / `]` keys | `src/engine/{sky,atmosphere,clouds,precip,surface,weather}.js`, `src/sim/*`; `test/solar.test.js`, `test/weather.test.js` |
+| V2-2 | Procedural multi-species trees with LODs and impostors; GPU grass with wind and trampling | `src/world/flora/*`; `test/flora.test.js` |
+| V2-3 | 240 m campus wall, main gate check-in, exit gate with save reminder, areas, commercial district | `src/world/{gatehouse,areas,district,roads}.js`, `src/world/zones/*`; `test/layoutv2.test.js`, `test/signals.test.js` |
+| V2-4 | 14 original vehicle types with left-hand IDM traffic, signals and pedestrians | `src/traffic/*`; `test/traffic.test.js` (0 collisions over 20 simulated minutes, 16 seeds) |
+| V2-5 | Forest Garden & Mini Zoo: Gerstner water and 40 animal species with feed, pet and ride | `src/world/zones/grove.js`, `src/engine/water.js`, `src/fauna/*`; `test/water.test.js`, `test/fauna.test.js` |
+| V2-6 | Mixer, spatial audio, 16 birds, 44 animal sounds, generative music, Sound Test | `src/audio/*`; `test/audio.test.js`, `test/birds.test.js`, `test/music.test.js` |
+| V2-7 | Avatar with 4 camera views; drone with HUD, return-to-home, autopilots and capture | `src/player/*`; `test/drone.test.js`, `test/player.test.js` |
+| V2-8 | Dock, panel launcher and Options menu; layout gate at 9 viewports | `src/ui/{panelhost,hud,options}.js`; `e2e/layout.mjs` |

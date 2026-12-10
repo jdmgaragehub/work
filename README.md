@@ -33,6 +33,24 @@ The game is built to beat the reference benchmark, `reference/Hyderabad_Airport_
 
 Exact counts are in `npm run count`.
 
+## V2 "Living World" (see `docs/ZEHN_V2_MODIFICATION_PROMPT.md`)
+
+- **Weather & sky:** 11 presets (Morning, Dawn, Windy Sunlight, Golden Hour, Evening, Night, Rainy, Stormy, Clear Noon, Overcast, Misty Morning). Press `G` for the weather wheel, or `[` / `]` to step through presets. The sky is physically based, with layered or volumetric clouds, a moon with phases, stars, the Milky Way, rain, wetness and lightning (photosafe).
+- **Flora:** cherry, red maple and semal, kachnar and plum blossom, gulmohar, neem and supporting species. GPU grass waves in the wind and flattens where you walk.
+- **Entry & exit:** check in at the main gate (south). The exit gate (east) reminds you to Save and never saves automatically.
+- **Commercial district:** about 290 buildings, roads with 19 traffic signals, and left-hand traffic of 14 original vehicle types, plus pedestrians.
+- **Venues:** a Chai Café with a mindful-tea activity, a Community Reading Garden, and an Activity & Wellbeing Pavilion (painting, gardening, chess, yoga breathing).
+- **Forest Garden & Mini Zoo:** Gerstner-wave lake, waterfall and glowing night forest, with 40 animal species and breeds. You can feed animals (they stop eating when full), pet them, ride horses, and watch flocks in the sky.
+- **Sound:** 8-bus mixer with spatial audio; wind, leaves, footsteps and weather; 16 bird species with call-and-response koel and cuckoo; 44 animal sounds; generative "ZEHN Calm" music (`U`, off by default, mutes during experiments).
+- **Player:** a full-body avatar with 4 camera views (`V`). The authentic drone (`F`) has an FPV HUD, gimbal, battery, return-to-home, autopilots and PNG/WebM capture.
+- **UI:** the compact dock with flyouts and a searchable launcher (`Tab`) fixes the left-menu overflow. Options (`O`) include diagnostics and a "Copy diagnostics" button to report real-GPU performance.
+- **Curriculum:** 3 new panels (Restorative Environments, Human–Animal Interaction, Wellbeing Activities), 2 new paradigms (`nature_restoration`, `mood_after_animal_contact`), 8 new verified facts, 6 missions and 30 quiz items.
+
+**Honest limits:**
+- **Real-GPU frame rate unmeasured:** only CPU rendering (SwiftShader) was available here. Use Options → Graphics → Copy diagnostics on your machine.
+- **Synthesised sounds:** animal and bird sounds are synthesised approximations.
+- **Animal models:** they read as the right animal, but breed accuracy is still being refined.
+
 ## Build and test
 
 ```bash

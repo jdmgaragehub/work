@@ -437,7 +437,7 @@ function buildQuadruped(T, spec, opts = {}) {
     }
     Bd.loft(secs, { part: 7, bones: tailBones.concat([B.pelvis]), radial: 10, loc: (t, ca, yy) => [ca, yy, t] });
     if (P.tail === 'horse') { // tail hair: a long tapering fall from the dock
-      const hs = []; for (let i = 0; i <= 9; i++) { const t = 0.25 + i / 9 * 0.75; const r = sh * (0.05 + 0.05 * Math.sin(t * 3)) * (1 - (i === 9 ? 0.6 : 0)); hs.push({ c: tailRoot.clone().add(tailCurve(t)).add(V(T, 0, -(t - 0.25) * sh * 0.45, -(t - 0.25) * 0.08)), rx: r * 0.8, ry: r, fur: 3 }); }
+      const hs = []; for (let i = 0; i <= 9; i++) { const t = 0.25 + i / 9 * 0.75; const r = sh * (0.03 + 0.025 * Math.sin(t * 3)) * (1 - (i === 9 ? 0.5 : 0)); hs.push({ c: tailRoot.clone().add(tailCurve(t)).add(V(T, 0, -(t - 0.25) * sh * 0.5, -(t - 0.25) * 0.1)), rx: r * 0.55, ry: r, fur: 2 }); }
       Bd.loft(hs, { part: 8, bones: tailBones, radial: 10, loc: (t, ca, yy) => [ca, yy, t] });
     }
   }

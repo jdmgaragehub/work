@@ -35,3 +35,11 @@ Run the 7-minute script, then add:
 
 - Never type a real personal disclosure into RAAHI as a demo. To show the crisis card, use Settings → Crisis resources.
 - State plainly that clients and participants are simulated, and that no one is being diagnosed.
+
+## V2 "Living World" demo (5 minutes)
+
+1. **Walk in from the street.** Press `F` for the drone, fly over the district and the traffic, then return home (`L`). Walk through the main gate and check in.
+2. **Show the weather.** Press `G` and step through Dawn, Golden Hour, Stormy and Night, pointing out the clouds, the wet ground and the Milky Way.
+3. **Visit the Forest Garden.** Feed a horse, then ride it on the trail. Pet a cat, watch the bird-of-paradise display, and let the koel and cuckoo call.
+4. **Visit the café.** Do the 60-second mindful tea moment, then open the Restorative Environments panel and run `nature_restoration`.
+5. **Show the camera views.** Press `V` to cycle the views, then press `U` to turn on the ZEHN Calm music.
