@@ -433,7 +433,7 @@ function buildQuadruped(T, spec, opts = {}) {
     for (let i = 0; i <= nT; i++) {
       const t = i / nT * (P.tail === 'horse' ? 0.35 : 1);
       const r = r0 * (1 - t * (P.tail === 'otter' ? 0.75 : 0.65)) * (P.tail === 'puff' ? Math.sin(0.2 + t * 2.9) : 1);
-      secs.push({ c: tailRoot.clone().add(tailCurve(t)), rx: r + inflate(bushy), ry: r + inflate(bushy), fur: bushy });
+      const ex = Math.min(inflate(bushy), sh * 0.09); secs.push({ c: tailRoot.clone().add(tailCurve(t)), rx: r + ex, ry: r + ex, fur: bushy });
     }
     Bd.loft(secs, { part: 7, bones: tailBones.concat([B.pelvis]), radial: 10, loc: (t, ca, yy) => [ca, yy, t] });
     if (P.tail === 'horse') { // tail hair: a long tapering fall from the dock
